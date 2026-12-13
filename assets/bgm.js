@@ -11,6 +11,7 @@
   var me = document.currentScript;
   var MODE = me.getAttribute('data-mode') || 'float';
   var MOUNT = me.getAttribute('data-mount');
+  var LABEL = me.getAttribute('data-label') || 'SOUND';
 
   // 부모 창(매거진)에 플레이어가 있으면 그것을 함께 씀
   var core = null;
@@ -65,6 +66,7 @@
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
         ctx = new AC();
         var srcNode = ctx.createMediaElementSource(audio);
         gain = ctx.createGain(); gain.gain.value = 0;
@@ -180,7 +182,7 @@
   root.setAttribute('role', 'group'); root.setAttribute('aria-label', '배경음악');
   root.innerHTML =
     '<button type="button" class="osb-play" aria-label="배경음악 재생"></button>' +
-    (MODE === 'float' ? '<span class="osb-lbl">SOUND SHELTER</span>' : '') +
+    (MODE === 'float' ? '<span class="osb-lbl">' + LABEL + '</span>' : '') +
     '<span class="osb-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
     '<button type="button" class="osb-mute" aria-label="음소거"></button>' +
     '<input type="range" min="0" max="100" step="1" aria-label="배경음악 음량">';

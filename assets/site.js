@@ -9,14 +9,8 @@
 
   /* 움직임 켜고 끄기 */
   const mot = $('#mot');
-  const setMot = v => { try { localStorage.setItem('gfmr-motion', v); } catch (e) {} location.reload(); };
+  const setMot = v => { try { localStorage.setItem('gfmr-mo', v); } catch (e) {} location.reload(); };
   if (mot) { mot.textContent = M ? 'MOTION ON' : 'MOTION OFF'; mot.setAttribute('aria-pressed', M ? 'true' : 'false'); mot.addEventListener('click', () => setMot(M ? 'off' : 'on')); }
-  const tip = $('#mtip');
-  if (tip && html.classList.contains('ask')) {
-    tip.hidden = false;
-    $('.on', tip).addEventListener('click', () => setMot('on'));
-    $('.no', tip).addEventListener('click', () => { try { localStorage.setItem('gfmr-motion', 'off'); } catch (e) {} tip.hidden = true; });
-  }
 
   /* 글자 뒤섞기 */
   const GL = '░▒▓█';
@@ -169,3 +163,146 @@
   addEventListener('resize', onScroll);
   onScroll();
 }
+
+/* ───── 자세히 읽기: 목차·체크리스트·등장 움직임 ───── */
+(() => {
+  const html = document.documentElement;
+  const A = window.anime;
+  const M = html.classList.contains('m') && !!A;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const GL = '░▒▓█';
+  const scr = (el, to, dur = 650) => {
+    let n = 0; const steps = Math.max(8, Math.round(dur / 35));
+    clearInterval(el._t);
+    el._t = setInterval(() => {
+      n++; const k = Math.floor(to.length * n / steps);
+      el.textContent = to.slice(0, k) + to.slice(k).replace(/\S/g, () => GL[Math.floor(Math.random() * 4)]);
+      if (n >= steps) { clearInterval(el._t); el.textContent = to; }
+    }, 35);
+  };
+  const once = (els, fn, margin = '0px 0px -10% 0px') => {
+    if (!('IntersectionObserver' in window)) { els.forEach(fn); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), { rootMargin: margin });
+    els.forEach(el => io.observe(el));
+  };
+
+  /* 체크리스트 */
+  $$('.chk').forEach(box => {
+    const n = $('.chk-n', box), ins = $$('input', box);
+    const up = () => { n.textContent = ins.filter(i => i.checked).length + ' / ' + ins.length; };
+    ins.forEach(i => i.addEventListener('change', () => { up(); if (M && i.checked) A.animate(i, { scale: [0.6, 1.15, 1], duration: 450, ease: 'outBack(3)' }); }));
+    up();
+  });
+
+  /* 숫자 세기 */
+  const count = el => {
+    const end = +el.dataset.n; if (!M) { el.textContent = end; return; }
+    const o = { v: 0 };
+    A.animate(o, { v: end, duration: 1400, ease: 'outQuart', modifier: A.utils.round(0), onUpdate: () => { el.textContent = o.v; } });
+  };
+  once($$('.nums b'), count);
+
+  /* 목차: 지금 읽는 장 표시 */
+  const docs = $$('.doc').map(sec => {
+    const toc = $('.toc', sec), nav = $('.toc nav', sec), links = $$('.toc a', sec), ind = $('.ind', sec);
+    const arts = links.map(a => $(a.getAttribute('href')));
+    return { sec, toc, nav, links, ind, arts, cur: -1 };
+  });
+  const tocTick = () => {
+    const vh = innerHeight;
+    docs.forEach(d => {
+      let k = 0;
+      d.arts.forEach((a, i) => { if (a && a.getBoundingClientRect().top < vh * 0.4) k = i; });
+      if (k === d.cur) return;
+      d.cur = k;
+      d.links.forEach((a, i) => a.classList.toggle('on', i === k));
+      const L = d.links[k];
+      if (d.ind && L && getComputedStyle(d.ind).display !== 'none') {
+        d.toc.style.setProperty('--y', (L.offsetTop) + 'px');
+        d.toc.style.setProperty('--h', L.offsetHeight + 'px');
+        d.ind.style.setProperty('--ic', getComputedStyle(L).getPropertyValue('--c'));
+      }
+      if (L && d.nav.scrollWidth > d.nav.clientWidth) {
+        const x = L.offsetLeft - (d.nav.clientWidth - L.offsetWidth) / 2;
+        d.nav.scrollTo({ left: Math.max(0, x), behavior: M ? 'smooth' : 'auto' });
+      }
+    });
+  };
+  let t = false;
+  addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { tocTick(); t = false; }); } }, { passive: true });
+  addEventListener('resize', () => { docs.forEach(d => d.cur = -1); tocTick(); });
+  tocTick();
+
+  if (!M) return;
+
+  /* 장 머리: 꼬리표 뒤섞기 + 제목 글자 솟기 */
+  once($$('.art-h'), h => {
+    const k = $('.k', h), t3 = $('h3', h), ld = $('.lead', h);
+    if (k) { const to = k.textContent; scr(k, to, 700); }
+    if (t3 && A.splitText) {
+      const sp = A.splitText(t3, { chars: true });
+      A.animate(sp.chars, { y: ['100%', '0%'], opacity: [0, 1], duration: 800, delay: A.stagger(18), ease: 'outExpo' });
+    }
+    if (ld) A.animate(ld, { opacity: [0, 1], y: [20, 0], duration: 900, delay: 250, ease: 'outQuart' });
+  });
+
+  /* 묶음 등장: 자식들이 차례로 */
+  const stag = (sel, kids, opt = {}) => once($$(sel), el => {
+    const items = kids ? $$(kids, el) : [el];
+    A.animate(items, Object.assign({ opacity: [0, 1], y: [36, 0], duration: 800, delay: A.stagger(opt.gap || 80), ease: 'outExpo' }, opt.props || {}));
+  });
+  stag('.art .g2, .art .g3, .art .g4, .works, #ci .concept', ':scope > *');
+  stag('.ba', ':scope > *', { gap: 140, props: { x: [-30, 0], y: 0 } });
+  stag('.steps', ':scope > li', { gap: 70, props: { scale: [0.94, 1] } });
+  once($$('.steps'), el => A.animate($$('li > b', el), { rotate: [-180, 0], scale: [0, 1], duration: 900, delay: A.stagger(70, { start: 150 }), ease: 'outBack(2)' }));
+  stag('.lessons', ':scope > li', { gap: 110, props: { x: [-24, 0], y: 0 } });
+  stag('.walls', ':scope > div', { gap: 130 });
+  stag('.road ol, .next ol, .spread ol', ':scope > li', { gap: 110 });
+  stag('.lgf', ':scope > a', { gap: 120, props: { scale: [0.9, 1] } });
+  stag('.kw, .parts', ':scope > span', { gap: 45, props: { scale: [0.6, 1], y: [10, 0], ease: 'outBack(2)' } });
+  stag('.nmt', ':scope > div', { gap: 70 });
+  stag('.faq, .chk', 'details, label', { gap: 60, props: { x: [-16, 0], y: 0 } });
+  stag('.dots-l', ':scope > li', { gap: 60, props: { x: [-14, 0], y: 0 } });
+  stag('.ctrl', 'li', { gap: 90 });
+  stag('.quote, .start, .flow .tag, .fl-one, .model .tx, .note', null, { props: { y: [24, 0] } });
+
+  /* 그림: 확대에서 제자리로 */
+  once($$('.fig img, .card.im img'), img => A.animate(img, { opacity: [0, 1], scale: [1.08, 1], duration: 1200, ease: 'outExpo' }));
+
+  /* 뮤지컬리너스 흐름도 */
+  once($$('.flow'), el => {
+    A.animate($$('.fl-row span', el), { opacity: [0, 1], scale: [0.4, 1], duration: 600, delay: A.stagger(60, { start: 200 }), ease: 'outBack(2)' });
+    A.animate($$('.fl-ar', el), { opacity: [0, 1], y: [-12, 0], duration: 600, delay: A.stagger(260, { start: 500 }), ease: 'outQuart' });
+  });
+
+  /* 귀명창 단계 원 */
+  once($$('.model'), el => A.animate($$('.mstep b', el), { scale: [0, 1], rotate: [90, 0], duration: 900, delay: A.stagger(160), ease: 'outElastic(1, .6)' }));
+
+  /* 수업 시간 막대, 비율 막대, 성장 막대 */
+  once($$('.rupa'), el => A.animate($$('i', el), { scaleX: [0, 1], opacity: [0, 1], duration: 700, delay: A.stagger(110), ease: 'outQuart' }));
+  once($$('.ratio'), el => A.animate($$('i', el), { scaleX: [0, 1], duration: 900, delay: A.stagger(150), ease: 'outExpo' }));
+  once($$('.growth'), el => {
+    A.animate($$('.bar2 .post', el), { scaleX: [0, 1], duration: 1300, delay: A.stagger(140, { start: 300 }), ease: 'outExpo' });
+    A.animate($$('.bar2 .pre', el), { scaleX: [0, 1], duration: 900, delay: A.stagger(140), ease: 'outQuart' });
+    A.animate($$('.gb p em', el), { opacity: [0, 1], x: [12, 0], duration: 600, delay: A.stagger(140, { start: 1000 }), ease: 'outQuart' });
+  });
+
+  /* 연구회 한 해: 선이 내려오고 점이 켜진다 */
+  once($$('.tl ol'), el => {
+    A.animate(el, { '--s': [0, 1], duration: 1600, ease: 'inOutQuad' });
+    A.animate($$('li', el), { opacity: [0, 1], x: [20, 0], duration: 600, delay: A.stagger(120), ease: 'outQuart' });
+  });
+
+  /* DFMR 두 개의 설계도: 글자 뒤섞기 */
+  once($$('.dn'), el => $$('b', el).forEach((b, i) => setTimeout(() => scr(b, b.textContent, 600), i * 120)));
+
+  /* 디프머 → 지프머: D가 G로 */
+  once($$('.morph'), el => {
+    A.animate($$(':scope > div', el), { opacity: [0, 1], y: [30, 0], duration: 700, delay: A.stagger(90), ease: 'outExpo' });
+    $$('b.chg', el).forEach((b, i) => {
+      const to = b.textContent; b.textContent = b.dataset.from || to;
+      setTimeout(() => { scr(b, to, 900); A.animate(b, { scale: [1, 1.25, 1], duration: 900, ease: 'outElastic(1, .5)' }); }, 700 + i * 300);
+    });
+  });
+})();
