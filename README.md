@@ -8,11 +8,11 @@
 
 | 순서 | 파일 | 내용 | 바로 듣기 |
 |---|---|---|---|
-| 1 | [audio/gfmr-intro-narration.mp3](audio/gfmr-intro-narration.mp3) | 지프머 인트로 · 9시 뉴스 앵커 나레이션 + 역동적인 배경음악 (2:48) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-intro-narration.mp3) |
-| 2 | [audio/gfmr-signature.mp3](audio/gfmr-signature.mp3) | 시그니처송 「지역에서 세계로」 (3:08) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-signature.mp3) |
+| 1 | [audio/gfmr-intro-signature.mp3](audio/gfmr-intro-signature.mp3) | 지프머 인트로(9시 뉴스 앵커 나레이션 + 역동적인 배경음악) → 나레이션이 끝나고 2~3초 뒤 시그니처송 「지역에서 세계로」로 이어짐 (4:07) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-intro-signature.mp3) |
+| – | [audio/gfmr-signature.mp3](audio/gfmr-signature.mp3) | 시그니처송 「지역에서 세계로」만 (3:08) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-signature.mp3) |
 | – | [audio/gfmr-narration.mp3](audio/gfmr-narration.mp3) | 나레이션 목소리만 (0:53) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-narration.mp3) |
 
-웹페이지 배경음악은 1 → 2 순서로 시작하고, 이어서 Pixabay 피아노 10곡이 흐릅니다.
+웹페이지 배경음악은 1번(인트로 → 시그니처송)으로 시작하고, 이어서 Pixabay 피아노 10곡이 흐릅니다.
 
 - 음악: Suno로 제작(인트로 연주곡, 시그니처송)
 - 나레이션: ElevenLabs 'GFMR 9시 뉴스 앵커' 목소리
