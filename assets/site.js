@@ -475,15 +475,18 @@
 /* ───── 링크와 QR: 주소 복사·공유, 카드 등장 ───── */
 (() => {
   const A = window.anime, M = document.documentElement.classList.contains('m') && !!A;
+  const coarse = matchMedia('(pointer: coarse)').matches, canShare = !!navigator.share && coarse;
+  const label = () => (canShare ? '공유하기' : '주소 복사');
+  const textBtn = document.querySelector('.share .lk[data-share]');
+  if (textBtn) textBtn.textContent = label();
   document.querySelectorAll('[data-share]').forEach(b => {
     const url = b.dataset.share;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) b.textContent = '공유하기';
     b.addEventListener('click', async () => {
+      const say = t => { if (textBtn) { textBtn.textContent = t; clearTimeout(textBtn._t); textBtn._t = setTimeout(() => { textBtn.textContent = label(); }, 2200); } };
       try {
-        if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: '글로컬선도음악연구회 GFMR', url }); return; }
-        await navigator.clipboard.writeText(url); b.textContent = '복사했어요 ✓';
-      } catch (e) { b.textContent = url; }
-      setTimeout(() => { b.textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? '공유하기' : '주소 복사'; }, 2200);
+        if (canShare) { await navigator.share({ title: '글로컬선도음악연구회 GFMR', url }); return; }
+        await navigator.clipboard.writeText(url); say('복사했어요 ✓');
+      } catch (e) { say(url); }
     });
   });
   if (!M || !('IntersectionObserver' in window)) return;
