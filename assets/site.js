@@ -378,23 +378,40 @@
   if (fine) { stage.addEventListener('pointerenter', () => hold(true)); stage.addEventListener('pointerleave', () => hold(false)); }
   sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); } });
 
-  /* 끌어서 돌리기 */
-  let down = false, sx = 0, sr = 0, moved = 0, lastX = 0, v = 0, lt = 0;
+  /* 끌어서 돌리기: 휴대폰은 가로로 분명히 밀 때만, 한 번에 한 장씩 */
+  const touchy = matchMedia('(pointer: coarse)').matches;
+  let down = false, axis = null, sx = 0, sy = 0, sr = 0, moved = 0, lastX = 0, v = 0, lt = 0;
   stage.addEventListener('pointerdown', e => {
-    down = true; moved = 0; sx = lastX = e.clientX; sr = S.rot; lt = performance.now(); v = 0;
-    stage.classList.add('drag'); if (spin) spin.pause(); if (prog) prog.pause();
+    down = true; axis = null; moved = 0; sx = lastX = e.clientX; sy = e.clientY; sr = S.rot; lt = performance.now(); v = 0;
   });
   addEventListener('pointermove', e => {
     if (!down) return;
-    const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!axis) {
+      const gate = touchy ? 18 : 6;
+      if (Math.abs(dx) < gate && Math.abs(dy) < gate) return;
+      axis = Math.abs(dx) > Math.abs(dy) * (touchy ? 1.6 : 1) ? 'x' : 'y';
+      if (axis !== 'x') return;
+      stage.classList.add('drag'); if (spin) spin.pause(); if (prog) prog.pause();
+      sx = lastX = e.clientX; sr = S.rot; lt = performance.now();
+    }
+    if (axis !== 'x') return;
+    const ddx = e.clientX - sx; moved = Math.max(moved, Math.abs(ddx) + 7);
     const now = performance.now(); v = (e.clientX - lastX) / Math.max(1, now - lt); lastX = e.clientX; lt = now;
-    S.rot = sr + dx * (180 / Math.max(320, stage.offsetWidth)) * 1.4; render();
+    const k = touchy ? 0.85 * step / Math.max(300, stage.offsetWidth) : (180 / Math.max(320, stage.offsetWidth)) * 1.2;
+    S.rot = sr + ddx * k; render();
   });
   const up = () => {
     if (!down) return; down = false; stage.classList.remove('drag');
-    if (moved < 6) { if (prog && auto && !held) prog.resume(); return; }
-    const r = S.rot + v * 260;
-    go(Math.round(-r / step), 900);
+    if (axis !== 'x') { axis = null; return; }
+    axis = null;
+    const dx = lastX - sx;
+    if (touchy) {
+      const dir = (Math.abs(dx) > stage.offsetWidth * 0.18 || (Math.abs(v) > 0.6 && Math.abs(dx) > 24)) ? (dx < 0 ? 1 : -1) : 0;
+      go(cur + dir, 850);
+    } else {
+      go(Math.round(-(S.rot + v * 160) / step), 900);
+    }
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   cards.forEach((c, i) => c.addEventListener('click', e => {
