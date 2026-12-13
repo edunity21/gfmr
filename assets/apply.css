@@ -221,3 +221,20 @@ html.m .ap-up .ic svg path:nth-child(2),html.m .ap-up .ic svg path:nth-child(3){
 .ap-next p{margin:0;font-size:14.5px;color:var(--sub);word-break:keep-all}
 .ap-next .ap-go{margin-top:8px;justify-self:start;min-height:54px;font-size:16.5px;text-decoration:none}
 @media(max-width:600px){.ap-up{grid-template-columns:44px minmax(0,1fr);padding:16px}.ap-up .ic{width:44px;height:44px}.ap-up .go-up{grid-column:1/-1;justify-content:center}.ap-next .ap-go{justify-self:stretch}}
+
+/* 연구회 로고를 더 크게: 연구회 판을 넓히고 높이를 채움, 휴대폰은 위아래로 */
+.ap-brand{max-width:700px}
+.ap-brand .chip{height:100px}
+.ap-brand .chip:first-child{flex:1.3 1 0;padding:0 14px}
+.ap-brand .sg{height:88px}
+@media(max-width:899px){.ap .ft .logos .chip{height:104px}.ap .ft .logos .chip:first-child{width:calc((100% - 12px) * .56)}.ap .ft .logos .chip.ce{width:calc((100% - 12px) * .44)}.ap .ft .logos .sg{height:90px}}
+@media(max-width:600px){
+  .ap-brand{flex-direction:column;gap:10px}
+  .ap-brand .chip,.ap-brand .chip:first-child{flex:none;width:100%}
+  .ap-brand .chip:first-child{height:96px}.ap-brand .sg{height:82px}
+  .ap-brand .ce{height:66px;padding:0 22px}.ap-brand .ce .ed{width:100%}
+  .ap .ft .logos{flex-direction:column}
+  .ap .ft .logos .chip,.ap .ft .logos .chip:first-child,.ap .ft .logos .chip.ce{width:100%}
+  .ap .ft .logos .chip:first-child{height:96px}.ap .ft .logos .sg{height:82px}
+  .ap .ft .logos .chip.ce{height:66px;padding:0 22px}
+}

@@ -49,7 +49,8 @@
   /* 단추 */
   const css = document.createElement('style');
   css.textContent = [
-    '.sync{position:fixed;right:16px;bottom:74px;z-index:46;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(16,26,46,.92);color:#C6CEDC;border:1px solid #22304D;backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;transition:background .25s,color .25s,transform .2s,border-color .25s}',
+    'html body .osb-float{right:68px!important}',
+    '.sync{position:fixed;right:16px;bottom:20px;z-index:46;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(16,26,46,.92);color:#C6CEDC;border:1px solid #22304D;backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;transition:background .25s,color .25s,transform .2s,border-color .25s}',
     '.sync:hover{transform:translateY(-2px);color:#fff;border-color:#3B4C6E}',
     '.sync svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.sync[aria-pressed=true]{background:#E0A93B;color:#14284B;border-color:#E0A93B}',
@@ -58,10 +59,10 @@
     '.sync[aria-pressed=true] .wv{animation:sywv 1.1s ease-in-out infinite}',
     '.sync[aria-pressed=true] .wv2{animation-delay:.2s}',
     '@keyframes sywv{0%,100%{opacity:.35}50%{opacity:1}}',
-    '.sync-tip{position:fixed;right:16px;bottom:124px;z-index:46;max-width:min(340px,calc(100vw - 32px));padding:8px 12px;border-radius:10px;background:rgba(11,19,34,.94);color:#E8ECF4;border:1px solid #22304D;font:500 12.5px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;text-align:right}',
+    '.sync-tip{position:fixed;right:16px;bottom:74px;z-index:46;max-width:min(340px,calc(100vw - 32px));padding:8px 12px;border-radius:10px;background:rgba(11,19,34,.94);color:#E8ECF4;border:1px solid #22304D;font:500 12.5px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;text-align:right}',
     '.sync-tip.on{opacity:1;transform:none}',
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
-    '@media(max-width:700px){.sync{right:12px;bottom:64px;width:38px;height:38px}.sync-tip{right:12px;bottom:110px}}',
+    '@media(max-width:700px){html body .osb-float{right:58px!important}.sync{right:12px;bottom:15px;width:38px;height:38px}.sync-tip{right:12px;bottom:66px}}',
     'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
     'html.sync-fly body{background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%) fixed}',
     'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.45),0 0 60px rgba(224,169,59,.18),0 50px 140px rgba(0,0,0,.75);border-radius:28px}',
@@ -77,15 +78,13 @@
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
   document.body.append(lens, btn, tip);
 
-  /* 오른쪽 아래 음악 막대 바로 위, 오른쪽 끝에 놓기 */
+  /* 오른쪽 아래 음악 막대와 같은 줄, 그 오른쪽(화면 오른쪽 끝)에 놓기 — 막대는 그만큼 왼쪽으로 */
   const place = () => {
-    const bar = document.querySelector('.osb-float'), play = bar && bar.querySelector('.osb-play');
-    if (!bar || !play || !bar.offsetWidth) return;
-    const rb = bar.getBoundingClientRect(), rp = play.getBoundingClientRect(), w = btn.offsetWidth || 40;
-    btn.style.right = Math.max(8, Math.round(innerWidth - rb.right)) + 'px';   // 음악 막대 오른쪽 끝에 맞춤
-    btn.style.bottom = Math.round(innerHeight - rb.top + 10) + 'px';
-    tip.style.right = Math.max(8, Math.round(innerWidth - rb.right)) + 'px';
-    tip.style.bottom = Math.round(innerHeight - rb.top + 10 + w + 10) + 'px';
+    const bar = document.querySelector('.osb-float');
+    if (!bar || !bar.offsetWidth) return;
+    const rb = bar.getBoundingClientRect(), w = btn.offsetWidth || 40;
+    btn.style.bottom = Math.round(innerHeight - rb.bottom + (rb.height - w) / 2) + 'px';
+    tip.style.bottom = Math.round(innerHeight - rb.top + 10) + 'px';
   };
   place(); setTimeout(place, 300); setTimeout(place, 1500);
   addEventListener('resize', place); addEventListener('orientationchange', () => setTimeout(place, 300));
