@@ -22,7 +22,7 @@
 
   /* ───────── 재생 엔진 ───────── */
   function createCore(SRC, TITLE_ATTR, AUTOPLAY) {
-    var KEY = 'futuresound-bgm';
+    var KEY = 'gfmr-bgm';
     var LIST = SRC.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     var TITLES = (TITLE_ATTR || '').split('|');
     function base(u) { return u.split('/').pop(); }
@@ -34,7 +34,7 @@
     var muted = !!saved.m;
     var idx = Math.max(0, LIST.map(base).indexOf(pos.s));
     var resumeAt = (LIST.map(base).indexOf(pos.s) >= 0 && pos.t) ? pos.t : 0;
-    var audio = new Audio();
+    var audio = new Audio(); audio.crossOrigin = 'anonymous';
     audio.src = LIST[idx]; audio.loop = LIST.length === 1; audio.preload = (pos.p || (AUTOPLAY && !pos.u)) ? 'auto' : 'none';
     var ctx = null, gain = null, playing = false, fadeT = null, subs = [], userPaused = !!pos.u;
 
