@@ -471,3 +471,28 @@
     if (el) addEventListener('load', () => setTimeout(() => goTo(el, false), 60));
   }
 })();
+
+/* ───── 링크와 QR: 주소 복사·공유, 카드 등장 ───── */
+(() => {
+  const A = window.anime, M = document.documentElement.classList.contains('m') && !!A;
+  document.querySelectorAll('[data-share]').forEach(b => {
+    const url = b.dataset.share;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) b.textContent = '공유하기';
+    b.addEventListener('click', async () => {
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: '글로컬선도음악연구회 GFMR', url }); return; }
+        await navigator.clipboard.writeText(url); b.textContent = '복사했어요 ✓';
+      } catch (e) { b.textContent = url; }
+      setTimeout(() => { b.textContent = navigator.share && matchMedia('(pointer: coarse)').matches ? '공유하기' : '주소 복사'; }, 2200);
+    });
+  });
+  if (!M || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target;
+    if (el.classList.contains('qg')) A.animate(el.querySelectorAll('.qc'), { opacity: [0, 1], y: [30, 0], scale: [0.96, 1], duration: 700, delay: A.stagger(60), ease: 'outExpo' });
+    else if (el.classList.contains('share')) { A.animate(el, { opacity: [0, 1], y: [30, 0], duration: 900, ease: 'outExpo' }); A.animate(el.querySelector('img'), { rotate: [-90, 0], scale: [0.4, 1], duration: 1200, ease: 'outElastic(1, .6)' }); }
+    else A.animate(el.querySelectorAll('.lk'), { opacity: [0, 1], x: [-12, 0], duration: 500, delay: A.stagger(50), ease: 'outQuart' });
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.qg, .share, .lks').forEach(el => io.observe(el));
+})();
