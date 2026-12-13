@@ -12,11 +12,10 @@
 | – | [audio/gfmr-signature.mp3](audio/gfmr-signature.mp3) | 시그니처송 「지역에서 세계로」만 (3:08) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-signature.mp3) |
 | – | [audio/gfmr-narration.mp3](audio/gfmr-narration.mp3) | 나레이션 목소리만 (0:51) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-narration.mp3) |
 
-웹페이지 배경음악은 1번(인트로 → 시그니처송)으로 시작하고, 이어서 Pixabay 피아노 10곡이 흐릅니다.
+웹페이지 배경음악은 1번(인트로 → 시그니처송) 한 곡이며, 끝나면 멈춥니다. 재생 단추를 다시 누르면 처음부터 들을 수 있습니다.
 
 - 음악: Suno로 제작(인트로 연주곡, 시그니처송)
 - 나레이션: ElevenLabs 'GFMR 9시 뉴스 앵커' 목소리
-- 피아노 10곡: Pixabay 콘텐츠 라이선스 · The_Mountain · NastelBom · leberch · PaulYudin · Verclub_Music · YevhenAstafiev · AtlasAudio · AlexGrohl
 
 ### 나레이션 원고
 

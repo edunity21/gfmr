@@ -24,6 +24,7 @@
   /* ───────── 재생 엔진 ───────── */
   function createCore(SRC, TITLE_ATTR, AUTOPLAY) {
     var KEY = 'gfmr-bgm-v3';
+    var NOLOOP = me.getAttribute('data-loop') === '0';   // 마지막 곡이 끝나면 멈춤
     var LIST = SRC.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     var TITLES = (TITLE_ATTR || '').split('|');
     function base(u) { return u.split('/').pop(); }
@@ -36,7 +37,7 @@
     var idx = Math.max(0, LIST.map(base).indexOf(pos.s));
     var resumeAt = (LIST.map(base).indexOf(pos.s) >= 0 && pos.t) ? pos.t : 0;
     var audio = new Audio(); audio.crossOrigin = 'anonymous';
-    audio.src = LIST[idx]; audio.loop = LIST.length === 1; audio.preload = (pos.p || (AUTOPLAY && !pos.u)) ? 'auto' : 'none';
+    audio.src = LIST[idx]; audio.loop = LIST.length === 1 && !NOLOOP; audio.preload = (pos.p || (AUTOPLAY && !pos.u)) ? 'auto' : 'none';
     var ctx = null, gain = null, playing = false, fadeT = null, subs = [], userPaused = !!pos.u;
 
     function notify() {
@@ -113,6 +114,11 @@
     var wantResume = !!pos.p || (AUTOPLAY && !userPaused);
 
     audio.addEventListener('ended', function () {   // 한 곡이 끝나면 다음 곡, 마지막 다음은 첫 곡
+      if (NOLOOP && idx === LIST.length - 1) {     // 끝까지 들으면 멈추고, 다시 누르면 처음부터
+        playing = false; userPaused = true; wantResume = false; resumeAt = 0;
+        try { audio.currentTime = 0; } catch (e) {}
+        save(); notify(); return;
+      }
       idx = (idx + 1) % LIST.length; resumeAt = 0;
       audio.src = LIST[idx]; save(); notify();
       if (playing) { var p = audio.play(); if (p && p.catch) p.catch(function () { playing = false; notify(); }); }
