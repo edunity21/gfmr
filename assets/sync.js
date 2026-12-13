@@ -64,8 +64,10 @@
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
     '@media(max-width:700px){html body .osb-float{right:58px!important}.sync{right:12px;bottom:15px;width:38px;height:38px}.sync-tip{right:12px;bottom:66px}}',
     'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
+    '@media(max-width:700px){.sync-loupe{border-width:1.5px}}',
     'html.sync-fly body{background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%) fixed}',
     'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.45),0 0 60px rgba(224,169,59,.18),0 50px 140px rgba(0,0,0,.75);border-radius:28px}',
+    '.sync-loupe{position:fixed;left:0;top:0;z-index:19;pointer-events:none;border-radius:50%;border:2px solid rgba(224,169,59,.9);box-shadow:0 0 0 200vmax rgba(4,8,18,.58),0 0 0 6px rgba(224,169,59,.12),0 0 46px rgba(224,169,59,.4),inset 0 0 36px rgba(224,169,59,.18);opacity:0;will-change:transform,opacity}',
     '.sync-lens{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
   ].join('\n');
   document.head.appendChild(css);
@@ -76,7 +78,8 @@
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M4 7l3-3 3 3"/><path d="M4 17l3 3 3-3"/><path class="wv" d="M14 9.5a3.5 3.5 0 0 1 0 5"/><path class="wv wv2" d="M17 7a7 7 0 0 1 0 10"/></svg>';
   const tip = document.createElement('div'); tip.className = 'sync-tip'; tip.setAttribute('aria-live', 'polite');
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
-  document.body.append(lens, btn, tip);
+  const loupe = document.createElement('div'); loupe.className = 'sync-loupe'; loupe.setAttribute('aria-hidden', 'true');
+  document.body.append(lens, loupe, btn, tip);
 
   /* 오른쪽 아래 음악 막대와 같은 줄, 그 오른쪽(화면 오른쪽 끝)에 놓기 — 막대는 그만큼 왼쪽으로 */
   const place = () => {
@@ -110,41 +113,91 @@
   };
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const easeOut = x => 1 - Math.pow(1 - x, 3);
-  let flying = false, pending = -1, raf = 0;
-  const setCam = (sc, cy) => {
-    const out = sc < 0.999;
-    html.classList.toggle('sync-fly', out);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  let flying = false, pending = -1, tok = 0;
+  /* 카메라 움직임은 언제나 하나만: 새 움직임이 시작되면 이전 것은 스스로 멈춘다 */
+  const run = fn => { const my = ++tok; const f = now => { if (my !== tok) return; if (fn(now) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); return my; };
+  const halt = () => { tok++; };
+
+  /* 카메라 상태: 문서 좌표 d가 화면에서 (ax, ay) + s·d 로 보이게. s<1 물러남, s>1 해당 부분 확대 */
+  const cam = { s: 1, ax: 0, ay: 0 };
+  const setCam = (sc, ax, ay) => {
+    cam.s = sc; cam.ax = ax; cam.ay = ay;
+    const id = Math.abs(sc - 1) < 0.001 && Math.abs(ax) < 0.5 && Math.abs(ay) < 0.5;
+    html.classList.toggle('sync-fly', sc < 0.999);
     pages().forEach(pg => {
-      if (!out) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; return; }
+      if (id) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; return; }
       pg.style.willChange = 'transform';
-      pg.style.transformOrigin = `50% ${Math.round(cy - pg.offsetTop)}px`;
-      pg.style.transform = `scale(${sc.toFixed(4)})`;
+      pg.style.transformOrigin = '0 0';
+      const tx = ax - (1 - sc) * pg.offsetLeft, ty = ay - (1 - sc) * pg.offsetTop;
+      pg.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
     });
   };
-  const land = () => { setCam(1, 0); lens.style.opacity = 0; };
+  const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; loupe.style.opacity = 0; };
+
+  /* 확대해서 강조할 부분: 각 장면의 제목 */
+  const focusOf = el => {
+    if (el.id === 'top') return document.querySelector('.hero .ht') || el;
+    if (el.matches('.part, .sec')) return el.querySelector(':scope > .w > h2') || el;
+    if (el.matches('.art')) return el.querySelector('.art-h h3') || el;
+    if (el.matches('.gd')) return el.querySelector('.gd-text h2, .gd-text h3, .gd-text') || el;
+    if (el.matches('.ft')) return el.querySelector('.big') || el;
+    return el;
+  };
+  const zoomTo = (el, ms) => {
+    const f = focusOf(el);
+    let r = f.getBoundingClientRect();
+    try { const rg = document.createRange(); rg.selectNodeContents(f); const rr = rg.getBoundingClientRect(); if (rr.width > 20 && rr.height > 10) r = rr; } catch (e) {}   // 글자가 차지한 만큼만
+    if (!r.width || !r.height) return;
+    const hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2 + scrollY;          // 문서 좌표의 가운데
+    const max = vw <= 700 ? 1.7 : 2.1;
+    const sz = Math.max(1.15, Math.min(max, (0.88 * vw) / r.width, (0.6 * vh) / r.height));
+    const qx = vw / 2, qy = scrollY + hh + vh / 2;                                 // 화면 가운데로
+    // 돋보기 렌즈: 확대된 제목을 감싸는 금빛 테두리, 바깥은 어둡게
+    const lw = Math.min(vw * 0.97, r.width * sz * 1.14 + 30), lh = Math.min(vh * 0.92, r.height * sz * 1.45 + 44);
+    loupe.style.width = lw + 'px'; loupe.style.height = lh + 'px';
+    const lx = qx - lw / 2, ly = hh + vh / 2 - lh / 2;
+    const t0 = performance.now();
+    run(now => {
+      const k = Math.min(1, (now - t0) / ms), e = easeOut(k);
+      const sc = lerp(1, sz, e), px = lerp(cx, qx, e), py = lerp(cy, qy, e);
+      setCam(sc, px - sc * cx, py - sc * cy);
+      lens.style.opacity = 0;
+      loupe.style.opacity = e.toFixed(3);
+      loupe.style.transform = `translate(${lx}px, ${ly}px) scale(${lerp(0.7, 1, e).toFixed(3)})`;
+      return k < 1;
+    });
+  };
+
   const fly = (el, done, budget) => {
-    cancelAnimationFrame(raf); land();
+    halt();
     const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
-    if (!M || dist < 4) { if (window.GFMRgoTo) window.GFMRgoTo(el, M); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
-    // 다음 문장까지 남은 시간 안에 끝나도록: 짧으면 덜 물러나고 빨리 다녀온다
-    const total = Math.max(900, Math.min(2500, budget || 2200));
-    const depth = (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900);
-    const S = 1 - depth;                                              // 얼마나 물러날지
-    const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;    // 물러나기 · 날아가기 · 다가가기
+    if (!M) { land(); if (window.GFMRgoTo) window.GFMRgoTo(el, false); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
+    // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
+    const room = Math.max(900, budget || 2600);
+    const zoomMs = room >= 2300 ? Math.min(900, room * 0.3) : 0;
+    const total = Math.max(800, Math.min(2400, room - zoomMs));
+    const depth = (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900) * (dist < 4 ? 0.4 : 1);
+    const S = 1 - depth;
+    const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;
+    const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, lo0 = +loupe.style.opacity || 0;   // 확대된 상태에서도 자연스럽게 출발
     const t0 = performance.now(); flying = true;
-    const step = now => {
+    run(now => {
       const t = now - t0;
-      let sc = 1, y = y0, ln = 0;
-      if (t < TA) { const k = ease(t / TA); sc = 1 - (1 - S) * k; ln = k; }
-      else if (t < TA + TB) { const k = ease((t - TA) / TB); sc = S - 0.04 * Math.sin(Math.PI * k); y = y0 + (y1 - y0) * k; ln = 1; }
-      else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); sc = S + (1 - S) * k; y = y1; ln = 1 - k; }
-      else { land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false); done && done(); return; }
-      scrollTo({ top: Math.round(y), behavior: 'instant' });
-      setCam(sc, scrollY + innerHeight / 2);
+      let sc, ax, ay, y = y0, ln;
+      if (t < TA) { const k = ease(t / TA); sc = lerp(s0, S, k); const [px, py] = pullback(S); ax = lerp(ax0, px, k); ay = lerp(ay0, py, k); ln = k; loupe.style.opacity = (lo0 * (1 - Math.min(1, k * 2))).toFixed(3); }
+      else if (t < TA + TB) { const k = ease((t - TA) / TB); y = y0 + (y1 - y0) * k; scrollTo({ top: Math.round(y), behavior: 'instant' }); sc = S - 0.04 * Math.sin(Math.PI * k); [ax, ay] = pullback(sc); ln = 1; }
+      else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); sc = lerp(S, 1, k); [ax, ay] = pullback(sc); ln = 1 - k; }
+      else {
+        land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false);
+        if (zoomMs && on && pending < 0) { const my = tok; setTimeout(() => { if (my === tok && on && pending < 0) zoomTo(el, zoomMs); }, 60); }
+        done && done(); return false;
+      }
+      setCam(sc, ax, ay);
       lens.style.opacity = ln.toFixed(3);
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
+    });
   };
   const go = (k, first) => {
     const el = document.querySelector(CUES[k][1]); if (!el) return;
@@ -165,7 +218,11 @@
   }
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
-    cancelAnimationFrame(raf); flying = false; pending = -1; land();
+    flying = false; pending = -1; halt();
+    if (M && (cam.s !== 1 || cam.ax || cam.ay || +loupe.style.opacity)) {
+      const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, o0 = +lens.style.opacity || 0, l0 = +loupe.style.opacity || 0, t0 = performance.now();
+      run(now => { const k = Math.min(1, (now - t0) / 380), e = easeOut(k); setCam(lerp(s0, 1, e), lerp(ax0, 0, e), lerp(ay0, 0, e)); lens.style.opacity = (o0 * (1 - e)).toFixed(3); loupe.style.opacity = (l0 * (1 - e)).toFixed(3); if (k >= 1) { land(); return false; } });
+    } else land();
     if (msg) say(msg, '', 2600);
   }
   btn.addEventListener('click', e => { e.stopPropagation(); on ? stop('오디오 싱크 스크롤을 껐습니다') : start(); });
