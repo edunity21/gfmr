@@ -1,0 +1,65 @@
+/* FUTURE SOUND 웹판 · 앞 장들의 전용 장면 (chapters.js 짝) */
+
+/* 01 · 받아 쓰는 → 고쳐 쓰는 */
+html.m .cx-ba .ba-col li{position:relative}
+html.m .cx-ba .ba-col:not(.after) li::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:#FF7A1A;transform:scaleX(var(--cx-s,0));transform-origin:0 50%}
+html.m .cx-ba .ba-col.after li{padding-right:32px}
+html.m .cx-ba .ba-col.after li::after{content:"✓";position:absolute;right:2px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#0047AB;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;transform:scale(var(--cx-c,0))}
+html.m .cx-ba .ba-arrow{color:color-mix(in srgb,#FF7A1A calc(var(--cx-a,0) * 100%),var(--mute));background:linear-gradient(90deg,#FF7A1A,#FF7A1A) no-repeat 50% calc(50% + 18px)/calc(var(--cx-a,0) * 70%) 3px}
+
+/* 02 · 흩어진 칸이 모여 장면 대본, 여섯 장면이 모여 뮤지컬 */
+html.m .cx-flow .r5 span{background:color-mix(in srgb,#E8F0FF calc(var(--cx-m,0) * 100%),#fff)}
+html.m .cx-flow .scene{position:relative}
+html.m .cx-flow .scene::after{content:"자동 합치기";position:absolute;right:-6px;top:-13px;padding:3px 10px;border-radius:999px;background:#FF7A1A;color:#fff;font-size:11px;font-weight:800;letter-spacing:0;transform:scale(var(--cx-st,0))}
+html.m .cx-flow .final{box-shadow:0 0 0 calc(var(--cx-g,0) * 6px) rgba(0,71,171,.12),0 16px 32px -14px rgba(0,71,171,calc(var(--cx-g,0) * .55))}
+
+/* 04 · 빠르기대로 뛰는 박, 노래방 노랫말, 박에 맞춰 켜지는 코드 */
+html.m .cx-tempo i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#FF7A1A;vertical-align:1px;animation:cxBeat var(--beat,.652s) ease-out infinite}
+@keyframes cxBeat{0%{transform:scale(1.6);opacity:1}60%{transform:scale(.8);opacity:.45}100%{transform:scale(.8);opacity:.45}}
+html.m .cx-ly .cx-ln{background:linear-gradient(90deg,#0047AB var(--p,0%),#A9B5CB var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html.m .chords .cx-ch{display:inline-block}
+html.m .chords .cx-bar{color:#C3CCDB}
+html.m .cx-play .chords code{color:#0047AB}
+
+/* 05 · 가로로 흐르는 전시 벽 */
+html.m .cx-hz{--cx-w:520px;margin-inline:calc(50% - 50vw);padding:4px max(var(--pad),calc(50vw - var(--wide) / 2)) 8px;overflow:hidden}
+html.m .cx-hz .works{display:flex;gap:28px;width:max-content;margin-top:22px;align-items:flex-start}
+html.m .cx-hz .work{flex:0 0 auto;display:grid;grid-template-columns:var(--cx-w) 330px;column-gap:24px;align-items:start;width:auto}
+html.m .cx-hz .work>.yt,html.m .cx-hz .work>.gal{grid-column:1;grid-row:1}
+html.m .cx-hz .work-in{grid-column:2;grid-row:1;margin-top:0}
+html.m .cx-hz .works{gap:56px}
+html.m .cx-hz .work .yt img,html.m .cx-hz .work .gal img{will-change:transform}
+html.m .cx-hz .work .n{transition:color .35s}
+html.m .cx-hz .work.cx-on .n{color:#FF7A1A}
+.cx-hz-bar{display:flex;align-items:center;gap:16px;margin-top:20px;font-size:13px;color:var(--mute)}
+.cx-hz-n{font-family:var(--en);font-weight:700;color:var(--mute);white-space:nowrap}
+.cx-hz-n b{font-size:20px;font-weight:900;color:var(--ink);margin-right:2px}
+.cx-hz-t{flex:1;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.cx-hz-t i{display:block;height:100%;background:linear-gradient(90deg,#0047AB,#FF7A1A);transform:scaleX(0);transform-origin:0 50%}
+.cx-hz-h{white-space:nowrap}
+
+/* 06 · 준비물이 한 줄로 이어진다 */
+@media (min-width:900px){
+  html.m .cx-kit{position:relative}
+  html.m .cx-kit::before{content:"";position:absolute;left:24px;right:24px;top:-15px;height:3px;border-radius:3px;background:linear-gradient(90deg,#0047AB,#FF7A1A);transform:scaleX(var(--cx-k,0));transform-origin:0 50%}
+  html.m .cx-kit>div{position:relative}
+  html.m .cx-kit>div::before{content:"";position:absolute;left:18px;top:-21px;width:15px;height:15px;border-radius:50%;background:#fff;box-sizing:border-box;
+    border:3px solid color-mix(in srgb,#FF7A1A calc(var(--cx-on,0) * 100%),#C9D3E3);transform:scale(calc(.7 + var(--cx-on,0) * .3))}
+}
+html.m .cx-kit .n{color:color-mix(in srgb,#FF7A1A calc(var(--cx-on,0) * 100%),var(--ink))}
+
+/* 06 · 체크리스트를 다 채우면 */
+.checklist{position:relative}
+.cx-ready{max-height:0;opacity:0;overflow:hidden;margin:0;font-weight:800;font-size:16px;color:#0047AB;transition:max-height .5s ease,opacity .5s ease,margin .5s ease}
+.cx-done .cx-ready{max-height:60px;opacity:1;margin-top:6px}
+.cx-note{position:absolute;left:0;top:0;z-index:3;font-size:22px;font-weight:900;pointer-events:none;line-height:1}
+@media print{.cx-hz-bar,.cx-note,.cx-ready{display:none!important}}
+
+/* 03 · 단계 번호 */
+.cx-stepno{position:absolute;right:14px;top:14px;z-index:3;display:flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:999px;background:rgba(6,26,77,.88);color:#fff;font-family:var(--en);box-shadow:0 10px 24px -12px rgba(6,26,77,.6);pointer-events:none}
+.cx-sn{display:inline-block;overflow:hidden;height:1.15em;line-height:1.15}
+.cx-sn b{display:inline-block;font-size:20px;font-weight:900;color:#FFB37A}
+.cx-stepno small{font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+@media print{.cx-stepno{display:none!important}}
+#demo .scrolly-fig{top:calc(var(--hh) + var(--lnbh, 0px) + 14px)}
+@media (max-width:760px){#demo .scrolly-fig{top:calc(var(--hh) + var(--lnbh, 0px))}}
