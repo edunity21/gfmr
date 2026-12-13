@@ -49,6 +49,7 @@
   /* 단추 */
   const css = document.createElement('style');
   css.textContent = [
+    'html{overflow-x:hidden}',   /* 확대할 때 휴대폰 화면이 넓어지지 않게 */
     'html body .osb-float{right:68px!important}',
     '.sync{position:fixed;right:16px;bottom:20px;z-index:46;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(16,26,46,.92);color:#C6CEDC;border:1px solid #22304D;backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;transition:background .25s,color .25s,transform .2s,border-color .25s}',
     '.sync:hover{transform:translateY(-2px);color:#fff;border-color:#3B4C6E}',
@@ -133,12 +134,50 @@
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
   const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; };
 
+  /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
+  const focusOf = el => {
+    if (el.id === 'top') return document.querySelector('.hero .ht') || el;
+    if (el.matches('.part, .sec')) return el.querySelector(':scope > .w > h2') || el;
+    if (el.matches('.art')) return el.querySelector('.art-h h3') || el;
+    if (el.matches('.gd')) return el.querySelector('.gd-text h2, .gd-text h3') || el.querySelector('.gd-text') || el;
+    if (el.matches('.ft')) return el.querySelector('.big') || el;
+    return el;
+  };
+  const textBox = f => {               // 글자가 실제로 차지한 상자(변형이 걸린 화면 기준)
+    let r = f.getBoundingClientRect();
+    try { const rg = document.createRange(); rg.selectNodeContents(f); const rr = rg.getBoundingClientRect(); if (rr.width > 20 && rr.height > 10) r = rr; } catch (e) {}
+    return r;
+  };
+  const zoomTo = (el, ms) => {
+    const f = focusOf(el);
+    const r0 = textBox(f);
+    if (!r0.width || !r0.height) return;
+    const hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    const w = r0.width / cam.s, h = r0.height / cam.s;                       // 변형 전 크기
+    const sz = Math.min(vw <= 700 ? 1.7 : 2.1, (0.9 * vw) / w, (0.62 * vh) / h);   // 화면을 넘지 않을 만큼만
+    if (sz < 1.06) return;                                                      // 이미 꽉 찬 제목은 확대하지 않음
+    const t0 = performance.now(), keep = ms + 1800;                          // 확대 후에도 잠시 가운데를 계속 맞춤
+    run(now => {
+      const t = now - t0, e = easeOut(Math.min(1, t / ms));
+      const r = textBox(f);
+      // 지금 화면의 상자를 변형 전 문서 좌표로 되돌려 가운데를 구함
+      const cx = (r.left + r.width / 2 - cam.ax) / cam.s, cy = (r.top + scrollY + r.height / 2 - cam.ay) / cam.s;
+      const qx = vw / 2, qy = scrollY + hh + vh / 2;
+      const sc = lerp(1, sz, e), px = lerp(cx, qx, e), py = lerp(cy + 0, qy, e);
+      setCam(sc, px - sc * cx, py - sc * cy);
+      lens.style.opacity = 0;
+      return t < keep;
+    });
+  };
+
   const fly = (el, done, budget) => {
     halt();
     const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
     if (!M) { land(); if (window.GFMRgoTo) window.GFMRgoTo(el, false); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
-    // 다음 문장까지 남은 시간 안에 끝나도록: 짧으면 덜 물러나고 빨리 다녀온다
-    const total = Math.max(800, Math.min(2400, budget || 2200));
+    // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
+    const room = Math.max(900, budget || 2600);
+    const zoomMs = room >= 2300 ? Math.min(900, room * 0.3) : 0;
+    const total = Math.max(800, Math.min(2400, room - zoomMs));
     const depth = (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900) * (dist < 4 ? 0.4 : 1);
     const S = 1 - depth;
     const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;
@@ -152,6 +191,7 @@
       else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); sc = lerp(S, 1, k); [ax, ay] = pullback(sc); ln = 1 - k; }
       else {
         land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false);
+        if (zoomMs && on && pending < 0) { const my = tok; setTimeout(() => { if (my === tok && on && pending < 0) zoomTo(el, zoomMs); }, 120); }
         done && done(); return false;
       }
       setCam(sc, ax, ay);
