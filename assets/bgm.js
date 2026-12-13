@@ -126,7 +126,7 @@
       toggle: function () { wantResume = false; userPaused = playing; toggle(); },
       isPlaying: function () { return playing; },
       current: function () { return base(LIST[idx]); },
-      title: function () { return TITLES[idx] ? TITLES[idx] + ' (Pixabay)' : ''; },
+      title: function () { return TITLES[idx] ? TITLES[idx] + (/pixabay/.test(LIST[idx]) ? ' (Pixabay)' : '') : ''; },
       getVol: function () { return vol; },
       setVol: function (v) { vol = Math.max(0, Math.min(1, v)); if (vol > 0) muted = false; if (playing) setLevel(level(), 60); save(); notify(); },
       isMuted: function () { return muted || vol === 0; },
