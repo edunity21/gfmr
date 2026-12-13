@@ -49,33 +49,47 @@
   /* 단추 */
   const css = document.createElement('style');
   css.textContent = [
-    '.sync{position:fixed;left:16px;bottom:16px;z-index:45;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 12px;background:#111;color:#fff;border:2px solid #fff;outline:1px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.3);font:600 13px/1 "IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;transition:background .25s,color .25s,transform .2s}',
-    '.sync:hover{transform:translateY(-2px)}',
-    '.sync .eq{display:flex;align-items:flex-end;gap:2px;height:14px}',
-    '.sync .eq i{width:3px;height:5px;background:currentColor;border-radius:1px}',
-    '.sync .sw{position:relative;width:30px;height:16px;border-radius:9px;background:#3A4560;transition:background .25s;flex:none}',
-    '.sync .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s}',
-    '.sync[aria-pressed=true]{background:#E0A93B;color:#14284B}',
-    '.sync[aria-pressed=true] .sw{background:#14284B}',
-    '.sync[aria-pressed=true] .sw::after{transform:translateX(14px);background:#E0A93B}',
-    '.sync[aria-pressed=true] .eq i{animation:syeq .9s ease-in-out infinite}',
-    '.sync[aria-pressed=true] .eq i:nth-child(2){animation-delay:.15s}.sync[aria-pressed=true] .eq i:nth-child(3){animation-delay:.3s}.sync[aria-pressed=true] .eq i:nth-child(4){animation-delay:.45s}',
-    '@keyframes syeq{0%,100%{height:4px}50%{height:14px}}',
-    '.sync-tip{position:fixed;left:16px;bottom:74px;z-index:45;max-width:min(360px,calc(100vw - 32px));padding:9px 14px;border-radius:10px;background:rgba(17,17,17,.92);color:#fff;border:1px solid rgba(255,255,255,.18);font:500 13px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}',
+    '.sync{position:fixed;right:16px;bottom:74px;z-index:46;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(16,26,46,.92);color:#C6CEDC;border:1px solid #22304D;backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;transition:background .25s,color .25s,transform .2s,border-color .25s}',
+    '.sync:hover{transform:translateY(-2px);color:#fff;border-color:#3B4C6E}',
+    '.sync svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.sync[aria-pressed=true]{background:#E0A93B;color:#14284B;border-color:#E0A93B}',
+    '.sync[aria-pressed=true]::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #E0A93B;opacity:0;animation:syping 1.8s ease-out infinite}',
+    '@keyframes syping{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.35);opacity:0}}',
+    '.sync[aria-pressed=true] .wv{animation:sywv 1.1s ease-in-out infinite}',
+    '.sync[aria-pressed=true] .wv2{animation-delay:.2s}',
+    '@keyframes sywv{0%,100%{opacity:.35}50%{opacity:1}}',
+    '.sync-tip{position:fixed;right:16px;bottom:124px;z-index:46;max-width:min(340px,calc(100vw - 32px));padding:8px 12px;border-radius:10px;background:rgba(11,19,34,.94);color:#E8ECF4;border:1px solid #22304D;font:500 12.5px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;text-align:right}',
     '.sync-tip.on{opacity:1;transform:none}',
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
-    '@media(max-width:600px){.sync{left:12px;bottom:12px;height:44px;padding:0 12px 0 10px;gap:8px;font-size:12px}.sync .eq{display:none}.sync-tip{left:12px;bottom:66px;font-size:12.5px}}',
-    'html.rm .sync[aria-pressed=true] .eq i{animation:none;height:10px}',
-    '.sync-lens{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
+    '@media(max-width:700px){.sync{right:12px;bottom:64px;width:38px;height:38px}.sync-tip{right:12px;bottom:110px}}',
+    'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
+    'html.sync-fly body{background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%) fixed}',
+    'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.45),0 0 60px rgba(224,169,59,.18),0 50px 140px rgba(0,0,0,.75);border-radius:28px}',
+    '.sync-lens{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
   ].join('\n');
   document.head.appendChild(css);
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'sync'; btn.setAttribute('aria-pressed', 'false');
-  btn.title = '누르면 나레이션과 노래 가사에 맞춰 화면이 따라 움직입니다';
-  btn.innerHTML = '<span class="sw" aria-hidden="true"></span><span class="tx">오디오 싱크 스크롤</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  btn.title = '오디오 싱크 스크롤 — 나레이션과 가사에 맞춰 화면이 따라갑니다';
+  btn.setAttribute('aria-label', '오디오 싱크 스크롤');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M4 7l3-3 3 3"/><path d="M4 17l3 3 3-3"/><path class="wv" d="M14 9.5a3.5 3.5 0 0 1 0 5"/><path class="wv wv2" d="M17 7a7 7 0 0 1 0 10"/></svg>';
   const tip = document.createElement('div'); tip.className = 'sync-tip'; tip.setAttribute('aria-live', 'polite');
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
   document.body.append(lens, btn, tip);
+
+  /* 오른쪽 아래 음악 막대의 재생 단추 바로 위에 놓기 */
+  const place = () => {
+    const bar = document.querySelector('.osb-float'), play = bar && bar.querySelector('.osb-play');
+    if (!bar || !play || !bar.offsetWidth) return;
+    const rb = bar.getBoundingClientRect(), rp = play.getBoundingClientRect(), w = btn.offsetWidth || 40;
+    btn.style.right = Math.max(8, Math.round(innerWidth - (rp.left + rp.width / 2) - w / 2)) + 'px';
+    btn.style.bottom = Math.round(innerHeight - rb.top + 10) + 'px';
+    tip.style.right = Math.max(8, Math.round(innerWidth - rb.right)) + 'px';
+    tip.style.bottom = Math.round(innerHeight - rb.top + 10 + w + 10) + 'px';
+  };
+  place(); setTimeout(place, 300); setTimeout(place, 1500);
+  addEventListener('resize', place); addEventListener('orientationchange', () => setTimeout(place, 300));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
   let on = false, cur = -1, tipT = 0;
   const say = (msg, label, ms) => {
@@ -84,53 +98,62 @@
     clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), ms || 2600);
   };
   const idxAt = t => { let k = 0; for (let i = 0; i < CUES.length; i++) if (CUES[i][0] <= t + LEAD) k = i; return k; };
-  /* 카메라 움직임: 떠나는 곳은 멀어지고(줌아웃), 도착한 곳은 다가온다(줌인). 기울이거나 뒤집지 않음 */
-  const zb = el => {
-    if (!el) return null;
-    if (el.id === 'top') return document.querySelector('.hero > .w') || el;
-    if (el.matches('.part, .sec, .doc, .ft')) return el.querySelector(':scope > .w') || el;
-    if (el.matches('.gd')) return el.querySelector('.stage') || el;
-    return el;
+  /* 카메라 움직임: 화면 전체가 뒤로 물러나(줌아웃) 날아간 뒤, 도착한 곳으로 다가간다(줌인). 기울이거나 뒤집지 않음 */
+  const pages = () => [document.querySelector('main'), document.querySelector('footer.ft')].filter(Boolean);
+  const hd = document.querySelector('.hd');
+  const targetY = el => {
+    let o = (hd ? hd.offsetHeight : 60) + 16;
+    const doc = el.closest && el.closest('.doc'), toc = doc && doc.querySelector('.toc');
+    if (toc && innerWidth <= 1000 && !el.classList.contains('doc')) o += toc.offsetHeight;
+    const t = el.matches('.part, .sec, .doc') ? (el.querySelector(':scope > .w > .mono, :scope > .w > p.mono') || el) : el;
+    if (el.id === 'top') return 0;
+    return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(t.getBoundingClientRect().top + scrollY - o)));
   };
-  const EASE_IN = 'cubic-bezier(.55,0,.75,.2)', EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
-  let hold = null, token = 0, lastBlock = null;
-  const camera = (fromEl, toEl) => {
-    if (!M || !toEl.animate) return;
-    const my = ++token, from = zb(fromEl), to = zb(toEl);
-    if (hold) { try { hold.cancel(); } catch (e) {} hold = null; }
-    lens.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: EASE_IN, fill: 'forwards' });
-    if (from && from !== to && from.getBoundingClientRect().bottom > 0 && from.getBoundingClientRect().top < innerHeight) {
-      const r = from.getBoundingClientRect(), oy = Math.min(r.height, Math.max(0, innerHeight / 2 - r.top));
-      from.style.transformOrigin = `50% ${oy}px`;
-      const z = from.animate([{ transform: 'scale(1)', opacity: 1, filter: 'blur(0)' }, { transform: 'scale(.9)', opacity: .35, filter: 'blur(3px)' }], { duration: 520, easing: EASE_IN });
-      z.onfinish = z.oncancel = () => { if (from !== zb(lastBlock)) from.style.transformOrigin = ''; };
-    }
-    if (to) {
-      to.style.transformOrigin = '50% 0';
-      hold = to.animate([{ transform: 'scale(.86)', opacity: .25, filter: 'blur(8px)' }], { duration: 1, fill: 'forwards' });
-    }
-    // 화면이 멈추면 다가오기
-    let last = -1, still = 0, n = 0;
-    const wait = () => {
-      if (my !== token) return;
-      if (Math.abs(scrollY - last) < 1) still++; else still = 0;
-      last = scrollY;
-      if (still < 6 && n++ < 240) return requestAnimationFrame(wait);
-      if (hold) { try { hold.cancel(); } catch (e) {} hold = null; }
-      lens.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: EASE_OUT, fill: 'forwards' });
-      if (to) {
-        const a = to.animate([{ transform: 'scale(.86)', opacity: .25, filter: 'blur(8px)' }, { transform: 'scale(1.015)', opacity: 1, filter: 'blur(0)', offset: .75 }, { transform: 'scale(1)', opacity: 1, filter: 'blur(0)' }],
-          { duration: 1100, easing: EASE_OUT });
-        a.onfinish = a.oncancel = () => { if (my === token) to.style.transformOrigin = ''; };
-      }
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  let flying = false, pending = -1, raf = 0;
+  const setCam = (sc, cy) => {
+    const out = sc < 0.999;
+    html.classList.toggle('sync-fly', out);
+    pages().forEach(pg => {
+      if (!out) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; return; }
+      pg.style.willChange = 'transform';
+      pg.style.transformOrigin = `50% ${Math.round(cy - pg.offsetTop)}px`;
+      pg.style.transform = `scale(${sc.toFixed(4)})`;
+    });
+  };
+  const land = () => { setCam(1, 0); lens.style.opacity = 0; };
+  const fly = (el, done, budget) => {
+    cancelAnimationFrame(raf); land();
+    const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
+    if (!M || dist < 4) { if (window.GFMRgoTo) window.GFMRgoTo(el, M); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
+    // 다음 문장까지 남은 시간 안에 끝나도록: 짧으면 덜 물러나고 빨리 다녀온다
+    const total = Math.max(900, Math.min(2500, budget || 2200));
+    const depth = (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900);
+    const S = 1 - depth;                                              // 얼마나 물러날지
+    const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;    // 물러나기 · 날아가기 · 다가가기
+    const t0 = performance.now(); flying = true;
+    const step = now => {
+      const t = now - t0;
+      let sc = 1, y = y0, ln = 0;
+      if (t < TA) { const k = ease(t / TA); sc = 1 - (1 - S) * k; ln = k; }
+      else if (t < TA + TB) { const k = ease((t - TA) / TB); sc = S - 0.04 * Math.sin(Math.PI * k); y = y0 + (y1 - y0) * k; ln = 1; }
+      else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); sc = S + (1 - S) * k; y = y1; ln = 1 - k; }
+      else { land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false); done && done(); return; }
+      scrollTo({ top: Math.round(y), behavior: 'instant' });
+      setCam(sc, scrollY + innerHeight / 2);
+      lens.style.opacity = ln.toFixed(3);
+      raf = requestAnimationFrame(step);
     };
-    requestAnimationFrame(wait);
+    raf = requestAnimationFrame(step);
   };
   const go = (k, first) => {
     const el = document.querySelector(CUES[k][1]); if (!el) return;
     cur = k;
-    if (window.GFMRgoTo) window.GFMRgoTo(el, M); else el.scrollIntoView({ behavior: M ? 'smooth' : 'auto', block: 'start' });
-    camera(lastBlock, el); lastBlock = el;
+    if (flying) { pending = k; return; }                 // 날아가는 중이면 도착한 뒤 이어서
+    const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
+    const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
+    fly(el, () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; }, budget);
     if (first || CUES[k][2].charAt(0) === '♪' || k > 0) say(CUES[k][2], first ? 'SYNC' : '', 2400);
   };
   const tick = () => { if (!on) return; const k = idxAt(audio.currentTime || 0); if (k !== cur) go(k); };
@@ -139,13 +162,11 @@
     on = true; cur = -1; btn.setAttribute('aria-pressed', 'true');
     if (audio.ended || (!core.isPlaying() && audio.duration && audio.currentTime >= audio.duration - 0.5)) { try { audio.currentTime = 0; } catch (e) {} }
     if (!core.isPlaying()) core.play();
-    lastBlock = null;
     const k = idxAt(audio.currentTime || 0); go(k, true);
   }
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
-    token++; if (hold) { try { hold.cancel(); } catch (e) {} hold = null; }
-    lens.getAnimations().forEach(a => a.cancel()); lastBlock = null;
+    cancelAnimationFrame(raf); flying = false; pending = -1; land();
     if (msg) say(msg, '', 2600);
   }
   btn.addEventListener('click', e => { e.stopPropagation(); on ? stop('오디오 싱크 스크롤을 껐습니다') : start(); });
