@@ -8,7 +8,7 @@
 
 | 순서 | 파일 | 내용 | 바로 듣기 |
 |---|---|---|---|
-| 1 | [audio/gfmr-intro-signature.mp3](audio/gfmr-intro-signature.mp3) | 지프머 인트로(9시 뉴스 앵커 나레이션 + 역동적인 배경음악) → 나레이션이 끝나고 2~3초 뒤 시그니처송 「지역에서 세계로」로 이어짐 (4:06) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-intro-signature.mp3) |
+| 1 | [audio/gfmr-intro-signature.mp3](audio/gfmr-intro-signature.mp3) | 지프머 인트로(9시 뉴스 앵커 나레이션 + 역동적인 배경음악) → 나레이션이 끝나고 2초쯤 뒤 시그니처송 「지역에서 세계로」의 노래가 시작됨 (3:51) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-intro-signature.mp3) |
 | – | [audio/gfmr-signature.mp3](audio/gfmr-signature.mp3) | 시그니처송 「지역에서 세계로」만 (3:08) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-signature.mp3) |
 | – | [audio/gfmr-narration.mp3](audio/gfmr-narration.mp3) | 나레이션 목소리만 (0:51) | [▶ 재생](https://edunity21.github.io/gfmr/audio/gfmr-narration.mp3) |
 
