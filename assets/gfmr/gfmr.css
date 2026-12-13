@@ -159,3 +159,6 @@ html.m .g-orb .ring2{animation:gSpin 90s linear infinite reverse}
 /* 첫 화면 글자: FRONTIER가 잘리지 않게 */
 .hero-wm span+span{font-size:.64em;padding-left:.35em;margin-top:.08em}
 @media(max-width:640px){.hero-wm span+span{font-size:.62em;padding-left:.1em}}
+
+/* 바닥 로고 */
+.foot-logos img.g-foot-logo{height:52px;width:auto}
