@@ -164,9 +164,11 @@ dl.nm dt{color:var(--mute)}dl.nm dd{margin:0;font-weight:600;word-break:keep-all
 .ft .big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(40px,7vw,96px);line-height:.95;color:var(--ink);letter-spacing:-.02em}
 .ft .mono{word-break:keep-all}
 .ft .logos{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:6px}
-.ft .logos .chip{display:inline-flex;align-items:center;height:56px;padding:0 16px;background:#fff;border-radius:12px}
-.ft .logos .sg{height:44px;width:auto}
-.ft .logos .ed{height:22px;width:auto}
+.ft .logos{gap:12px}
+.ft .logos .chip{display:flex;align-items:center;justify-content:center;width:248px;height:84px;padding:0 18px;background:#fff;border-radius:14px}
+.ft .logos .sg{height:64px;width:auto}
+.ft .logos .ed{width:178px;height:auto}
+@media(max-width:560px){.ft .logos .chip{width:calc((100% - 12px) / 2);height:68px;padding:0 10px}.ft .logos .sg{height:50px}.ft .logos .ed{width:90%}}
 
 
 /* ───── 다이얼 장의 '자세히 읽기' ───── */
