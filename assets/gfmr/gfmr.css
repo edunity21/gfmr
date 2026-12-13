@@ -155,3 +155,7 @@ html.m .g-orb .ring2{animation:gSpin 90s linear infinite reverse}
 .g-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
 .g-logo img{height:34px;width:auto}
 .g-logo b{font-family:Outfit,sans-serif;font-weight:800;font-size:18px;letter-spacing:.08em;color:#14284B}
+
+/* 첫 화면 글자: FRONTIER가 잘리지 않게 */
+.hero-wm span+span{font-size:.64em;padding-left:.35em;margin-top:.08em}
+@media(max-width:640px){.hero-wm span+span{font-size:.62em;padding-left:.1em}}
