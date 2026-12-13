@@ -622,3 +622,6 @@ html.m .monos div:first-child{animation:glowp 3s ease-in-out infinite}
 .join-cta .jq{flex:none;display:block;text-decoration:none}
 .join-cta .jq img{width:84px;height:84px;border-radius:10px;background:#fff;padding:5px;display:block}
 @media(max-width:600px){.join-cta .jq img{width:72px;height:72px}}
+
+/* 바닥 로고: 태블릿 구간에서도 두 판을 같은 너비로, 교육청 로고 여백 줄임 */
+@media(min-width:561px) and (max-width:899px){.ft .logos{gap:12px}.ft .logos .chip{width:calc((100% - 12px) / 2);height:96px;padding:0 16px}.ft .logos .sg{height:74px}.ft .logos .ce{padding:0 10px}.ft .logos .ce .ed{width:100%}}
