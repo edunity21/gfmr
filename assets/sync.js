@@ -77,12 +77,12 @@
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
   document.body.append(lens, btn, tip);
 
-  /* 오른쪽 아래 음악 막대의 재생 단추 바로 위에 놓기 */
+  /* 오른쪽 아래 음악 막대 바로 위, 오른쪽 끝에 놓기 */
   const place = () => {
     const bar = document.querySelector('.osb-float'), play = bar && bar.querySelector('.osb-play');
     if (!bar || !play || !bar.offsetWidth) return;
     const rb = bar.getBoundingClientRect(), rp = play.getBoundingClientRect(), w = btn.offsetWidth || 40;
-    btn.style.right = Math.max(8, Math.round(innerWidth - (rp.left + rp.width / 2) - w / 2)) + 'px';
+    btn.style.right = Math.max(8, Math.round(innerWidth - rb.right)) + 'px';   // 음악 막대 오른쪽 끝에 맞춤
     btn.style.bottom = Math.round(innerHeight - rb.top + 10) + 'px';
     tip.style.right = Math.max(8, Math.round(innerWidth - rb.right)) + 'px';
     tip.style.bottom = Math.round(innerHeight - rb.top + 10 + w + 10) + 'px';

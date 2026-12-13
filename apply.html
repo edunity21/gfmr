@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css?v=20">
-<link rel="stylesheet" href="assets/apply.css?v=5">
+<link rel="stylesheet" href="assets/apply.css?v=6">
 <script>(function(){var h=document.documentElement,F=null;try{var q=location.search.match(/[?&]motion=(on|off)/);if(q)localStorage.setItem('gfmr-mo',q[1]);F=localStorage.getItem('gfmr-mo')}catch(e){}h.classList.add(F==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches?'rm':'m')})();</script>
 </head>
 <body class="ap">
@@ -104,6 +104,11 @@
         <div class="ap-h"><span class="n">03</span><h2 id="h3t">활동과 자료</h2><p>고른 요건을 뒷받침할 실적과, 지프머에서 해 보고 싶은 일을 들려주세요. 모두 선택 항목입니다.</p></div>
         <div class="ap-grid">
           <div class="fld full"><label for="f-proof">관련 실적·자료<small>선택</small></label><textarea id="f-proof" name="proof" rows="4" placeholder="예) 2025 AIEDAP 마스터 교원 연수 이수 / 2026 시 단위 공개수업 발표 / 수업 자료 링크"></textarea><span class="hint">연수 이름과 연도, 수상·발표 실적, 참고할 링크를 자유롭게 적어 주세요.</span></div>
+          <div class="fld full"><div class="ap-up">
+            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 7.97"/><path d="M12 12v8"/><path d="M8.5 15.5 12 12l3.5 3.5"/></svg></span>
+            <div class="tx"><b>증빙 파일 올리기</b><p>이수증·상장·공문 등 스캔본이나 사진을 올려 주세요(최대 10개, 파일당 10MB). 구글 계정으로 로그인한 뒤 올리며, 파일은 연구회 대표 교사의 구글 드라이브에만 저장됩니다. 신청서를 먼저 제출한 뒤 올려도 됩니다.</p></div>
+            <a class="go-up" href="https://docs.google.com/forms/d/e/1FAIpQLSfg0NjmTxTJk4JqWRS69AtmWTEr8VhKS8xzwwAa_AnhfNB3zA/viewform" target="_blank" rel="noopener" data-up>파일 올리기 ↗</a>
+          </div></div>
           <div class="fld full"><span class="lb" id="tk-l">함께하고 싶은 과제<small>여러 개 고를 수 있어요</small></span>
             <div class="tks" role="group" aria-labelledby="tk-l">
               <label class="tk" style="--c:#F2B544"><input type="checkbox" name="task" value="LOCAL"><b>LOCAL</b>지역 문화유산 기반 디지털·AI 음악 창작</label>
@@ -119,7 +124,7 @@
         <div class="ap-h"><span class="n">04</span><h2 id="h4t">동의와 제출</h2><p>아래 내용을 읽고 동의하시면 신청이 마무리됩니다.</p></div>
         <div class="ap-agree">
           <dl>
-            <dt>수집 항목</dt><dd>성명, 소속 학교, 휴대전화, 이메일, 해당 요건, 관련 실적·자료, 함께하고 싶은 과제와 활동</dd>
+            <dt>수집 항목</dt><dd>성명, 소속 학교, 휴대전화, 이메일, 해당 요건, 관련 실적·자료와 증빙 파일, 함께하고 싶은 과제와 활동</dd>
             <dt>이용 목적</dt><dd>2027 글로컬선도음악연구회 회원 선정과 연구회 운영 안내</dd>
             <dt>보유 기간</dt><dd>2027년 연구회 운영이 끝날 때까지 보관하고, 끝나면 바로 파기합니다.</dd>
           </dl>
@@ -143,6 +148,12 @@
       <h2>신청이 접수되었습니다</h2>
       <p class="ld"><b id="d-name">선생님</b>, 지프머와 함께해 주셔서 고맙습니다. 선정 결과와 모집 일정은 적어 주신 연락처로 안내하겠습니다.</p>
       <dl class="sum" id="d-sum"></dl>
+      <div class="ap-next">
+        <span class="k">마지막 단계 · Step 05</span>
+        <b>증빙 파일을 올려 주세요</b>
+        <p>고르신 요건을 확인할 이수증·상장·공문 등의 스캔본이나 사진을 올리면 신청이 마무리됩니다. 구글 계정 로그인이 필요합니다.</p>
+        <a class="ap-go" href="https://docs.google.com/forms/d/e/1FAIpQLSfg0NjmTxTJk4JqWRS69AtmWTEr8VhKS8xzwwAa_AnhfNB3zA/viewform" target="_blank" rel="noopener" data-up><span class="tx">증빙 파일 올리기</span><span class="ar">↗</span></a>
+      </div>
       <div class="ap-acts"><a class="btn y" href="./">소개 페이지로 ↗</a><button class="btn" type="button" id="share">다른 선생님께 알리기</button></div>
     </section>
   </div>
@@ -158,6 +169,6 @@
 
 <script src="assets/bgm.js?v=8" data-loop="0" data-label="GFMR SOUND" data-autoplay="0" data-src="audio/gfmr-intro-signature.mp3?v=3" data-titles="지프머 인트로(나레이션) → 시그니처송 「지역에서 세계로」" data-mode="float"></script>
 <script src="assets/vendor/anime.umd.min.js"></script>
-<script src="assets/apply.js?v=2"></script>
+<script src="assets/apply.js?v=3"></script>
 </body>
 </html>

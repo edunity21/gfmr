@@ -96,6 +96,16 @@
   ['proof', 'plan'].forEach(k => f(k).addEventListener('input', prog));
   f('agree').addEventListener('change', () => { if (f('agree').checked) $('#s4').classList.remove('bad'); prog(); });
 
+  /* 증빙 파일 올리기: 성명·학교를 미리 채운 구글 설문지(파일 업로드)로 연결 */
+  const UP = 'https://docs.google.com/forms/d/e/1FAIpQLSfg0NjmTxTJk4JqWRS69AtmWTEr8VhKS8xzwwAa_AnhfNB3zA/viewform';
+  const upLink = () => {
+    const q = new URLSearchParams({ usp: 'pp_url' });
+    if (f('name').value.trim()) q.set('entry.1184851888', f('name').value.trim());
+    if (f('school').value.trim()) q.set('entry.1477381808', f('school').value.trim());
+    $$('[data-up]').forEach(a => { a.href = UP + '?' + q.toString(); });
+  };
+  ['name', 'school'].forEach(k => f(k).addEventListener('input', upLink)); upLink();
+
   /* 진행 막대 */
   const P = $$('.ap-prog a'), bar = $('.ap-prog');
   function prog() {
@@ -164,6 +174,7 @@
 
   /* 접수 완료 화면 */
   function done(data) {
+    upLink();
     const box = $('#done'), sum = $('#d-sum');
     $('#d-name').textContent = (f('name').value.trim() || '') + ' 선생님';
     const nums = reqs().map(v => v.split('.')[0].padStart(2, '0')).join(' · ');
@@ -178,7 +189,7 @@
       box.focus({ preventScroll: true });
       if (!M) return;
       A.animate(box, { opacity: [0, 1], scale: [0.96, 1], duration: 800, ease: 'outExpo' });
-      A.animate($$('.mono, h2, .ld, .sum, .ap-acts', box), { opacity: [0, 1], y: [24, 0], duration: 800, delay: A.stagger(110, { start: 700 }), ease: 'outExpo' });
+      A.animate($$('.mono, h2, .ld, .sum, .ap-next, .ap-acts', box), { opacity: [0, 1], y: [24, 0], duration: 800, delay: A.stagger(110, { start: 700 }), ease: 'outExpo' });
       A.animate($$('.sum div', box), { opacity: [0, 1], x: [-16, 0], duration: 600, delay: A.stagger(80, { start: 1100 }), ease: 'outQuart' });
       const burst = $('.burst', box), C = ['#E0A93B', '#F2B544', '#2FB3B3', '#6FA8FF', '#7BD389', '#FF7A6B'], dots = [];
       for (let i = 0; i < 36; i++) { const b = document.createElement('b'); b.style.background = C[i % C.length]; burst.appendChild(b); dots.push(b); }
