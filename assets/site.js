@@ -92,7 +92,7 @@
     once($$('.cmp'), el => A.animate($$('.row', el), { opacity: [0, 1], x: [-50, 0], duration: 800, delay: A.stagger(110), ease: 'outExpo' }));
     once($$('.req'), el => A.animate($$('li', el), { opacity: [0, 1], y: [30, 0], scale: [0.96, 1], duration: 700, delay: A.stagger(60, { grid: [2, 5], from: 'first' }), ease: 'outQuart' }));
     once($$('.join-cta'), el => A.animate(el, { opacity: [0, 1], y: [40, 0], duration: 900, ease: 'outExpo' }));
-    once($$('.ci'), el => A.animate($$('.cb', el), { opacity: [0, 1], y: [40, 0], rotate: [() => A.utils.random(-3, 3), 0], duration: 900, delay: A.stagger(100), ease: 'outExpo' }));
+    once($$('.ci'), el => A.animate($$('.cb', el), { opacity: [0, 1], y: [40, 0], duration: 900, delay: A.stagger(100), ease: 'outExpo' }));
     once($$('.sw i'), el => A.animate(el, { scaleY: [0, 1], duration: 700, ease: 'outBack(2)' }));
     once($$('.ft .big'), el => scrambleNodes(el, 900));
   }
@@ -255,7 +255,7 @@
   stag('.art .g2, .art .g3, .art .g4, .works, #ci .concept', ':scope > *');
   stag('.ba', ':scope > *', { gap: 140, props: { x: [-30, 0], y: 0 } });
   stag('.steps', ':scope > li', { gap: 70, props: { scale: [0.94, 1] } });
-  once($$('.steps'), el => A.animate($$('li > b', el), { rotate: [-180, 0], scale: [0, 1], duration: 900, delay: A.stagger(70, { start: 150 }), ease: 'outBack(2)' }));
+  once($$('.steps'), el => A.animate($$('li > b', el), { scale: [0, 1.2, 1], duration: 900, delay: A.stagger(70, { start: 150 }), ease: 'outBack(2)' }));
   stag('.lessons', ':scope > li', { gap: 110, props: { x: [-24, 0], y: 0 } });
   stag('.walls', ':scope > div', { gap: 130 });
   stag('.road ol, .next ol, .spread ol', ':scope > li', { gap: 110 });
@@ -277,7 +277,7 @@
   });
 
   /* 귀명창 단계 원 */
-  once($$('.model'), el => A.animate($$('.mstep b', el), { scale: [0, 1], rotate: [90, 0], duration: 900, delay: A.stagger(160), ease: 'outElastic(1, .6)' }));
+  once($$('.model'), el => A.animate($$('.mstep b', el), { scale: [0, 1], duration: 900, delay: A.stagger(160), ease: 'outElastic(1, .6)' }));
 
   /* 수업 시간 막대, 비율 막대, 성장 막대 */
   once($$('.rupa'), el => A.animate($$('i', el), { scaleX: [0, 1], opacity: [0, 1], duration: 700, delay: A.stagger(110), ease: 'outQuart' }));
@@ -498,4 +498,114 @@
     else A.animate(el.querySelectorAll('.lk'), { opacity: [0, 1], x: [-12, 0], duration: 500, delay: A.stagger(50), ease: 'outQuart' });
   }), { rootMargin: '0px 0px -10% 0px' });
   document.querySelectorAll('.qg, .share, .lks').forEach(el => io.observe(el));
+})();
+
+/* ───── 뒷부분 움직임: 장마다 다른 등장, 배경 글자 띠, 손끝 빛, 끌리는 단추 ───── */
+(() => {
+  const A = window.anime, M = document.documentElement.classList.contains('m') && !!A;
+  if (!M) return;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const once = (els, fn, margin = '0px 0px -12% 0px') => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), { rootMargin: margin });
+    els.forEach(el => el && io.observe(el));
+  };
+  const GL = '░▒▓█';
+  const scr = (el, dur = 700) => { const to = el.textContent; let n = 0; const st = Math.max(8, Math.round(dur / 35)); clearInterval(el._t); el._t = setInterval(() => { n++; const k = Math.floor(to.length * n / st); el.textContent = to.slice(0, k) + to.slice(k).replace(/\S/g, () => GL[Math.floor(Math.random() * 4)]); if (n >= st) { clearInterval(el._t); el.textContent = to; } }, 35); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  /* 1. 장 제목: 장마다 다른 등장 */
+  const FX = {
+    rise: c => ({ y: ['110%', '0%'], opacity: [0, 1], duration: 900, delay: A.stagger(26, { from: 'center' }), ease: 'outExpo' }),
+    drop: c => ({ y: [-90, 0], opacity: [0, 1], duration: 1100, delay: A.stagger(45), ease: 'outBounce' }),
+    pop: c => ({ scale: [0, 1], opacity: [0, 1], duration: 1100, delay: A.stagger(40, { from: 'center' }), ease: 'outElastic(1, .55)' }),
+    blur: c => ({ opacity: [0, 1], filter: ['blur(14px)', 'blur(0px)'], scale: [1.4, 1], duration: 1100, delay: A.stagger(55, { from: 'random' }), ease: 'outQuart' }),
+    slide: c => ({ x: [70, 0], opacity: [0, 1], duration: 900, delay: A.stagger(35, { from: 'last' }), ease: 'outExpo' })
+  };
+  once($$('h2.fx'), h => {
+    const sp = A.splitText(h, { chars: true });
+    A.animate(sp.chars, FX[h.dataset.fx] ? FX[h.dataset.fx]() : FX.rise());
+    const k = h.previousElementSibling; if (k && k.classList.contains('mono')) scr(k, 650);
+    const ld = h.nextElementSibling; if (ld) A.animate(ld, { opacity: [0, 1], y: [24, 0], duration: 900, delay: 350, ease: 'outQuart' });
+  });
+
+  /* 2. 배경 외곽 글자 띠: 스크롤 따라 흐른다 */
+  const bands = $$('.sec > .big, .doc > .big');
+  const flow = () => {
+    const vh = innerHeight;
+    bands.forEach((b, i) => {
+      const r = b.parentElement.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      const f = (vh - r.top) / (vh + r.height);
+      b.style.transform = `translate3d(${(i % 2 ? 1 : -1) * (f * 34 - 8)}%,0,0)`;
+    });
+  };
+  let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { flow(); tk = false; }); } }, { passive: true }); flow();
+
+  /* 3. 2027 기획: 글자 조각이 흩어진 곳에서 모이고, 과제 막대가 자란다 */
+  once($$('.kw'), el => A.animate($$('span', el), { x: { from: () => rnd(-160, 160), to: 0 }, y: { from: () => rnd(-90, 90), to: 0 }, scale: [0.3, 1], opacity: [0, 1], duration: 1200, delay: A.stagger(55), ease: 'outExpo' }));
+  once($$('.task'), el => {
+    A.animate($$('.ti', el), { opacity: [0, 1], y: [40, 0], duration: 900, delay: A.stagger(150), ease: 'outExpo' });
+    A.animate($$('.ti', el), { '--s': [0, 1], duration: 1100, delay: A.stagger(150, { start: 250 }), ease: 'outQuart' });
+  });
+  once($$('.nmt'), el => A.animate($$(':scope > div', el), { x: { from: (t, i) => (i % 2 ? 60 : -60), to: 0 }, opacity: [0, 1], duration: 900, delay: A.stagger(90), ease: 'outExpo' }));
+  once($$('.lgf'), el => {
+    A.animate($$('a', el), { y: [80, 0], opacity: [0, 1], duration: 1000, delay: A.stagger(140), ease: 'outBack(1.6)' });
+    $$('a b', el).forEach((b, i) => A.animate(b, { y: [0, -10], duration: 1800 + i * 300, alternate: true, loop: true, ease: 'inOutSine', delay: 900 + i * 200 }));
+  });
+  once($$('.morph'), el => $$('div', el).forEach((d, i) => A.animate($('b', d), { textShadow: ['0 0 0px rgba(224,169,59,0)', '0 0 24px rgba(224,169,59,.6)'], duration: 1400, alternate: true, loop: true, delay: 1600 + i * 250, ease: 'inOutSine' })));
+
+  /* 4. 달라지는 점: 줄마다 빛이 지나가며 2026이 물러나고 2027이 밑줄을 긋는다 */
+  once($$('.cmp'), el => $$('.row', el).forEach((r, i) => setTimeout(() => { r.classList.add('go'); scr($('.now', r), 700); }, 250 + i * 260)));
+
+  /* 5. 회원 모집: 요건이 가운데서 퍼지고, 불빛이 차례로 돈다 */
+  once($$('.req'), el => {
+    const li = $$('li', el);
+    A.animate(li, { scale: [0.7, 1], opacity: [0, 1], y: [40, 0], duration: 900, delay: A.stagger(70, { grid: [2, 5], from: 'center' }), ease: 'outElastic(1, .7)' });
+    let k = 0;
+    setTimeout(() => setInterval(() => { li.forEach(x => x.classList.remove('lit')); li[k % li.length].classList.add('lit'); k++; }, 900), 1400);
+  });
+  once($$('.join-cta'), el => {
+    const em = $('strong em', el), burst = $('.burst', el), st = $('strong', el);
+    const r = el.getBoundingClientRect(), s = em.getBoundingClientRect();
+    burst.style.left = (s.left - r.left + s.width / 2) + 'px'; burst.style.top = (s.top - r.top + s.height / 2) + 'px';
+    const dots = Array.from({ length: 18 }, (_, i) => { const d = document.createElement('b'); d.style.background = ['#E0A93B', '#2FB3B3', '#6FA8FF', '#FF7A6B', '#7BD389'][i % 5]; burst.appendChild(d); return d; });
+    setTimeout(() => A.animate(dots, { x: () => rnd(-170, 170), y: () => rnd(-110, 90), scale: [{ to: 1.4, duration: 200 }, { to: 0, duration: 900 }], duration: 1100, ease: 'outExpo', delay: A.stagger(12) }), 700);
+    A.animate(em, { scale: [1, 1.18, 1], duration: 900, loop: true, loopDelay: 1800, delay: 700, ease: 'inOutSine' });
+  });
+
+  /* 6. CI: 지구본 아이콘이 돌며 들어오고, 시그니처는 닦아 내듯 드러난다 */
+  once($$('#ci .concept'), el => A.animate($$('i', el), { rotate: [-180, 0], scale: [0, 1], duration: 1100, delay: A.stagger(160), ease: 'outBack(2)' }));
+  once($$('#ci .cb.w7 img'), img => A.animate(img, { clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'], duration: 1400, ease: 'inOutQuart' }));
+  once($$('#ci .monos'), el => A.animate($$('div', el), { scale: [0.5, 1], opacity: [0, 1], duration: 1000, delay: A.stagger(180), ease: 'outElastic(1, .6)' }));
+  once($$('#ci .sw'), el => A.animate($$(':scope > div', el), { y: [50, 0], opacity: [0, 1], duration: 800, delay: A.stagger(110), ease: 'outExpo' }));
+  once($$('#ci dl.nm'), el => A.animate($$('dt, dd', el), { opacity: [0, 1], x: { from: (t, i) => (i % 2 ? 24 : -24), to: 0 }, duration: 700, delay: A.stagger(45), ease: 'outQuart' }));
+
+  /* 7. QR 모음: 묶음 이름이 뒤섞이고, QR이 위에서부터 그려진다 */
+  once($$('.lg .tag'), t => scr(t, 600));
+  once($$('.qg'), el => A.animate($$('.qc img', el), { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'], duration: 900, delay: A.stagger(70, { start: 200 }), ease: 'outQuart' }));
+
+  /* 8. 바닥: 큰 글자가 파도치고, 로고가 튀어 오른다 */
+  once($$('.ft .big'), b => {
+    setTimeout(() => {
+      const sp = A.splitText(b, { chars: true });
+      A.animate(sp.chars, { y: [0, -14, 0], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
+      A.animate(sp.chars, { color: ['#E8ECF4', '#E0A93B', '#E8ECF4'], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
+    }, 1000);
+  });
+  once($$('.ft .logos'), el => A.animate($$('.chip', el), { scale: [0.6, 1], y: [30, 0], opacity: [0, 1], duration: 900, delay: A.stagger(140), ease: 'outElastic(1, .6)' }));
+
+  /* 9. 손끝 반응(마우스가 있는 화면): 카드 위 빛이 따라오고, 단추가 끌려온다 */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const spot = $$('.card, .qc, .req li, .cb:not(.w7), .task .ti, .nmt div:not(.sl), .road li, .next li, .spread li, .lgf a');
+    spot.forEach(el => el.classList.add('sp'));
+    document.addEventListener('pointermove', e => {
+      const el = e.target.closest && e.target.closest('.sp'); if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+    $$('.btn, .lk, .scn-ctrl button, .ch .more, .si .more').forEach(b => {
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.22}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`; });
+      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+    });
+  }
 })();
