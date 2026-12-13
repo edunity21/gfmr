@@ -306,3 +306,168 @@
     });
   });
 })();
+
+/* ───── 여덟 장면: 입체 장면 고리 (FUTURE SOUND 방식, Anime.js로 옮김) ───── */
+(() => {
+  const html = document.documentElement;
+  const A = window.anime;
+  const M = html.classList.contains('m') && !!A;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const sec = $('.scn'); if (!sec) return;
+  const stage = $('.scn-stage', sec), world = $('.scn-world', sec), ring = $('.scn-ring', sec), cards = $$('.scn-card', sec), infos = $$('.si', sec);
+  const bar = $('.scn-bar i', sec), cnt = $('.scn-count b', sec), playBtn = $('.scn-play', sec);
+  const n = cards.length, step = 360 / n;
+  let cur = 0;
+  const mark = () => {
+    const k = ((cur % n) + n) % n;
+    cards.forEach((c, i) => { c.classList.toggle('on', i === k); c.tabIndex = i === k ? 0 : -1; });
+    infos.forEach((s, i) => s.classList.toggle('on', i === k));
+    if (cnt) cnt.textContent = String(k + 1).padStart(2, '0');
+  };
+  mark();
+  if (!M) return;
+
+  /* 상태 하나로 그린다: 고리 회전, 무대 거리·기울기·떠오름 */
+  const S = { rot: 180, z: -1400, rx: 28, op: 0, y: 0, by: 0 };
+  let R = 0;
+  const render = () => {
+    ring.style.transform = `translateZ(${-R}px) rotateY(${S.rot}deg)`;
+    world.style.transform = `translate3d(0, ${S.y + S.by}px, ${S.z}px) rotateX(${S.rx}deg)`;
+    world.style.opacity = S.op;
+  };
+  const layout = () => {
+    const W = innerWidth, cw = Math.min(560, Math.max(240, W * (W < 760 ? 0.72 : 0.4)));
+    sec.style.setProperty('--cw', cw + 'px');
+    R = Math.round((cw / 2) / Math.tan(Math.PI / n) * 1.12);
+    cards.forEach((c, i) => { c.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`; });
+    render();
+  };
+  layout(); addEventListener('resize', layout);
+
+  /* 돌리기 */
+  let spin = null, dip = null;
+  const go = (i, d = 1200) => {
+    cur = i; mark();
+    if (spin) spin.pause();
+    spin = A.animate(S, { rot: -cur * step, duration: d, ease: 'inOutCubic', onUpdate: render });
+    if (dip) dip.pause();
+    dip = A.animate(S, { rx: [{ to: -5, duration: 500, ease: 'inOutSine' }, { to: 0, duration: 700, ease: 'inOutSine' }], y: [{ to: 10, duration: 500 }, { to: 0, duration: 700 }], onUpdate: render });
+    restart();
+  };
+
+  /* 자동 넘김과 진행 막대 */
+  let auto = true, prog = null, held = false;
+  const DUR = 5200;
+  const restart = () => {
+    if (prog) prog.pause();
+    bar.style.transform = 'scaleX(0)';
+    if (!auto) return;
+    prog = A.animate(bar, { scaleX: [0, 1], duration: DUR, ease: 'linear', onComplete: () => go(cur + 1) });
+    if (held) prog.pause();
+  };
+  const hold = h => { held = h; if (!prog) return; if (h) prog.pause(); else if (auto) prog.resume(); };
+  $('.scn-next', sec).addEventListener('click', () => go(cur + 1));
+  $('.scn-prev', sec).addEventListener('click', () => go(cur - 1));
+  playBtn.addEventListener('click', () => {
+    auto = !auto; playBtn.textContent = auto ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', auto ? '자동 넘김 멈추기' : '자동 넘김 시작');
+    restart();
+  });
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) { stage.addEventListener('pointerenter', () => hold(true)); stage.addEventListener('pointerleave', () => hold(false)); }
+  sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); } });
+
+  /* 끌어서 돌리기 */
+  let down = false, sx = 0, sr = 0, moved = 0, lastX = 0, v = 0, lt = 0;
+  stage.addEventListener('pointerdown', e => {
+    down = true; moved = 0; sx = lastX = e.clientX; sr = S.rot; lt = performance.now(); v = 0;
+    stage.classList.add('drag'); if (spin) spin.pause(); if (prog) prog.pause();
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
+    const now = performance.now(); v = (e.clientX - lastX) / Math.max(1, now - lt); lastX = e.clientX; lt = now;
+    S.rot = sr + dx * (180 / Math.max(320, stage.offsetWidth)) * 1.4; render();
+  });
+  const up = () => {
+    if (!down) return; down = false; stage.classList.remove('drag');
+    if (moved < 6) { if (prog && auto && !held) prog.resume(); return; }
+    const r = S.rot + v * 260;
+    go(Math.round(-r / step), 900);
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  cards.forEach((c, i) => c.addEventListener('click', e => {
+    if (moved > 6) { e.preventDefault(); return; }
+    const k = ((cur % n) + n) % n;
+    if (i !== k) { e.preventDefault(); const d = ((i - k + n + n / 2) % n) - n / 2; go(cur + d); }
+  }));
+
+  /* 살아 숨 쉬는 무대: 가만히 있어도 떠오르고, 손끝을 따라 기운다 */
+  A.animate(S, { by: [0, -8], duration: 3600, ease: 'inOutSine', alternate: true, loop: true, onUpdate: render });
+  if (fine) {
+    sec.addEventListener('pointermove', e => {
+      if (down) return;
+      const r = sec.getBoundingClientRect();
+      stage.style.transform = `perspective(2200px) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -8}deg) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 10}deg)`;
+    });
+    sec.addEventListener('pointerleave', () => { stage.style.transform = ''; });
+  }
+
+  /* 들어올 때: 멀리서 한 바퀴 돌며 날아온다 */
+  render();
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    A.animate(S, { z: 0, rx: 0, op: 1, duration: 1800, ease: 'outExpo', onUpdate: render });
+    spin = A.animate(S, { rot: 0, duration: 2200, ease: 'outExpo', onUpdate: render, onComplete: restart });
+    A.animate($$('.scn-ctrl, .scn-hint, .scn-info', sec), { opacity: [0, 1], y: [30, 0], duration: 900, delay: A.stagger(120, { start: 600 }), ease: 'outQuart' });
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio > 0) start();
+    if (started) hold(!e.isIntersecting);
+  }), { rootMargin: '0px 0px -20% 0px' });
+  io.observe(sec);
+})();
+
+/* ───── 바로가기: 머리 바로 아래에 장 첫 줄이 걸리도록, 다 내려간 뒤 한 번 더 맞춤 ───── */
+(() => {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const M = document.documentElement.classList.contains('m');
+  const hd = $('.hd');
+  const offset = el => {
+    let o = (hd ? hd.offsetHeight : 60) + 16;
+    const doc = el.closest && el.closest('.doc'), toc = doc && $('.toc', doc);
+    if (toc && innerWidth <= 1000 && !el.classList.contains('doc')) o += toc.offsetHeight;
+    return o;
+  };
+  const pick = el => (el.matches('.part, .sec, .doc') ? ($(':scope > .w > .mono, :scope > .w > p.mono', el) || el) : el);
+  const goTo = (el, smooth) => {
+    const t = pick(el), o = offset(el);
+    const y = () => Math.max(0, Math.round(t.getBoundingClientRect().top + scrollY - o));
+    scrollTo({ top: y(), behavior: smooth ? 'smooth' : 'auto' });
+    let last = -1, still = 0, tries = 0;
+    const chk = () => {
+      if (Math.abs(scrollY - last) < 1) still++; else still = 0;
+      last = scrollY;
+      if (still < 4 && tries++ < 200) return requestAnimationFrame(chk);
+      const ty = y();
+      if (Math.abs(scrollY - ty) > 3) scrollTo({ top: ty, behavior: 'auto' });
+    };
+    requestAnimationFrame(chk);
+  };
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute('href'); if (id.length < 2) return;
+    const el = document.getElementById(id.slice(1)); if (!el) return;
+    e.preventDefault();
+    try { history.pushState(null, '', id); } catch (err) {}
+    goTo(el, M);
+  });
+  /* 주소에 #이 붙어 열렸을 때도 같은 자리에 */
+  if (location.hash.length > 1) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) addEventListener('load', () => setTimeout(() => goTo(el, false), 60));
+  }
+})();
