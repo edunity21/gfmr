@@ -617,3 +617,8 @@ html.m .monos div:first-child{animation:glowp 3s ease-in-out infinite}
 .task .ti::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--c);transform-origin:0 50%;transform:scaleX(var(--s,1))}
 /* 손끝 따라 빛 */
 .sp{background-image:radial-gradient(280px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--c,var(--gold)) 15%,transparent),transparent 65%)!important}
+
+/* 참여 신청 QR */
+.join-cta .jq{flex:none;display:block;text-decoration:none}
+.join-cta .jq img{width:84px;height:84px;border-radius:10px;background:#fff;padding:5px;display:block}
+@media(max-width:600px){.join-cta .jq img{width:72px;height:72px}}
