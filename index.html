@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글로컬선도음악연구회 GFMR</title>
+<meta name="claude:search" content="글로컬선도음악연구회(GFMR, 애칭 지프머)를 소개하는 한 페이지 웹사이트입니다. 2026년 디지털미래음악연구회(디프머)의 성과와 2027년에 달라지는 점, 3대 핵심 과제, 회원 자격 요건, CI 가이드를 차례로 보여 줍니다. 네이비·틸·골드 색의 연구회 소개 랜딩 페이지입니다.">
+<meta name="description" content="2026년 디프머가 2027년 지프머로 새롭게 거듭납니다. 디지털로 여는 미래 음악교육, 지역에서 세계의 최전선으로.">
+<meta property="og:title" content="글로컬선도음악연구회 GFMR · 지프머">
+<meta property="og:description" content="2026년 디프머가 2027년 지프머로 새롭게 거듭납니다.">
+<meta property="og:image" content="https://edunity21.github.io/gfmr/assets/og.jpg">
+<link rel="icon" href="assets/symbol-navy.webp">
+<link rel="artifact-thumbnail" href="assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#14284B;--teal:#1C8C8C;--gold:#E0A93B;--bg:light-dark(#F7F4EC,#0E1A30);--card:light-dark(#FFFFFF,#15233F);--ink:light-dark(#1A2233,#EEF1F6);--head:light-dark(#14284B,#F7F4EC);--mute:light-dark(#5B6475,#A9B6CC);--line:light-dark(#E4DDCD,#2A3A5A);--tealt:light-dark(#146B6E,#5CC2C2);--goldt:light-dark(#8A5A0B,#E0A93B);--soft:light-dark(#EFE9DC,#122038)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.2;word-break:keep-all;text-wrap:balance;margin:0;color:var(--head)}
+h2{font-size:clamp(28px,4vw,40px)}
+p{margin:0;word-break:break-all;text-wrap:pretty}
+a{color:inherit}
+.en{font-family:Outfit,'IBM Plex Sans KR',sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:88px 0}
+.lead{font-size:17px;color:var(--mute);max-width:640px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{background:var(--navy);color:#F7F4EC;border-bottom:1px solid rgba(247,244,236,.12)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;flex:none}
+.brand img{width:34px;height:32px}
+.brand b{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:.08em}
+.links{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.links a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:15px;color:#D7DEEA}
+.links a:hover{background:rgba(247,244,236,.08);color:#fff}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+@media(max-width:640px){.brand span{display:none}}
+</style>
+<nav class="nav" aria-label="주요 메뉴">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/symbol-ivory.webp" alt=""><b>GFMR</b><span>글로컬선도음악연구회</span></a>
+    <div class="links">
+      <a href="#name">새 이름</a><a href="#y2026">2026 디프머</a><a href="#change">달라지는 점</a><a href="#tasks">3대 과제</a><a href="#members">회원 모집</a><a href="#ci">CI</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+.hero{background:var(--navy);color:#F7F4EC;padding:56px 0 72px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero .tag{color:#5CC2C2;font-weight:600;font-size:15px}
+.hero h1{color:#F7F4EC;font-size:clamp(34px,5.2vw,58px);line-height:1.12;margin:16px 0 22px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .slogan{font-size:clamp(17px,2vw,21px);color:#D7DEEA;max-width:560px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.b1{background:var(--gold);color:#14284B}.b1:hover{background:#ECBB57}
+.b2{border:1.5px solid rgba(247,244,236,.45);color:#F7F4EC}.b2:hover{background:rgba(247,244,236,.08)}
+.hero figure{margin:0;position:relative;display:grid;place-items:center}
+.hero figure::before{content:"";position:absolute;width:112%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(28,140,140,.28),transparent 62%)}
+.hero figure img{position:relative;width:100%;max-width:500px;aspect-ratio:1;object-fit:contain}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero figure img{max-width:340px}.hero figure{order:-1}}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="tag">글로컬선도음악연구회 · <span class="en">Glocal Frontier Music Research</span></div>
+      <h1>2026년 디프머가<br>2027년 <em>지프머</em>로<br>새롭게 거듭납니다</h1>
+      <p class="slogan">디지털로 여는 미래 음악교육, 지역에서 세계의 최전선으로.</p>
+      <div class="cta">
+        <a class="btn b1" href="#change">달라지는 점 보기</a>
+        <a class="btn b2" href="https://edunity21.github.io/futuresound/">FUTURE SOUND Vol.01 ↗</a>
+      </div>
+    </div>
+    <figure><img src="assets/emblem-gold.webp" alt="글로컬선도음악연구회 원형 엠블럼(금장)" width="900" height="900"></figure>
+  </div>
+</header>
+
+<style>
+#name{background:var(--card)}
+.morph{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:10px 12px;margin-top:40px;align-items:stretch}
+.morph .yr{font-family:Outfit,sans-serif;font-weight:700;color:var(--mute);align-self:center;font-size:15px}
+.lt{border-radius:16px;padding:16px 18px;background:var(--soft);display:flex;flex-direction:column;gap:2px}
+.lt b{font-family:Outfit,sans-serif;font-size:clamp(34px,6vw,64px);line-height:1;font-weight:800;color:var(--head)}
+.lt span{font-size:14px;color:var(--mute)}
+.lt.new{background:var(--navy)}.lt.new b{color:#F7F4EC}.lt.new span{color:#C9D2E1}
+.lt.hot{background:var(--gold)}.lt.hot b,.lt.hot span{color:#14284B}
+.read{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:28px;font-size:15px;color:var(--mute)}
+.read b{color:var(--head)}
+@media(max-width:560px){.morph{grid-template-columns:repeat(4,minmax(0,1fr))}.morph .yr{grid-column:1/-1}.lt{padding:12px}.lt span{font-size:12px}}
+</style>
+<section id="name">
+  <div class="wrap">
+    <h2>디지털에서 글로컬로, 미래에서 선도로</h2>
+    <p class="lead">네 글자 가운데 두 글자의 뜻이 바뀌고, 음악과 연구는 그대로 이어집니다. 2026년의 연구 성과와 정체성을 이어받아 지역에서 세계로 나아가는 선도 연구회가 됩니다.</p>
+    <div class="morph" role="img" aria-label="DFMR(디지털 미래 음악 연구)에서 GFMR(글로컬 선도 음악 연구)로 바뀌는 약칭">
+      <div class="yr">2026</div>
+      <div class="lt"><b>D</b><span>Digital · 디지털</span></div>
+      <div class="lt"><b>F</b><span>Future · 미래</span></div>
+      <div class="lt"><b>M</b><span>Music · 음악</span></div>
+      <div class="lt"><b>R</b><span>Research · 연구</span></div>
+      <div class="yr">2027</div>
+      <div class="lt hot"><b>G</b><span>Glocal · 글로컬</span></div>
+      <div class="lt hot"><b>F</b><span>Frontier · 선도</span></div>
+      <div class="lt new"><b>M</b><span>Music · 음악</span></div>
+      <div class="lt new"><b>R</b><span>Research · 연구</span></div>
+    </div>
+    <div class="read">
+      <div><b>읽는 법</b> 지에프·엠알</div>
+      <div><b>애칭</b> 디프머 → 지프머</div>
+      <div><b>보조 슬로건</b> 디지털로 잇는 지역과 세계의 소리</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.y26{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:48px;align-items:start;margin-top:40px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.num b{display:block;font-family:Outfit,sans-serif;font-size:clamp(34px,4.4vw,48px);line-height:1;font-weight:800;color:var(--tealt)}
+.num span{display:block;margin-top:8px;font-size:15px;color:var(--mute)}
+.tl{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;position:relative}
+.tl::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:2px;background:var(--line)}
+.tl li{position:relative;padding-top:24px;font-size:14px;line-height:1.45}
+.tl li::before{content:"";position:absolute;top:1px;left:0;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--teal)}
+.tl li.pub::before{background:var(--gold);border-color:var(--gold)}
+.tl time{display:block;font-family:Outfit,sans-serif;font-weight:700;color:var(--head)}
+.book{display:flex;flex-direction:column;gap:14px}
+.book img{width:100%;border-radius:6px;box-shadow:0 18px 40px rgba(20,40,75,.22)}
+.book .btn{background:var(--navy);color:#F7F4EC;justify-content:center}
+.plat{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.plat a{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.plat a:hover{border-color:var(--teal)}
+.src{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:900px){.y26{grid-template-columns:minmax(0,1fr)}.book{max-width:280px}.tl{grid-template-columns:minmax(0,1fr);gap:0}.tl::before{left:6px;right:auto;top:8px;bottom:8px;width:2px;height:auto}.tl li{padding:0 0 14px 28px}}
+@media(max-width:520px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="y2026">
+  <div class="wrap">
+    <h2>2026년, 디프머가 남긴 것</h2>
+    <p class="lead">디지털미래음악연구회(DFMR)는 한 해 동안 수업 플랫폼을 짓고, 두 번의 도단위 공개수업을 열고, 그 기록을 사례집 「FUTURE SOUND」 Vol.01로 엮었습니다.</p>
+    <div class="y26">
+      <div>
+        <div class="nums">
+          <div class="num"><b>27명</b><span>회원 교사 · 23개교</span></div>
+          <div class="num"><b>4개</b><span>교사가 지은 수업 플랫폼</span></div>
+          <div class="num"><b>2회</b><span>도단위 공개수업</span></div>
+          <div class="num"><b>5곡</b><span>교실에서 지은 학생 작품</span></div>
+          <div class="num"><b>12역할</b><span>열두 명이 나눠 맡은 운영</span></div>
+          <div class="num"><b>140쪽</b><span>사례집 Vol.01</span></div>
+        </div>
+        <ol class="tl">
+          <li><time>3월</time>사전 실태 조사</li>
+          <li><time>5. 13.</time>사전 모임</li>
+          <li><time>6. 17.</time>에듀테크 기반 활용 연수</li>
+          <li class="pub"><time>7. 10.</time>1차 도단위 공개수업</li>
+          <li><time>8. 28.</time>에듀테크 활용 연수</li>
+          <li class="pub"><time>11. 20.</time>2차 도단위 공개수업</li>
+          <li><time>12월</time>성과 공유</li>
+        </ol>
+        <div class="plat">
+          <a href="https://edunity21.github.io/livescore/">실시간 악보 ↗</a>
+          <a href="https://edunity21.github.io/musicalinus/">뮤지컬리너스 ↗</a>
+          <a href="https://edunity21.github.io/musetech/">음악 산업 탐구 ↗</a>
+          <a href="https://edunity21.github.io/azalea/">진달래꽃 감상 ↗</a>
+          <a href="https://edunity21.github.io/DFMR/">디지털미래음악연구회 ↗</a>
+        </div>
+        <p class="src">숫자와 일정은 「FUTURE SOUND」 Vol.01에서 옮겼습니다.</p>
+      </div>
+      <div class="book">
+        <img src="assets/futuresound-vol01.webp" alt="FUTURE SOUND Vol.01 표지" width="636" height="900">
+        <a class="btn" href="https://edunity21.github.io/futuresound/">FUTURE SOUND Vol.01 웹판 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#change{background:var(--navy);color:#F7F4EC}
+#change h2{color:#F7F4EC}#change .lead{color:#C9D2E1}
+.cmp{margin-top:40px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 36px minmax(0,1fr);gap:16px;align-items:center;padding:20px 24px;border-radius:18px;background:rgba(247,244,236,.06)}
+.row .k{font-weight:700;color:#5CC2C2}
+.row .was{color:#AEB9CC}
+.row .ar{color:var(--gold);font-family:Outfit,sans-serif;font-size:24px;text-align:center}
+.row .now{color:#F7F4EC;font-weight:600}
+.cmp .hd{background:none;padding-top:0;padding-bottom:0}
+.cmp .hd div{font-family:Outfit,sans-serif;font-weight:700;font-size:14px;color:#AEB9CC}
+.cmp .hd .g{color:var(--gold)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr);gap:6px}.row .ar{display:none}.row .was::before{content:"2026 · ";color:#7F8BA0}.row .now::before{content:"2027 · ";color:var(--gold)}.cmp .hd{display:none}}
+</style>
+<section id="change">
+  <div class="wrap">
+    <h2>2027년, 이렇게 달라집니다</h2>
+    <p class="lead">2026년에는 교실 안의 수업 설계에 힘을 모았다면, 2027년에는 지역과 세계를 잇고 그 모델을 현장에 보급하는 데까지 나아갑니다.</p>
+    <div class="cmp">
+      <div class="row hd"><div></div><div>2026 · DFMR</div><div></div><div class="g">2027 · GFMR</div></div>
+      <div class="row"><div class="k">이름</div><div class="was">디지털미래음악연구회</div><div class="ar" aria-hidden="true">→</div><div class="now">글로컬선도음악연구회</div></div>
+      <div class="row"><div class="k">연구의 축</div><div class="was">교실 수업 플랫폼과 ME에서 WE로 이어진 창작 프로젝트</div><div class="ar" aria-hidden="true">→</div><div class="now">LOCAL · GLOBAL · FRONTIER 3대 핵심 과제</div></div>
+      <div class="row"><div class="k">회원</div><div class="was">전남 동부권 중등 음악 교사 27명</div><div class="ar" aria-hidden="true">→</div><div class="now">열 가지 역량 요건 가운데 하나 이상을 갖춘 참여형 연구 회원</div></div>
+      <div class="row"><div class="k">나눔</div><div class="was">도단위 공개수업 2회, 찾아가는 원데이 클래스</div><div class="ar" aria-hidden="true">→</div><div class="now">도내·타 시도 교사 대상 '수업 나눔 프론티어' 공개 연수와 찾아가는 컨설팅</div></div>
+      <div class="row"><div class="k">기록</div><div class="was">「FUTURE SOUND」 Vol.01</div><div class="ar" aria-hidden="true">→</div><div class="now">「FUTURE SOUND」 Vol.02와 디지털 가이드북</div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:40px}
+.fig{margin:0;aspect-ratio:555/405;background:#fff;border:1px solid var(--line);border-radius:24px;display:grid;place-items:center;padding:24px}
+.fig img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.cc{display:grid;gap:22px}
+.cc>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start}
+.cc svg{width:52px;height:52px}
+.cc h3{font-size:19px}
+.cc p{color:var(--mute);margin-top:4px}
+@media(max-width:860px){.ci{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="concept">
+  <div class="wrap">
+    <h2>지구본 위의 건반, 세계로 번지는 궤도</h2>
+    <p class="lead">점선 지구본과 디지털 건반, 나비 날개 모양의 궤도가 한 심벌에 모였습니다.</p>
+    <div class="ci">
+      <figure class="fig"><img src="assets/emblem.webp" alt="글로컬선도음악연구회 원형 메인 엠블럼" width="900" height="900"></figure>
+      <div class="cc">
+        <div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#1C8C8C" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="20" cy="20" rx="7" ry="16" fill="none" stroke="#1C8C8C" stroke-width="1.6" stroke-dasharray="3 2.4"/><path d="M4 20H36" stroke="#1C8C8C" stroke-width="1.6" stroke-dasharray="3 2.4"/></svg>
+          <div><h3>점선 지구본</h3><p>섬세한 위경도선으로 세계와 이어지는 글로컬 네트워크와 글로벌 시민성을 나타냅니다.</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="34" height="20" rx="3" fill="#F7F4EC" stroke="#14284B" stroke-width="2.2"/><path d="M11.5 11V31M20 11V31M28.5 11V31" stroke="#14284B" stroke-width="1.6"/><rect x="8.5" y="11" width="5" height="11" rx="1" fill="#14284B"/><rect x="17" y="11" width="5" height="11" rx="1" fill="#E0A93B"/><rect x="25.5" y="11" width="5" height="11" rx="1" fill="#1C8C8C"/></svg>
+          <div><h3>디지털 건반과 MIDI 블록</h3><p>에듀테크와 AI 음악 도구로 시작하는 창의적 수업의 토양을 상징합니다.</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="8" transform="rotate(-28 20 20)" fill="none" stroke="#1C8C8C" stroke-width="2.4"/><ellipse cx="20" cy="20" rx="17" ry="8" transform="rotate(28 20 20)" fill="none" stroke="#1C8C8C" stroke-width="1.8" stroke-dasharray="3 2.6" opacity=".7"/><circle cx="6.5" cy="27.5" r="2.8" fill="#E0A93B"/><circle cx="33.5" cy="12.5" r="2.8" fill="#E0A93B"/></svg>
+          <div><h3>나비곡선 글로벌 궤도</h3><p>실선과 점선이 나비 날개를 이루며, 교실의 작은 소리가 세계로 퍼지는 나비효과와 끝없는 개척을 그립니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#tasks{background:var(--card)}
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.t{border-radius:22px;padding:28px 26px;display:flex;flex-direction:column;gap:16px;background:var(--soft)}
+.t .lab{font-family:Outfit,sans-serif;font-weight:800;font-size:15px;letter-spacing:.06em;align-self:flex-start;padding:6px 12px;border-radius:999px}
+.t.l .lab{background:var(--gold);color:#14284B}
+.t.g .lab{background:var(--teal);color:#fff}
+.t.f .lab{background:var(--navy);color:#F7F4EC}
+.t h3{font-size:21px}
+.t ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.t li{padding-left:18px;position:relative;font-size:15px;color:var(--ink);word-break:break-all;text-wrap:pretty}
+.t li::before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.t li b{display:block;color:var(--head)}
+@media(max-width:900px){.tk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="tasks">
+  <div class="wrap">
+    <h2>2027 운영의 세 갈래</h2>
+    <p class="lead">지역에서 시작해 세계와 연결하고, 그 성과를 현장에 보급합니다.</p>
+    <div class="tk">
+      <article class="t l">
+        <span class="lab">LOCAL</span>
+        <h3>지역 문화유산 기반 디지털·AI 음악 창작</h3>
+        <ul>
+          <li><b>로컬 사운드 뱅크</b>남도 민요, 다도해 자연의 소리, 지역 역사 이야기를 iPad·MIDI·AI 작곡 도구와 결합해 모읍니다.</li>
+          <li><b>우리 고장 소리 창작곡</b>학생이 직접 참여해 창작곡을 짓고 디지털 앨범으로 냅니다.</li>
+          <li><b>지역 연계 문화예술 교육 모델</b>지역 예술인·소리꾼과 교실을 잇는 온·오프라인 하이브리드 수업을 개발합니다.</li>
+        </ul>
+      </article>
+      <article class="t g">
+        <span class="lab">GLOBAL</span>
+        <h3>세계와 소통하는 글로컬 음악 수업 네트워크</h3>
+        <ul>
+          <li><b>국제·타 시도 교류 수업</b>해외 자매결연 학교나 다문화 거점 학교와 ZOOM·Soundtrap으로 함께 작곡합니다.</li>
+          <li><b>글로벌 온라인 발표회</b>K-에듀테크 음악교육 사례를 나누고 학생 창작곡을 세계에 선보입니다.</li>
+          <li><b>문화다양성 이해 교육</b>세계 민속 음악과 디지털 기술을 융합한 감상·실기 과정안을 개발합니다.</li>
+        </ul>
+      </article>
+      <article class="t f">
+        <span class="lab">FRONTIER</span>
+        <h3>디지털 선도 모델 보급과 현장 나눔</h3>
+        <ul>
+          <li><b>수업 나눔 프론티어</b>회원이 개발한 에듀테크·AI 음악 수업 모델을 도내·타 시도 교사에게 공개 연수로 보급합니다.</li>
+          <li><b>「FUTURE SOUND」 Vol.02와 디지털 가이드북</b>과정안·활동지·템플릿을 현장에서 바로 쓰도록 무료로 나눕니다.</li>
+          <li><b>지역 거점 컨설팅</b>에듀테크 소외 지역 학교를 찾아가 수업 컨설팅과 기자재 활용을 돕습니다.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.req{list-style:none;counter-reset:r;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.req li{counter-increment:r;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:16px;word-break:keep-all}
+.req li::before{content:counter(r);font-family:Outfit,sans-serif;font-weight:800;font-size:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--tealt)}
+.note{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:15px;color:var(--mute)}
+.note strong{color:var(--goldt)}
+@media(max-width:720px){.req{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="members">
+  <div class="wrap">
+    <h2>함께 연구하고 함께 성장할 회원을 모십니다</h2>
+    <p class="lead">연구 활동에 직접 참여하며 스스로도 성장할 선생님을 찾습니다. 아래 요건 가운데 하나 이상에 해당하면 지원할 수 있습니다.</p>
+    <ol class="req">
+      <li>AIEDAP(아이에답) 마스터 교원 연수 이수자</li>
+      <li>인공지능 활용 선도교사 또는 수업혁신 선도교사 이수자</li>
+      <li>디지털·AI 활용 역량 강화 심화 과정 이수자</li>
+      <li>시·도 단위 공개수업 발표 실적이 있는 자</li>
+      <li>교과교육연구회 총무 활동 경력이 1년 이상인 자</li>
+      <li>연구대회 등급 표창 수상 실적이 있는 자</li>
+      <li>예술교육 관련 유공교원 표창 실적이 있는 자</li>
+      <li>교원 연수 강사 이력이 있는 자</li>
+      <li>에듀테크 실증 전문가 양성과정 이수자</li>
+      <li>코칭 역량 강화 연수 이수자</li>
+    </ol>
+    <div class="note"><strong>하나 이상 해당하면 지원 가능</strong><span>모집 일정과 지원 방법은 따로 안내합니다.</span></div>
+  </div>
+</section>
+
+<style>
+#ci{background:var(--card)}
+.cig{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:40px}
+.box{border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--bg)}
+.box h3{font-size:17px;margin-bottom:14px}
+.sig{grid-column:span 7;background:#fff}
+.sig h3{color:#14284B}
+.sig img{width:100%;height:auto}
+.mono{grid-column:span 5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mono figure{margin:0;border-radius:16px;display:grid;place-items:center;padding:18px;gap:8px;font-size:13px}
+.mono img{width:100%;max-width:150px;height:auto}
+.m1{background:#14284B;color:#E0A93B}.m2{background:#F7F4EC;color:#14284B;border:1px solid #E4DDCD}
+.names{grid-column:span 6}
+.names dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;font-size:15px}
+.names dt{color:var(--mute)}.names dd{margin:0;font-weight:600;color:var(--head);word-break:keep-all}
+.pal{grid-column:span 6}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sw div{font-size:13px;line-height:1.4}
+.sw i{display:block;aspect-ratio:1.37;border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
+.sw b{display:block;color:var(--head)}
+.sw span{font-family:Outfit,sans-serif;color:var(--mute)}
+.ty{grid-column:span 12;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ty div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ty .s{font-size:40px;font-weight:700;color:var(--head);line-height:1.1}
+.ty .s.en{font-weight:800;letter-spacing:.1em}
+.ty p{color:var(--mute);font-size:14px;margin-top:6px}
+.rules{margin-top:14px;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.sig,.mono,.names,.pal,.ty{grid-column:1/-1}.ty{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="ci">
+  <div class="wrap">
+    <h2>CI 가이드</h2>
+    <p class="lead">원형 메인 엠블럼과 가로 배너형 시그니처를 기본으로 쓰고, 색은 네 가지로 제한합니다.</p>
+    <div class="cig">
+      <div class="box sig">
+        <h3>가로 배너형 시그니처</h3>
+        <img src="assets/signature.webp" alt="글로컬선도음악연구회 가로 배너형 시그니처" width="1400" height="485">
+        <p class="rules">공문서 머리, 현수막, 홈페이지, 발표 자료 표지에 씁니다. 보호 여백은 심벌 지름의 1/4 이상, 최소 크기는 인쇄 지름 20mm·화면 80px입니다.</p>
+      </div>
+      <div class="mono">
+        <figure class="m1"><img src="assets/symbol-gold.webp" alt="금장 단색 심벌" width="600" height="566"><figcaption>단색 · 금장</figcaption></figure>
+        <figure class="m2"><img src="assets/symbol-navy.webp" alt="네이비 단색 심벌" width="600" height="566"><figcaption>단색 · 네이비</figcaption></figure>
+      </div>
+      <div class="box names">
+        <h3>명칭 체계</h3>
+        <dl>
+          <dt>국문 정식 명칭</dt><dd>글로컬선도음악연구회</dd>
+          <dt>영문 정식 명칭</dt><dd class="en">Glocal Frontier Music Research</dd>
+          <dt>약칭 · 읽는 법</dt><dd>GFMR · 지에프·엠알</dd>
+          <dt>애칭</dt><dd>지프머</dd>
+          <dt>메인 슬로건</dt><dd>디지털로 여는 미래 음악교육, 지역에서 세계의 최전선으로</dd>
+          <dt>보조 슬로건</dt><dd>디지털로 잇는 지역과 세계의 소리</dd>
+        </dl>
+      </div>
+      <div class="box pal">
+        <h3>컬러 · 바탕 25 : 네이비 55 : 틸 13 : 골드 7</h3>
+        <div class="sw">
+          <div><i style="background:#14284B"></i><b>다도해 네이비</b><span>#14284B</span></div>
+          <div><i style="background:#1C8C8C"></i><b>물빛 틸</b><span>#1C8C8C</span></div>
+          <div><i style="background:#E0A93B"></i><b>들녘 골드</b><span>#E0A93B</span></div>
+          <div><i style="background:#F7F4EC"></i><b>한지 아이보리</b><span>#F7F4EC</span></div>
+        </div>
+        <p class="rules">밝은 바탕의 작은 글자에는 진한 틸 #146B6E와 진한 골드 #8A5A0B를 씁니다.</p>
+      </div>
+      <div class="ty">
+        <div><div class="s">글로컬선도</div><p>IBM Plex Sans KR · 제목 Bold 700 · 본문 Regular 400</p></div>
+        <div><div class="s en">GFMR</div><p>Outfit · 약칭 ExtraBold 800 · 영문 명칭 SemiBold 600</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--navy);color:#C9D2E1;padding:48px 0}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
+.foot .who{display:flex;gap:14px;align-items:center}
+.foot .who img{width:64px;height:60px}
+.foot .who b{display:block;color:#F7F4EC;font-size:18px}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.foot nav a{text-decoration:none;padding:6px 0}
+.foot nav a:hover{color:#fff;text-decoration:underline}
+.foot small{flex-basis:100%;font-size:13px;color:#8F9BB2}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div class="who"><img src="assets/symbol-ivory.webp" alt=""><div><b>글로컬선도음악연구회 · GFMR</b>디지털로 잇는 지역과 세계의 소리</div></div>
+    <nav aria-label="관련 사이트">
+      <a href="https://edunity21.github.io/futuresound/">FUTURE SOUND Vol.01 ↗</a>
+      <a href="https://edunity21.github.io/livescore/">실시간 악보 ↗</a>
+      <a href="https://edunity21.github.io/DFMR/">디지털미래음악연구회 ↗</a>
+    </nav>
+    <small>2027 교과교육연구회 공모 준비 · 2026. 12.</small>
+  </div>
+</footer>
+
+</body>
+</html>
