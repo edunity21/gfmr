@@ -602,8 +602,11 @@
   once($$('.qg'), el => A.animate($$('.qc img', el), { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'], duration: 900, delay: A.stagger(70, { start: 200 }), ease: 'outQuart' }));
 
   /* 8. 바닥: 큰 글자가 파도치고, 로고가 튀어 오른다 */
+  $$('.ft .big').forEach(b => { b._orig = b.innerHTML; });
   once($$('.ft .big'), b => {
     setTimeout(() => {
+      // 뒤섞기 효과가 아직 끝나지 않았어도(느린 휴대폰) 원래 글자로 되돌린 뒤 나눈다
+      b.innerHTML = b._orig;
       const sp = A.splitText(b, { chars: true });
       A.animate(sp.chars, { y: [0, -14, 0], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
       A.animate(sp.chars, { color: ['#E8ECF4', '#E0A93B', '#E8ECF4'], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
