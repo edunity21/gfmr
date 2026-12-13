@@ -23,7 +23,7 @@
 
   /* ───────── 재생 엔진 ───────── */
   function createCore(SRC, TITLE_ATTR, AUTOPLAY) {
-    var KEY = 'gfmr-bgm';
+    var KEY = 'gfmr-bgm-v3';
     var LIST = SRC.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     var TITLES = (TITLE_ATTR || '').split('|');
     function base(u) { return u.split('/').pop(); }
