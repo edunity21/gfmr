@@ -1,4 +1,4 @@
-/* 글로컬 지구본 — 구글어스처럼 우주에서 전남 동부로 날아 들어갔다가, 런던·브레멘 협력 학교로 이어지는 3D 지구본.
+/* 글로컬 지구본 — 구글어스처럼 우주에서 전남 동부로 날아 들어갔다가, 실리콘밸리 · 앨라배마 K-에듀센터 · 런던·브레멘을 거쳐 세계 연결망으로 이어지는 3D 지구본.
    스크롤(또는 오디오 싱크 스크롤)에 따라 카메라가 움직인다. 지도 자료: Natural Earth(공용) via world-atlas.
    글자(이름표·카드)는 화면에 바로 서 있고 기울이지 않는다. */
 (() => {
@@ -10,21 +10,25 @@
   const cntEl = sec.querySelector('.glb-cnt');
   const pinBox = sec.querySelector('.glb-pins'), cards = Array.from(sec.querySelectorAll('.glb-card'));
   const readout = sec.querySelector('.glb-read'), stepEl = sec.querySelector('.glb-step');
-  const G = window.GFMRglobe = { kick: 0, yOf: null, n: 6 };
+  const G = window.GFMRglobe = { kick: 0, yOf: null, n: 7 };
   const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 
   /* 장소 */
   const SC = [34.95, 127.487];                                   // 순천
   const CITY = [['순천', 34.950, 127.487, 9], ['여수', 34.760, 127.662, 6], ['광양', 34.940, 127.696, 4], ['보성', 34.771, 127.080, 2], ['곡성', 35.282, 127.292, 1], ['화순', 35.064, 126.986, 1]];
   const LON = [51.507, -0.128], BRE = [53.079, 8.802], SV = [37.39, -122.06];   // 런던 · 브레멘 · 실리콘밸리
+  const TROY = [31.799, -85.957];                                // 미국 앨라배마주 트로이대학교(전남교육청 글로컬 K-에듀센터)
 
   /* 카메라 길: [진행, 경도, 위도, 거리(지구 반지름 배)] */
-  // 전남 동부 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
-  const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
-               [0.39, 128, 31.5, 2.62], [0.42, 129.5, 31, 2.75], [0.46, 190, 44, 2.4], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
-               [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
-               [0.86, 60, 40, 2.6], [0.94, 105, 24, 3.3], [1, 108, 24, 3.35]];
-  const STOP = [0.06, 0.3, 0.405, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
+  // 전남 동부 → 태평양 건너 실리콘밸리 → 미국을 가로질러 앨라배마 K-에듀센터 → 대서양 건너 런던·브레멘 → 세계 연결망(동쪽으로 한 바퀴)
+  const KEY = [[0.0, 75, 18, 3.3], [0.094, 120, 33, 2.9], [0.1624, 127.6, 35.6, 1.55], [0.2222, 127.35, 35.02, 1.018], [0.2905, 127.35, 35.02, 1.016],
+               [0.3333, 128, 31.5, 2.62], [0.3589, 129.5, 31, 2.75], [0.3931, 190, 44, 2.4], [0.4187, -122.1, 37.55, 1.066], [0.47, -122.1, 37.55, 1.062],
+               [0.5, -104, 37, 1.75], [0.532, -86.6, 30.5, 1.215], [0.585, -86.6, 30.5, 1.205],
+               [0.6588, -52, 53, 2.2], [0.7326, 4.6, 52.6, 1.16], [0.7879, 4.6, 52.6, 1.15],
+               [0.8709, 60, 40, 2.6], [0.9447, 105, 24, 3.3], [1.0, 108, 24, 3.35]];
+  const STOP = [0.0513, 0.2564, 0.3461, 0.4444, 0.558, 0.7602, 0.9631];   // 장면별 머무는 자리
+  // 앨라배마 장면은 나중에 끼워 넣었다: 그 앞뒤 연출은 예전 시간축(legacy)으로 계산해 그대로 쓰고, 앨라배마 구간(0.47~0.585)만 새 시간축으로 다룬다
+  const A0 = 0.47, A1 = 0.585, legacy = q => (q <= A0 ? q * 0.55 / A0 : q <= A1 ? 0.55 : 0.55 + (q - A1) * 0.45 / (1 - A1));
   const sm = x => x * x * (3 - 2 * x);
   const lerpLon = (a, b, k) => { let d = ((b - a + 540) % 360) - 180; return a + d * k; };
   const camAt = p => {
@@ -40,11 +44,11 @@
   const EXC = new Set(['DNK', 'NOR', 'SWE', 'USA']);            // 2026 전남광주 국제교류(북유럽 3개국·미국)
   let GOLD = null; const BK = Array.from({ length: 12 }, () => []);
   let DATA = null;
-  fetch('assets/geo/globe.json').then(r => r.json()).then(j => {
+  fetch('assets/geo/globe.json?v=3').then(r => r.json()).then(j => {
     const d = j.d, n = d.length / 2, dots = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const la = d[2 * i] / 10 * D2R, lo = d[2 * i + 1] / 10 * D2R; dots[3 * i] = Math.cos(la) * Math.sin(lo); dots[3 * i + 1] = Math.sin(la); dots[3 * i + 2] = Math.cos(la) * Math.cos(lo); }
     const rings = k => (j[k] || []).map(r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push(v3(r[i + 1] / 1000, r[i] / 1000)); return a; });
-    DATA = { dots, n, k: rings('k'), e: rings('e'), u: rings('u'), c: rings('c'),
+    DATA = { dots, n, k: rings('k'), e: rings('e'), u: rings('u'), s: rings('s'), c: rings('c'),
       p: (j.p || []).map(([la, lo, rg, nm, k]) => ({ v: v3(la / 100, lo / 100), rg, nm, k, ex: EXC.has(k) })) };
     GOLD = new Uint8Array(n); for (let i = 0; i < n; i++) GOLD[i] = (i * 2654435761 >>> 0) % 7 === 0 ? 1 : 0;
     dirty = true;
@@ -95,6 +99,7 @@
   const pLon = mkPin(LON[0], LON[1], 'g-prt g-lon', '<b><i class="en">LONDON · </i>영국 런던</b><em>협력 학교</em><small>BETT UK 2027 · ExCeL London<br>2027. 1. 20.–22.</small>');
   const pBre = mkPin(BRE[0], BRE[1], 'g-prt g-bre', '<b><i class="en">BREMEN · </i>독일 브레멘</b><em>협력 학교</em>');
   const pSv = mkPin(SV[0], SV[1], 'g-prt g-sv', '<b><i class="en">SILICON VALLEY · </i>미국 실리콘밸리</b><em>협력 학교</em><small>AI · 에듀테크의 본고장</small>');
+  const pTroy = mkPin(TROY[0], TROY[1], 'g-prt g-troy', '<b><i class="en">TROY · </i>미국 앨라배마</b><em>글로컬 K-에듀센터</em><small>트로이대학교 · 2025 개소</small>');
   const pHub = mkPin(34.93, 127.35, 'g-hubw', '<b><i class="en">JEONNAM · </i>전남 23개 학교</b><em>지프머 · 6개 시군</em>');
 
   /* 연결선(공중으로 솟은 대원 호) */
@@ -102,7 +107,8 @@
   const O = CITY.map(cc => v3(cc[1], cc[2]));
   // 전남 동부 23개 학교(시군마다 학교 수만큼, 시내 둘레에 흩어 놓음) — 협력 국가는 학교마다 고르게 나눔
   const SCH = []; CITY.forEach((cc, ci) => { for (let k = 0; k < cc[3]; k++) { const a = k * 2.399 + ci, rr = cc[3] > 1 ? 0.035 + 0.05 * ((k * 0.618) % 1) : 0; SCH.push(v3(cc[1] + Math.sin(a) * rr, cc[2] + Math.cos(a) * rr * 1.2)); } });
-  const arcs = [[O[1], v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [O[0], v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [O[2], v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72]];
+  const arcs = [[O[1], v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [O[0], v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [O[2], v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72],
+    [O[3], v3(TROY[0], TROY[1]), 0.3, '255,138,120', 0.475, 0.535, 1]];   // 마지막 1: 새 시간축(pp)으로 자람
   const arcPt = (a, b, t, h) => { const q = slerp(a, b, t), r = 1 + h * Math.sin(Math.PI * t); return [q[0] * r, q[1] * r, q[2] * r, r]; };
 
   /* 그리기 */
@@ -110,9 +116,9 @@
   const HL = []; let hlNext = 0, drag = null, tilt = 0, hov = -1, hovUntil = 0, curP = 0;
   const PP = [];                                                  // 나라 점의 화면 위치(가리키기용)
   const band = (p, a, b, c, d) => Math.max(0, Math.min(1, Math.min((p - a) / Math.max(1e-6, b - a), (d - p) / Math.max(1e-6, d - c))));
-  const draw = (p, now) => {
-    const t = now / 1000;
-    let c = camAt(p);
+  const draw = (pp, now) => {
+    const t = now / 1000, p = legacy(pp);                        // pp: 실제 진행, p: 앨라배마 장면을 넣기 전의 시간축
+    let c = camAt(pp);
     const w = 1 - sm(Math.max(0, Math.min(1, (p - 0.08) / 0.1)));
     c = [c[0] + Math.sin(t * 0.18) * 28 * w, c[1] + Math.sin(t * 0.11) * 6 * w, c[2]];   // 우주에서는 천천히 흔들리며 돎
     const sw = sm(Math.max(0, Math.min(1, (p - 0.86) / 0.08)));          // 세계 연결망: 지구가 천천히 돌며 모든 협력 국가를 보여 줌
@@ -162,7 +168,7 @@
       cx.stroke();
     }
     if (near) {
-      const dl = x => Math.abs(((c[0] - x + 540) % 360) - 180), reg = dl(127) < 60 ? DATA.k : dl(-122) < 60 ? DATA.u : DATA.e, a = Math.max(0, Math.min(1, (1.35 - Dn) / 0.2));
+      const dl = x => Math.abs(((c[0] - x + 540) % 360) - 180), reg = dl(127) < 40 ? DATA.k : dl(-122) < 18 ? DATA.u : dl(-86) < 18 ? DATA.s : DATA.e, a = Math.max(0, Math.min(1, (1.35 - Dn) / 0.2));
       cx.lineWidth = 1.2; cx.strokeStyle = `rgba(111,210,230,${(0.85 * a).toFixed(3)})`; cx.fillStyle = `rgba(47,179,179,${(0.2 * a).toFixed(3)})`;
       for (const ring of reg) {
         cx.beginPath(); let ok = false;
@@ -195,8 +201,8 @@
     }
     // 협력 학교로 이어지는 빛의 호 + 오가는 음표
     {
-      arcs.forEach(([a, b, h, col, g0, g1], ai) => {
-        const grow = Math.max(0, Math.min(1, (p - g0) / (g1 - g0))); if (grow <= 0) return;
+      arcs.forEach(([a, b, h, col, g0, g1, nw2], ai) => {
+        const grow = Math.max(0, Math.min(1, ((nw2 ? pp : p) - g0) / (g1 - g0))); if (grow <= 0) return;
         cx.lineWidth = 2.2; cx.strokeStyle = `rgba(${col},.9)`;
         cx.shadowColor = cx.strokeStyle; cx.shadowBlur = 10;
         cx.beginPath(); let pen = false;
@@ -286,21 +292,21 @@
     }
     // 이름표 위치
     const net = p > 0.86; if (net !== sec._net) { sec._net = net; sec.classList.toggle('glb-net', net); pins.forEach(pn => { pn.w = 0; pn.h = 0; }); }
-    const showCity = band(p, 0.2, 0.25, 0.35, 0.39) * Math.max(0, Math.min(1, (1.065 - Dn) / 0.03)), showPart = band(p, 0.66, 0.7, 1.1, 1.2), showSv = band(p, 0.45, 0.49, 1.1, 1.2), showHub = band(p, 0.38, 0.42, 1.1, 1.2) * (Dn > 1.1 ? 1 : 0);
+    const showCity = band(p, 0.2, 0.25, 0.35, 0.39) * Math.max(0, Math.min(1, (1.065 - Dn) / 0.03)), showPart = band(p, 0.66, 0.7, 1.1, 1.2), showSv = band(p, 0.45, 0.49, 1.1, 1.2), showTroy = band(pp, 0.5, 0.53, 1.1, 1.2), showHub = band(p, 0.38, 0.42, 1.1, 1.2) * (Dn > 1.1 ? 1 : 0);
     for (const pn of pins) {
       const r = proj(pn.v[0], pn.v[1], pn.v[2]);
-      const want = pn.cls.startsWith('g-city') ? showCity : pn.cls.includes('g-sv') ? showSv : pn.cls.startsWith('g-prt') ? showPart : showHub;
+      const want = pn.cls.startsWith('g-city') ? showCity : pn.cls.includes('g-sv') ? showSv : pn.cls.includes('g-troy') ? showTroy : pn.cls.startsWith('g-prt') ? showPart : showHub;
       const vis = r[3] && want > 0.02 && r[0] > -40 && r[0] < W + 40 && r[1] > -40 && r[1] < H + 40;
       if (vis && !pn.cls.startsWith('g-city')) { const w = pn.w || (pn.w = pn.el.querySelector('.lb').offsetWidth); const fl = r[0] + w + 18 > W && r[0] - w - 18 > 0; if (fl !== pn.fl) { pn.el.classList.toggle('fl', fl); pn.fl = fl; } const fd = M && r[1] - (pn.cls.includes('g-lon') ? 86 : 46) - (pn.h || (pn.h = pn.el.querySelector('.lb').offsetHeight)) < 72; if (fd !== pn.fd) { pn.el.classList.toggle('fd', fd); pn.fd = fd; } }
       if (vis) { pn.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; pn.el.style.opacity = want.toFixed(3); if (!pn.on) { pn.el.classList.add('on'); pn.on = true; } }
       else if (pn.on) { pn.el.classList.remove('on'); pn.el.style.opacity = 0; pn.on = false; }
     }
     // 카드·읽음값
-    const C = [band(p, -0.1, 0, 0.12, 0.17), band(p, 0.22, 0.27, 0.33, 0.355), band(p, 0.37, 0.39, 0.43, 0.45), band(p, 0.47, 0.5, 0.57, 0.61), band(p, 0.67, 0.71, 0.8, 0.84), band(p, 0.88, 0.92, 1.1, 1.2)];
+    const C = [band(p, -0.1, 0, 0.12, 0.17), band(p, 0.22, 0.27, 0.33, 0.355), band(p, 0.37, 0.39, 0.43, 0.45), band(p, 0.47, 0.5, 0.57, 0.61) * (1 - Math.max(0, Math.min(1, (pp - 0.475) / 0.02))), band(pp, 0.515, 0.535, 0.59, 0.612), band(p, 0.67, 0.71, 0.8, 0.84), band(p, 0.88, 0.92, 1.1, 1.2)];   // 실리콘밸리 카드는 앨라배마로 떠날 때 꺼짐
     cards.forEach((el, i) => { el.style.opacity = C[i].toFixed(3); el.style.visibility = C[i] > 0.01 ? 'visible' : 'hidden'; el.style.translate = `0 ${((1 - C[i]) * 24).toFixed(1)}px`; });
     if (cntEl) { const v = Math.round(DATA.p.length * Math.max(0, Math.min(1, (p - 0.3) / 0.095))); if (v !== cntEl._v) { cntEl._v = v; cntEl.textContent = v; } }
-    const si = p < 0.19 ? 0 : p < 0.355 ? 1 : p < 0.455 ? 2 : p < 0.63 ? 3 : p < 0.86 ? 4 : 5;
-    if (stepEl) stepEl.textContent = ['01 WORLD', '02 LOCAL', '03 CONNECT', '04 SILICON VALLEY', '05 EUROPE', '06 NETWORK'][si];
+    const si = p < 0.19 ? 0 : p < 0.355 ? 1 : p < 0.455 ? 2 : pp < 0.5 ? 3 : pp < 0.625 ? 4 : p < 0.86 ? 5 : 6;
+    if (stepEl) stepEl.textContent = ['01 WORLD', '02 LOCAL', '03 CONNECT', '04 SILICON VALLEY', '05 K-EDU CENTER', '06 EUROPE', '07 NETWORK'][si];
     if (readout) { const alt = (Dn - 1) * 6371; readout.textContent = `LAT ${Math.abs(c[1]).toFixed(2)}°${c[1] >= 0 ? 'N' : 'S'} · LON ${Math.abs(((c[0] + 540) % 360) - 180).toFixed(2)}°${((c[0] + 540) % 360) - 180 >= 0 ? 'E' : 'W'} · ALT ${Math.round(alt).toLocaleString('en-US')} km`; }
   };
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -330,13 +336,13 @@
 
   if (!M) {                                                     // 움직임 끔: 마지막 장면 한 장으로
     sec.classList.add('flat'); size();
-    const once = () => { if (DATA) draw(0.96, 0); else setTimeout(once, 200); }; once();
-    addEventListener('resize', () => { size(); if (DATA) draw(0.96, 0); });
+    const once = () => { if (DATA) draw(0.9631, 0); else setTimeout(once, 200); }; once();
+    addEventListener('resize', () => { size(); if (DATA) draw(0.9631, 0); });
     return;
   }
   const frame = now => {
     raf = 0; if (!active) return;
-    const p = prog(); curP = p;
+    const p = prog(); curP = legacy(p);
     draw(p, now);                                               // 돌고 오가는 움직임이 있어 계속 그림(보일 때만)
     let ni = 0; STOP.forEach((v, i) => { if (Math.abs(v - p) < Math.abs(STOP[ni] - p)) ni = i; });
     sec.querySelectorAll('.glb-dots button').forEach((b, i) => b.classList.toggle('on', i === ni));
