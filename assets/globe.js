@@ -18,7 +18,7 @@
   const LON = [51.507, -0.128], BRE = [53.079, 8.802], SV = [37.39, -122.06];   // 런던 · 브레멘 · 실리콘밸리
 
   /* 카메라 길: [진행, 경도, 위도, 거리(지구 반지름 배)] */
-  // 순천 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
+  // 전남 동부 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
   const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
                [0.42, 178, 46, 2.25], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
                [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
@@ -90,7 +90,7 @@
   /* 이름표(DOM) */
   const pins = [];
   const mkPin = (lat, lon, cls, html) => { const el = document.createElement('div'); el.className = 'gp ' + cls; el.innerHTML = '<i class="dt"></i><span class="ln"></span><span class="lb">' + html + '</span>'; pinBox.appendChild(el); const p = { el, v: v3(lat, lon), cls, on: false }; pins.push(p); return p; };
-  CITY.forEach(([n, la, lo, c]) => mkPin(la, lo, 'g-city' + (n === '순천' ? ' g-hub' : ''), `<b>${n}</b><em>${c}개 학교</em>`));
+  CITY.forEach(([n, la, lo, c]) => mkPin(la, lo, 'g-city', `<b>${n}</b><em>${c}개 학교</em>`));
   const pLon = mkPin(LON[0], LON[1], 'g-prt g-lon', '<b><i class="en">LONDON · </i>영국 런던</b><em>협력 학교</em><small>BETT UK 2027 · ExCeL London<br>2027. 1. 20.–22.</small>');
   const pBre = mkPin(BRE[0], BRE[1], 'g-prt g-bre', '<b><i class="en">BREMEN · </i>독일 브레멘</b><em>협력 학교</em>');
   const pSv = mkPin(SV[0], SV[1], 'g-prt g-sv', '<b><i class="en">SILICON VALLEY · </i>미국 실리콘밸리</b><em>협력 학교</em><small>AI · 에듀테크의 본고장</small>');
@@ -171,7 +171,7 @@
       for (let k = -6; k <= 6; k++) { cx.beginPath(); let pen = false; for (let s = -6; s <= 6; s += 0.5) { const q = v3(Math.round(bc * 2) / 2 + k * 0.5, lc + s), r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } } cx.stroke(); }
       for (let k = -8; k <= 8; k++) { cx.beginPath(); let pen = false; for (let s = -4; s <= 4; s += 0.5) { const q = v3(bc + s, Math.round(lc * 2) / 2 + k * 0.5), r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } } cx.stroke(); }
     }
-    // 순천에서 퍼지는 소리의 물결(세계로)
+    // 전남 동부에서 퍼지는 소리의 물결(세계로)
     const rip = band(p, 0.35, 0.41, 1.1, 1.2);
     if (rip > 0) {
       for (let k = 0; k < 3; k++) {
