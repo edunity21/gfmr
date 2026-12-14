@@ -193,15 +193,15 @@
         return { gate: lis[b - 1] ? `${p2(a)} · ${p2(b)}` : p2(a), objs };
       }),
       pos: (nar, W, H) => nar
-        ? { title: [0, -H * 0.085], ra: [-W * 0.03, H * 0.18], rb: [W * 0.03, H * 0.4], tag: [0, H * 0.4] }
+        ? { title: [0, -H * 0.085], ra: [0, H * 0.41], rb: [0, H * 0.19], tag: [0, H * 0.41] }   // 위아래로 세울 때는 홀수 번호가 아래, 짝수 번호가 위
         : { title: [0, -H * 0.13], ra: [-W * 0.212, H * 0.26], rb: [W * 0.212, H * 0.26], tag: [0, H * 0.26] },
       after: (objs, nar, P) => {
-        const cards = st => objs.filter(o => o.st === st && (o.kind === 'ra' || o.kind === 'rb'));
-        for (let st = 1; st <= N; st++) {                          // 나란한 두 판은 같은 높이로(PC)
-          const pr = cards(st); pr.forEach(o => { o.e.style.minHeight = ''; });
-          if (!nar) { const h = Math.max(...pr.map(o => o.e.offsetHeight)); pr.forEach(o => { o.e.style.minHeight = h + 'px'; }); }
-        }
-        objs.forEach(o => { if (o.kind !== 'tag') return; const last = cards(o.st).pop(); o.Y = (nar ? P[last.kind][1] : P.ra[1]) + last.e.offsetHeight / 2 + (nar ? 26 : 34); });   // 이름표는 판 바로 아래
+        const cards = objs.filter(o => o.kind === 'ra' || o.kind === 'rb'), box = cards[0].e.parentElement;
+        // 요건 글은 모두 한 줄·가운데: 가장 긴 글이 판 너비에 들어가는 크기로 글자 크기를 똑같이 맞춤
+        const base = nar ? 19 : 23; box.style.setProperty('--rf', base + 'px');
+        let k = 1; cards.forEach(o => { const t = o.e.lastChild, cs = getComputedStyle(o.e), room = o.e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); k = Math.min(k, room / Math.max(1, t.scrollWidth)); });
+        box.style.setProperty('--rf', Math.max(10.5, Math.floor(base * k * 10) / 10) + 'px');
+        objs.forEach(o => { if (o.kind !== 'tag') return; const pr = cards.filter(q => q.st === o.st), low = nar ? pr[0] : pr[pr.length - 1]; o.Y = P[nar ? low.kind : 'ra'][1] + low.e.offsetHeight / 2 + (nar ? 26 : 34); });   // 이름표는 아래쪽 판 바로 밑
       }
     });
   })();
