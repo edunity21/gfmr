@@ -5,7 +5,7 @@
    ② 판: 카드·줄이 격자를 가리는 판이 되어, 아래에서는 멀리서(작고 흐리게) 다가오고 위로는 곁을 지나감
    ③ 층: 제목은 앞, 작은 글은 뒤. 카드도 깊이가 달라 스크롤할 때 다른 빠르기로 움직임
    ④ 보는 자리: PC는 마우스, 휴대폰은 기울기(센서가 없으면 제목만 천천히 떠다님)에 따라 층이 엇갈림
-   3D 아카이브·지구본·장면 캐러셀·참여 신청서에는 쓰지 않는다(따로 입체가 있거나, 입력 화면).
+   3D 아카이브·지구본·장면 캐러셀·「무엇이 달라지나」 복도(walk.js)·참여 신청서에는 쓰지 않는다(따로 입체가 있거나, 입력 화면).
    적용 범위와 깊이는 아래 CFG 에서 고친다. */
 (() => {
   const html = document.documentElement;
@@ -24,7 +24,6 @@
     { sec: '.hero', panels: '.stats > div', stagger: 1, enter: 0, planes: [['.hero-k', 0.5], ['.ht', -1], ['.w > div > .ld', 0.3], ['.cta', -0.5], ['.dial', -1.3]] },
     { sec: '.part', planes: [['.w > .mono', 0.5], ['.w > h2', -1], ['.w > .d', 0.3]] },
     { sec: '.doc', room: 0.55, panels: '.card, .fig, .ba > div, .quote, .mstep', stagger: 1, planes: [['.doc-head > .mono', 0.5], ['.doc-head > h2', -1], ['.doc-head > .ld', 0.3], ['.art-h h3', -0.6]] },
-    { sec: '#change', panels: '.row', arrive: 1, conv: 1, planes: [...HEAD, ['.row .was', 1.1], ['.row .now', -1.7]] },
     { sec: '#join', panels: '.req li, .join-cta', soft: 1, planes: HEAD },
     { sec: '#ci', panels: '.concept .card, .ci .cb', stagger: 1, planes: HEAD },
     { sec: '#links', panels: '.share, .qc', stagger: 1, planes: HEAD },
@@ -33,7 +32,7 @@
   const ZS = [0, 0.7, 1.3];                                       // 엇갈리는 판의 깊이
   const stages = [];
   CFG.forEach(cf => $$(cf.sec).forEach(sec => {
-    if (sec.closest('.arc, .scn, .gd, .glb')) return;
+    if (sec.closest('.arc, .scn, .gd, .glb, .wk')) return;
     sec.classList.add('stg'); if (cf.arrive) sec.classList.add('stg-a');
     const objs = [], psel = cf.panels;
     if (psel) $$(psel, sec).forEach((el, i) => {

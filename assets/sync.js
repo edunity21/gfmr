@@ -21,6 +21,7 @@
     [40.3, '#b3', 'GLOBAL'],
     [42.7, '#b4', 'FRONTIER'],
     [45.8, '#change', '지역에서 세계의 최전선으로'],
+    [47.7, '#change .mk@6', '2026에서 2027로 · 다섯 관문'],
     [50.9, '#join', '열 가지 요건'],
     /* 시그니처송 「지역에서 세계로」: 1절은 2026 아카이브를 걷고, 두 간주에서는 열 가지 요건을 하나씩 비춘다 */
     [56.6, '#arc', '♪ 전주 · 2026 아카이브'],
@@ -62,6 +63,7 @@
     [168.6, '#arc .mk@21', '♪ 디프머에서 지프머로 · 숫자로 본 변화'],
     [172.0, '#arc .mk@22', '♪ 디프머에서 지프머로 · 사전·사후 긍정률'],
     [175.3, '#change', '♪ 어제의 노래가 내일의 길이 돼'],
+    [176.97, '#change .mk@4', '♪ 내일의 길이 돼 · 이름·연구의 축·회원'],
     [179.74, '#join .req', '♪ 열 가지 요건', 5],
     [181.6, '#join .req li@6', '♪ 간주 · 요건 06'],
     [182.95, '#join .req li@7', '♪ 간주 · 요건 07'],
@@ -327,7 +329,7 @@
   };
   addEventListener('resize', () => { offs = null; });
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
-  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } if (window.GFMRglobe) window.GFMRglobe.kick = 0; };
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } if (window.GFMRglobe) window.GFMRglobe.kick = 0; if (window.GFMRwalk) window.GFMRwalk.kick = 0; };
 
   /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
   const focusOf = el => {
@@ -433,6 +435,7 @@
       if (my !== tok || !on || pending >= 0) return;
       if (el.closest && el.closest('.arc-track')) holdArc(el);
       else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
+      else if (el.matches('.wk') || (el.closest && el.closest('.wk-track'))) holdWalk();
       else if (el.matches('.req li')) step(el);
       else if (el.matches('.req')) overview(el);
       else if (el.matches('.stg-a')) stageView(el);
@@ -451,6 +454,7 @@
     setTimeout(() => { if (card && on) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); }, 450);
     run(() => { G.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); });
   };
+  const holdWalk = () => { const Wk = window.GFMRwalk; if (!Wk) return; run(() => { Wk.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); }); };   // 「무엇이 달라지나」 복도: 관문 앞에서 박자에 맞춰 살짝 다가섬
   /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
   let glbTok = 0;
   const glide = (el, done, budget) => {
