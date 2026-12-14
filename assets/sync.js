@@ -67,12 +67,8 @@
     [187.04, '#join .req li@10', '♪ 간주 · 요건 10'],
     [188.4, '#join .req', '♪ 열 가지 요건 모두', 10],
     [189.8, '#join .join-cta', '♪ 디지털로 여는 미래 음악교육'],
-    [193.8, '#ci', '♪ 지역에서 세계의 최전선으로'],
-    [197.8, '#ci .concept', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [201.8, '#ci .cb@3', '♪ 지프머, 우리가 여는 내일'],
-    [205.8, '#links', '♪ 디지털로 여는 미래 음악교육'],
-    [209.8, '#links .lg@2', '♪ 지역에서 세계의 최전선으로'],
-    [213.8, '#links .share', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [192.06, '#join .join-cta', '♪ 참여 신청하기 · 신청서 작성 예시', 'demo'],
+    [215.38, '#links .share', '♪ 지, 에프, 엠, 알, 함께 노래해'],
     [217.8, '.ft', '♪ 지프머, 우리가 여는 내일'],
     [226.6, '#top', '♪ 지프머, 지역에서 세계로']
   ];
@@ -110,6 +106,22 @@
     'html.sync-req .req.ov li{opacity:1!important}',
     'html.sync-req .req.all li{opacity:1!important;border-color:#E0A93B;box-shadow:0 0 0 1px #E0A93B,0 0 26px rgba(224,169,59,.24)}',
     'html.sync-req .req.all li::before{background:#E0A93B;color:#14284B;border-color:#E0A93B}',
+    '.sync-demo{position:fixed;inset:0;z-index:45;display:none;background:rgba(4,8,18,.74);opacity:0;transition:opacity .35s}',
+    '.sync-demo.on{display:block}',
+    '.sync-demo.in{opacity:1}',
+    '.sync-demo .win{position:absolute;left:50%;top:calc(50% + 14px);width:min(1120px,calc(100vw - 48px));height:min(780px,calc(100vh - 150px));transform:translate(-50%,-50%);border-radius:18px;overflow:hidden;background:#0B1322;border:1px solid #E0A93B;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 6px rgba(224,169,59,.12);display:flex;flex-direction:column;transition:transform .7s cubic-bezier(.2,.9,.2,1)}',
+    '.sync-demo .tb{flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:#101A2E;border-bottom:1px solid #22304D;font:500 12px/1 IBM Plex Mono,monospace;color:#8A96AD}',
+    '.sync-demo .tb i{width:10px;height:10px;border-radius:50%;background:#3B4C6E}',
+    '.sync-demo .tb i:first-child{background:#FF7A6B}.sync-demo .tb i:nth-child(2){background:#F2B544}.sync-demo .tb i:nth-child(3){background:#7BD389}',
+    '.sync-demo .tb span{margin-left:10px;padding:5px 12px;border-radius:8px;background:#0B1322;color:#C6CEDC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.sync-demo iframe{flex:1;width:100%;border:0;display:block;background:#0B1322}',
+    '.sync-cur{position:fixed;left:0;top:0;z-index:47;width:30px;height:30px;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}',
+    '.sync-cur.on{opacity:1}',
+    '.sync-cur svg{width:30px;height:30px;display:block}',
+    '.sync-ring{position:fixed;z-index:47;pointer-events:none;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid #E0A93B;opacity:0}',
+    '.sync-ring.go{animation:syring .6s ease-out}',
+    '@keyframes syring{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.7);opacity:0}}',
+    '@media(max-width:700px){.sync-demo .win{left:8px;right:8px;top:68px;bottom:78px;width:auto;height:auto;transform:none}.sync-demo .tb{height:30px}.sync-demo .tb span{font-size:11px}}',
     '.sync-lens{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
   ].join('\n');
   document.head.appendChild(css);
@@ -200,6 +212,61 @@
     }
     requestAnimationFrame(starLoop);
   };
+  /* 신청서 작성 예시: 소개 페이지 위에 신청 페이지를 작은 창으로 띄워, 그 안에서 커서가 신청서를 채워 보인다(실제로 보내지 않음) */
+  let dm = null, dmOpen = false, dmUsed = false;
+  const demoBox = () => {
+    if (dm) return dm;
+    const box = document.createElement('div'); box.className = 'sync-demo'; box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<div class="win"><div class="tb"><i></i><i></i><i></i><span>edunity21.github.io/gfmr/apply.html · 작성 예시</span></div><iframe title="참여 신청서 작성 예시" src="apply.html?demo=sync&v=3" loading="eager"></iframe></div>';
+    const c = document.createElement('div'); c.className = 'sync-cur';
+    c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4L9.6 20z" fill="#fff" stroke="#14284B" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    const r = document.createElement('div'); r.className = 'sync-ring';
+    document.body.append(box, c, r);
+    dm = { box, win: box.querySelector('.win'), frame: box.querySelector('iframe'), cur: c, ring: r };
+    return dm;
+  };
+  const tween = (ms, fn) => new Promise(res => { const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms); fn(ease(k)); if (k < 1 && on) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+  async function openDemo(budget) {
+    const d = demoBox(), btn = document.querySelector('#join .join-cta .btn.y');
+    if (!btn || budget < 9000) return;
+    if (dmUsed) { d.frame.src = 'apply.html?demo=sync&r=' + Date.now(); dmUsed = false; await new Promise(r => d.frame.addEventListener('load', r, { once: true })); }
+    // 1) 소개 페이지에서 '참여 신청하기'를 누르는 커서
+    const b = btn.getBoundingClientRect(), tx = b.left + b.width * 0.5, ty = b.top + b.height * 0.55;
+    const sx = innerWidth * 0.78, sy = innerHeight * 0.9;
+    d.cur.classList.add('on');
+    await tween(700, e => { d.cur.style.transform = `translate(${sx + (tx - sx) * e - 4}px,${sy + (ty - sy) * e - 2}px)`; });
+    if (!on) return;
+    d.ring.style.left = tx + 'px'; d.ring.style.top = ty + 'px'; d.ring.classList.remove('go'); void d.ring.offsetWidth; d.ring.classList.add('go');
+    btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 300);
+    await new Promise(r => setTimeout(r, 260));
+    d.cur.classList.remove('on');
+    // 2) 단추 자리에서 신청서 창이 커지며 열림
+    dmOpen = true; dmUsed = true;
+    d.box.classList.add('on');
+    const mob = innerWidth <= 700;
+    const w = d.win.getBoundingClientRect(), fx = (b.left + b.width / 2) - (w.left + w.width / 2), fy = (b.top + b.height / 2) - (w.top + w.height / 2);
+    const base = mob ? '' : 'translate(-50%,-50%) ';
+    d.win.style.transition = 'none';
+    d.win.style.transform = `${base}translate(${fx}px,${fy}px) scale(.08)`;
+    void d.win.offsetWidth;
+    d.win.style.transition = '';
+    requestAnimationFrame(() => { d.box.classList.add('in'); d.win.style.transform = mob ? 'none' : 'translate(-50%,-50%)'; });
+    await new Promise(r => setTimeout(r, 750));
+    if (!on || !dmOpen) return;
+    // 3) 창 안의 신청서에서 시연 시작 — 남은 시간에 맞춰 빠르기 조절
+    const rest = budget - 1700 - 900;
+    try { const W = d.frame.contentWindow; if (W && W.GFMR_DEMO) W.GFMR_DEMO.run({ sync: true, scale: Math.max(0.28, Math.min(0.8, rest / 38000)) }); } catch (e) {}
+  }
+  function closeDemo(fast) {
+    if (!dm || !dmOpen) return;
+    dmOpen = false;
+    try { const W = dm.frame.contentWindow; if (W && W.GFMR_DEMO) W.GFMR_DEMO.stop(); } catch (e) {}
+    dm.cur.classList.remove('on');
+    dm.box.classList.remove('in');
+    setTimeout(() => { if (!dmOpen) dm.box.classList.remove('on'); }, fast ? 0 : 380);
+  }
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.gfmrDemo === 'done') { /* 시연이 끝나도 다음 신호까지 완료 화면을 보여 준다 */ } });
+
   /* 2027 다섯 장면: 장면마다 머무를 자리 */
   const docTop = el => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
   document.querySelectorAll('.gd').forEach(g => {
@@ -435,6 +502,12 @@
     cur = k;
     if (flying) { if (k !== flyTo) pending = k; return; }   // 날아가는 중이면 도착한 뒤 이어서
     flyTo = k;
+    if (CUES[k][3] === 'demo') {
+      const nx = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
+      openDemo((nx - (audio.currentTime || 0)) * 1000);
+      return;
+    }
+    if (dmOpen) closeDemo();
     reqState(el, CUES[k][3]);
     const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
@@ -452,11 +525,12 @@
     if (audio.ended || (!core.isPlaying() && audio.duration && audio.currentTime >= audio.duration - 0.5)) { try { audio.currentTime = 0; } catch (e) {} }
     if (!core.isPlaying()) core.play();
     const k = idxAt(audio.currentTime || 0); go(k, true);
-    clearInterval(tickT); tickT = setInterval(tick, 60);   // 간주의 요건처럼 촘촘한 신호도 제때
+    clearInterval(tickT); tickT = setInterval(tick, 60);
+    setTimeout(demoBox, 1500);   // 간주의 요건처럼 촘촘한 신호도 제때
   }
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
-    clearInterval(tickT); clearReq();
+    clearInterval(tickT); clearReq(); closeDemo(true);
     flying = false; pending = -1; halt();
     if (M && (cam.s !== 1 || cam.ax || cam.ay)) {
       const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, o0 = +lens.style.opacity || 0, t0 = performance.now();
