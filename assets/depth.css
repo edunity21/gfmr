@@ -1,0 +1,76 @@
+/* AR · 깊이 레이어 (글자는 기울이지 않음) */
+
+/* 뒤 공간의 먼지 */
+.ar-field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* 카드: 깊이마다 다른 시차. 개별 translate/scale 속성을 써서 기존 움직임(transform)과 겹치지 않음 */
+html.m .ar-it{will-change:translate,scale;transition:box-shadow .4s}
+html.m .ar-it.ar-near{box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(224,169,59,.22)}
+
+/* 제목: 금빛 두께(아래로 쌓인 층)와 얇은 색 번짐 — 홀로그램 글씨 */
+html.m .part h2,html.m .sec>.w>h2,html.m .doc-head h2,html.m .arc-head h2,html.m .glb-head h2,html.m .hero .ht{
+  text-shadow:0 1px 0 rgba(224,169,59,.42),0 2px 0 rgba(224,169,59,.3),0 3px 0 rgba(190,140,50,.22),0 4px 0 rgba(150,110,40,.16),0 5px 0 rgba(120,90,30,.1),0 16px 28px rgba(0,0,0,.55),-1px 0 0 rgba(47,179,179,.28),1px 0 0 rgba(255,122,107,.2)}
+/* 싱크 재생 중엔 카메라가 박자마다 확대되므로 흐림 그림자는 빼고 두께만(다시 그리는 비용 절감) */
+html.m.ar-sync .part h2,html.m.ar-sync .sec>.w>h2,html.m.ar-sync .doc-head h2,html.m.ar-sync .arc-head h2,html.m.ar-sync .glb-head h2,html.m.ar-sync .hero .ht{
+  text-shadow:0 1px 0 rgba(224,169,59,.42),0 2px 0 rgba(224,169,59,.3),0 3px 0 rgba(190,140,50,.22),0 4px 0 rgba(150,110,40,.16),-1px 0 0 rgba(47,179,179,.28),1px 0 0 rgba(255,122,107,.2)}
+html.m.ar-sync .ar-it.ar-near{box-shadow:0 0 0 1px rgba(224,169,59,.22)}
+
+/* AR 추적 표시 */
+.ar-ret{position:fixed;left:0;top:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .35s}
+.ar-ret.on{opacity:1}
+.ar-ret .c{position:absolute;width:18px;height:18px;border:2px solid #E0A93B;filter:drop-shadow(0 0 6px rgba(224,169,59,.7))}
+.ar-ret .tl{left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.ar-ret .tr{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.ar-ret .bl{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.ar-ret .br{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.ar-ret .tag{position:absolute;left:22px;top:0;transform:translateY(-50%);display:flex;gap:8px;align-items:center;max-width:min(440px,calc(100% - 44px));padding:2px 9px;border-radius:7px;background:rgba(11,19,34,.88);border:1px solid rgba(224,169,59,.55);font:500 10.5px/1.3 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#E0A93B;white-space:nowrap;overflow:hidden}
+.ar-ret .tag em{font-style:normal;font-family:'IBM Plex Sans KR',sans-serif;letter-spacing:0;color:#E8ECF4;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-ret.up .tag{top:100%}
+.ar-ret .scan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(111,200,255,.9),transparent);opacity:0}
+.ar-ret.lock .c{animation:arLock .55s cubic-bezier(.2,.9,.2,1)}
+.ar-ret.lock .scan{animation:arScan .9s ease-out}
+@keyframes arLock{0%{opacity:0;transform:scale(1.8)}100%{opacity:1;transform:none}}
+@keyframes arScan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.ar-ret.lock .tl,.ar-ret.lock .tr,.ar-ret.lock .bl,.ar-ret.lock .br{transform-origin:center}
+
+/* 싱크 뷰파인더 */
+.ar-hud{position:fixed;inset:0;z-index:17;pointer-events:none;opacity:0;transition:opacity .5s}
+.ar-hud.on{opacity:1}
+.ar-hud .c{position:absolute;width:34px;height:34px;border:2px solid rgba(232,236,244,.55)}
+.ar-hud .tl{left:14px;top:70px;border-right:0;border-bottom:0}
+.ar-hud .tr{right:14px;top:70px;border-left:0;border-bottom:0}
+.ar-hud .bl{left:14px;bottom:14px;border-right:0;border-top:0}
+.ar-hud .br{right:14px;bottom:14px;border-left:0;border-top:0}
+.ar-hud span{position:absolute;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(232,236,244,.75);padding:5px 8px;border-radius:6px;background:rgba(11,19,34,.55)}
+.ar-hud .r1{left:56px;top:76px}
+.ar-hud .r1 b{color:#FF7A6B;animation:arRec 1.2s steps(2) infinite}
+.ar-hud .r2{right:56px;top:76px}
+.ar-hud .r3{left:56px;bottom:20px;font-family:'IBM Plex Sans KR',sans-serif;letter-spacing:.04em}
+.ar-hud .sl{position:absolute;left:0;right:0;height:1px;top:0;background:linear-gradient(90deg,transparent,rgba(111,200,255,.25),transparent);animation:arSweep 6s linear infinite}
+@keyframes arRec{50%{opacity:.2}}
+@keyframes arSweep{0%{transform:translateY(60px)}100%{transform:translateY(100vh)}}
+@media(max-width:700px){.ar-hud .c{width:22px;height:22px}.ar-hud .tl,.ar-hud .tr{top:66px}.ar-hud .r1{left:42px;top:70px;font-size:9.5px}.ar-hud .r2{right:42px;top:70px;font-size:9.5px}.ar-hud .r3{display:none}.ar-hud .bl,.ar-hud .br{bottom:74px}}
+
+/* ── 입체 로고 ── */
+/* 첫 화면 엠블럼: 같은 그림을 깊이로 여러 장 겹쳐 금속 메달의 두께를 만들고, 보는 자리가 바뀌면 두께가 따라 움직인다 */
+html.m .hero .emb{perspective:700px}
+.emb3d{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.emb3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden}
+.emb-sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(img/emblem-gold.webp) center/contain no-repeat;mask:url(img/emblem-gold.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,245,210,.0) 40%,rgba(255,250,225,.75) 50%,rgba(255,245,210,0) 60%,transparent 65%) 0 0/300% 100%;mix-blend-mode:screen;animation:embSheen 5.5s ease-in-out infinite}
+@keyframes embSheen{0%{background-position:100% 0}55%,100%{background-position:-50% 0}}
+/* 홀로그램 받침: 아래에서 빛기둥이 엠블럼을 떠받침 */
+.holo-base{position:absolute;left:50%;bottom:-4%;width:62%;height:22%;transform:translateX(-50%);pointer-events:none;z-index:0}
+.holo-base::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(47,179,179,.55),rgba(47,179,179,.15) 60%,transparent);box-shadow:0 0 40px rgba(47,179,179,.35)}
+.holo-base::after{content:"";position:absolute;left:14%;right:14%;bottom:16%;height:330%;background:linear-gradient(0deg,rgba(111,200,255,.22),rgba(111,200,255,0));clip-path:polygon(0 100%,100% 100%,82% 0,18% 0);clip-path:polygon(8% 100%,92% 100%,100% 0,0 0);mask:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 5px);-webkit-mask:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 5px);animation:holoRise 2.4s linear infinite;opacity:.8}
+@keyframes holoRise{0%{-webkit-mask-position:0 0;mask-position:0 0}100%{-webkit-mask-position:0 -25px;mask-position:0 -25px}}
+html.rm .holo-base,html.rm .emb-sheen{display:none}
+
+/* 왼쪽 위 로고: 상아색 메달 두께 + 빛 훑기 */
+html.m .logo{position:relative}
+html.m .logo img{filter:drop-shadow(0 1px 0 #cdbb92) drop-shadow(0 1px 0 #a8946a) drop-shadow(0 1px 0 #857250) drop-shadow(0 1px 0 #6a5a3c) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.logo .lsh{position:absolute;left:0;top:50%;height:56px;aspect-ratio:59/56;transform:translateY(-50%);pointer-events:none;-webkit-mask:url(img/symbol-ivory.webp) center/contain no-repeat;mask:url(img/symbol-ivory.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 0 0/300% 100%;mix-blend-mode:screen;animation:embSheen 6.5s ease-in-out 1.5s infinite}
+@media(max-width:700px){.logo .lsh{height:50px}}
+@media(max-width:380px){.logo .lsh{height:40px}}
+
+/* 맨 아래 지프머 로고 칩: 떠 있는 판 */
+html.m .ft .logos .chip:not(.ce){box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(224,169,59,.25)}

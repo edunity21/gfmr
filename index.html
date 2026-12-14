@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css?v=23">
 <link rel="stylesheet" href="assets/arc.css?v=2">
+<link rel="stylesheet" href="assets/globe.css?v=8">
+<link rel="stylesheet" href="assets/depth.css?v=3">
 <script>(function(){var h=document.documentElement,F=null;try{var q=location.search.match(/[?&]motion=(on|off)/);if(q)localStorage.setItem('gfmr-mo',q[1]);F=localStorage.getItem('gfmr-mo')}catch(e){}h.classList.add(F==='off'?'rm':'m')})();</script>
 </head>
 <body>
@@ -756,6 +758,30 @@
   </div>
 </section>
 
+<!-- GLOBE START -->
+<section class="glb" id="globe" aria-label="글로컬 지구본 · 지역에서 세계로">
+  <div class="w glb-head">
+    <p class="mono">Glocal map · 지역에서 세계로</p>
+    <h2 class="fx" data-fx="rise">순천의 교실에서, 세계의 교실로</h2>
+    <p class="ld">우주에서 전남 동부로 날아 들어갔다가, 태평양을 건너 미국 실리콘밸리, 대서양을 건너 영국 런던과 독일 브레멘의 협력 학교로 이어집니다. 스크롤하면 카메라가 지구를 동쪽으로 한 바퀴 돕니다.</p>
+  </div>
+  <div class="glb-track">
+    <div class="glb-stage">
+      <canvas class="glb-cv" aria-hidden="true"></canvas>
+      <div class="glb-pins" aria-hidden="true"></div>
+      <div class="glb-hud" aria-hidden="true"><span class="glb-step">01 WORLD</span><span class="glb-read"></span></div>
+      <div class="glb-card" style="--c:#6FA8FF"><p class="mono"><b>01</b>World · 세계의 교실</p><h3>작은 교실의 소리가<br>세계로 향합니다</h3><p class="d">지프머의 수업은 지역의 교실에서 시작해 세계의 교실과 이어지는 것을 목표로 합니다.</p></div>
+      <div class="glb-card" style="--c:#2FB3B3"><p class="mono"><b>02</b>Local · 전남 동부</p><h3>23개 학교,<br>27명의 음악 교사</h3><p class="d">2026 디지털미래음악연구회(DFMR)가 순천·여수·광양·보성·곡성·화순에서 함께 수업을 지었습니다.</p><div class="ch"><span>순천 9</span><span>여수 6</span><span>광양 4</span><span>보성 2</span><span>곡성 1</span><span>화순 1</span></div></div>
+      <div class="glb-card" style="--c:#7BD389"><p class="mono"><b>03</b>Global · 협력 학교</p><h3>미국<br>실리콘밸리</h3><p class="d">AI·에듀테크의 본고장에 있는 협력 학교와 AI 작곡 도구를 함께 써 보고, 생성형 AI 시대의 음악 수업을 나눕니다.</p><div class="ch"><span>AI 작곡 도구 공동 탐구</span><span>에듀테크 수업 사례 교류</span><span>태평양을 건너는 합주</span></div></div>
+      <div class="glb-card" style="--c:#6FA8FF"><p class="mono"><b>04</b>Global · 협력 학교</p><h3>영국 런던,<br>독일 브레멘</h3><p class="d">협력 학교와 ZOOM·Soundtrap으로 실시간 공동 작곡을 하고, 전남 학생 창작곡을 함께 듣습니다.</p><div class="ev"><b>BETT UK 2027 · EXCEL LONDON</b>2027. 1. 20.(수)–22.(금) · KERIS 인공지능 역량 강화 교사 글로벌 연수 참가</div></div>
+      <div class="glb-card" style="--c:#E0A93B"><p class="mono"><b>05</b>Glocal network</p><h3>지역에서<br>세계의 최전선으로</h3><p class="d">순천에서 시작한 소리가 실리콘밸리·런던·브레멘의 협력 학교와 세 대륙을 오가며 하나의 곡이 됩니다.</p><div class="ch"><span>실시간 공동 작곡</span><span>글로벌 온라인 발표회</span><span>세계 민속 음악 × 디지털</span><span>K-에듀테크 음악교육 사례 공유</span></div></div>
+      <nav class="glb-dots" aria-label="지구본 장면"><button type="button" data-go="0" aria-label="세계"></button><button type="button" data-go="1" aria-label="전남 동부"></button><button type="button" data-go="2" aria-label="실리콘밸리"></button><button type="button" data-go="3" aria-label="런던·브레멘"></button><button type="button" data-go="4" aria-label="글로컬 네트워크"></button></nav>
+      <p class="glb-note">MAP · NATURAL EARTH</p>
+    </div>
+    <i class="mk" data-st="0" aria-hidden="true"></i><i class="mk" data-st="1" aria-hidden="true"></i><i class="mk" data-st="2" aria-hidden="true"></i><i class="mk" data-st="3" aria-hidden="true"></i><i class="mk" data-st="4" aria-hidden="true"></i>
+  </div>
+</section>
+<!-- GLOBE END -->
 <section class="gd" id="d2" aria-label="2027 지프머 다섯 장면">
   <div class="track">
     <div class="stage">
@@ -979,6 +1005,8 @@
 <script src="assets/vendor/anime.umd.min.js"></script>
 <script src="assets/site.js?v=11"></script>
 <script src="assets/arc.js?v=3"></script>
-<script src="assets/sync.js?v=19"></script>
+<script src="assets/globe.js?v=11"></script>
+<script src="assets/depth.js?v=5"></script>
+<script src="assets/sync.js?v=23"></script>
 </body>
 </html>

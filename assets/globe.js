@@ -1,0 +1,247 @@
+/* 글로컬 지구본 — 구글어스처럼 우주에서 전남 동부로 날아 들어갔다가, 런던·브레멘 협력 학교로 이어지는 3D 지구본.
+   스크롤(또는 오디오 싱크 스크롤)에 따라 카메라가 움직인다. 지도 자료: Natural Earth(공용) via world-atlas.
+   글자(이름표·카드)는 화면에 바로 서 있고 기울이지 않는다. */
+(() => {
+  const sec = document.getElementById('globe');
+  if (!sec) return;
+  const html = document.documentElement, M = html.classList.contains('m');
+  const track = sec.querySelector('.glb-track'), stage = sec.querySelector('.glb-stage');
+  const cv = sec.querySelector('.glb-cv'), cx = cv.getContext('2d');
+  const pinBox = sec.querySelector('.glb-pins'), cards = Array.from(sec.querySelectorAll('.glb-card'));
+  const readout = sec.querySelector('.glb-read'), stepEl = sec.querySelector('.glb-step');
+  const G = window.GFMRglobe = { kick: 0, yOf: null, n: 5 };
+  const R2D = 180 / Math.PI, D2R = Math.PI / 180;
+
+  /* 장소 */
+  const SC = [34.95, 127.487];                                   // 순천
+  const CITY = [['순천', 34.950, 127.487, 9], ['여수', 34.760, 127.662, 6], ['광양', 34.940, 127.696, 4], ['보성', 34.771, 127.080, 2], ['곡성', 35.282, 127.292, 1], ['화순', 35.064, 126.986, 1]];
+  const LON = [51.507, -0.128], BRE = [53.079, 8.802], SV = [37.39, -122.06];   // 런던 · 브레멘 · 실리콘밸리
+
+  /* 카메라 길: [진행, 경도, 위도, 거리(지구 반지름 배)] */
+  // 순천 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
+  const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
+               [0.42, 178, 46, 2.25], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
+               [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
+               [0.86, 95, 70, 2.4], [0.94, 175, 77, 3.5], [1, 178, 77, 3.6]];
+  const STOP = [0.06, 0.3, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
+  const sm = x => x * x * (3 - 2 * x);
+  const lerpLon = (a, b, k) => { let d = ((b - a + 540) % 360) - 180; return a + d * k; };
+  const camAt = p => {
+    for (let i = 1; i < KEY.length; i++) if (p <= KEY[i][0]) {
+      const A = KEY[i - 1], B = KEY[i], k = sm((p - A[0]) / Math.max(1e-6, B[0] - A[0]));
+      const D = Math.exp(Math.log(A[3]) + (Math.log(B[3]) - Math.log(A[3])) * k);  // 거리는 로그로(구글어스처럼 가까울수록 천천히)
+      return [lerpLon(A[1], B[1], k), A[2] + (B[2] - A[2]) * k, D];
+    }
+    const L = KEY[KEY.length - 1]; return [L[1], L[2], L[3]];
+  };
+
+  /* 지도 자료 */
+  let GOLD = null; const BK = Array.from({ length: 12 }, () => []);
+  let DATA = null;
+  fetch('assets/geo/globe.json').then(r => r.json()).then(j => {
+    const d = j.d, n = d.length / 2, dots = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const la = d[2 * i] / 10 * D2R, lo = d[2 * i + 1] / 10 * D2R; dots[3 * i] = Math.cos(la) * Math.sin(lo); dots[3 * i + 1] = Math.sin(la); dots[3 * i + 2] = Math.cos(la) * Math.cos(lo); }
+    const rings = k => (j[k] || []).map(r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push(v3(r[i + 1] / 1000, r[i] / 1000)); return a; });
+    DATA = { dots, n, k: rings('k'), e: rings('e'), u: rings('u'), c: rings('c') };
+    GOLD = new Uint8Array(n); for (let i = 0; i < n; i++) GOLD[i] = (i * 2654435761 >>> 0) % 7 === 0 ? 1 : 0;
+    dirty = true;
+  }).catch(() => {});
+
+  const v3 = (lat, lon) => { const la = lat * D2R, lo = lon * D2R; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+  const slerp = (a, b, t) => {
+    const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), w = Math.acos(dot), s = Math.sin(w) || 1;
+    const k1 = Math.sin((1 - t) * w) / s, k2 = Math.sin(t * w) / s;
+    return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
+  };
+
+  /* 투영: 카메라가 (경도, 위도) 위 거리 D에서 지구 중심을 봄 */
+  let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, K = 1, cam = [0, 0, 3], sinL = 0, cosL = 1, lon0 = 0, Dn = 3;
+  const setCam = c => { cam = c; lon0 = c[0] * D2R; const la = c[1] * D2R; sinL = Math.sin(la); cosL = Math.cos(la); Dn = c[2]; };
+  const P = [0, 0, 0, 0];                                        // x, y, z(카메라 쪽 +), 보임
+  const proj = (x, y, z, rho) => {
+    // 경도 회전
+    const c = Math.cos(-lon0), s = Math.sin(-lon0);
+    const x1 = x * c + z * s, z1 = -x * s + z * c;
+    // 위도 회전
+    const y2 = y * cosL - z1 * sinL, z2 = y * sinL + z1 * cosL;
+    const den = Dn - z2;
+    if (den < 0.002) { P[3] = 0; return P; }                     // 카메라 뒤(머리 위로 지나가는 호)는 그리지 않음
+    P[0] = ox + x1 * K / den; P[1] = oy - y2 * K / den; P[2] = z2;
+    // 가림: 지표면 점은 지평선 위에 있어야, 공중의 점은 지구에 가리지 않아야
+    if (!rho || rho <= 1.0001) P[3] = z2 > 1 / Dn ? 1 : 0;
+    else { const vx = x1, vy = y2, vz = z2 - Dn, L = Math.hypot(vx, vy, vz), ux = vx / L, uy = vy / L, uz = vz / L;
+      const b = Dn * uz, cc = Dn * Dn - 1, disc = b * b - cc;
+      if (disc < 0) P[3] = 1; else { const t0 = -b - Math.sqrt(disc); P[3] = (t0 > 0 && t0 < L) ? 0 : 1; } }
+    return P;
+  };
+
+  /* 크기 */
+  const size = () => {
+    dpr = Math.min(1.5, devicePixelRatio || 1); W = cv.clientWidth || stage.clientWidth; H = cv.clientHeight || stage.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const mob = W <= 700;
+    ox = W * (mob ? 0.5 : 0.58); oy = H * (mob ? 0.42 : 0.52);
+    K = Math.min(W, H) * (mob ? 1.02 : 1.12);
+    dirty = true;
+  };
+
+  /* 이름표(DOM) */
+  const pins = [];
+  const mkPin = (lat, lon, cls, html) => { const el = document.createElement('div'); el.className = 'gp ' + cls; el.innerHTML = '<i class="dt"></i><span class="ln"></span><span class="lb">' + html + '</span>'; pinBox.appendChild(el); const p = { el, v: v3(lat, lon), cls, on: false }; pins.push(p); return p; };
+  CITY.forEach(([n, la, lo, c]) => mkPin(la, lo, 'g-city' + (n === '순천' ? ' g-hub' : ''), `<b>${n}</b><em>${c}개 학교</em>`));
+  const pLon = mkPin(LON[0], LON[1], 'g-prt g-lon', '<b><i class="en">LONDON · </i>영국 런던</b><em>협력 학교</em><small>BETT UK 2027 · ExCeL London<br>2027. 1. 20.–22.</small>');
+  const pBre = mkPin(BRE[0], BRE[1], 'g-prt g-bre', '<b><i class="en">BREMEN · </i>독일 브레멘</b><em>협력 학교</em>');
+  const pSv = mkPin(SV[0], SV[1], 'g-prt g-sv', '<b><i class="en">SILICON VALLEY · </i>미국 실리콘밸리</b><em>협력 학교</em><small>AI · 에듀테크의 본고장</small>');
+  const pHub = mkPin(SC[0], SC[1], 'g-hubw', '<b><i class="en">SUNCHEON · </i>지프머</b><em>전남 순천</em>');
+
+  /* 연결선(공중으로 솟은 대원 호) */
+  const S = v3(SC[0], SC[1]), arcs = [[S, v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [S, v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [S, v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72]];
+  const arcPt = (a, b, t, h) => { const q = slerp(a, b, t), r = 1 + h * Math.sin(Math.PI * t); return [q[0] * r, q[1] * r, q[2] * r, r]; };
+
+  /* 그리기 */
+  let dirty = true, lastP = -1, active = false, raf = 0;
+  const band = (p, a, b, c, d) => Math.max(0, Math.min(1, Math.min((p - a) / Math.max(1e-6, b - a), (d - p) / Math.max(1e-6, d - c))));
+  const draw = (p, now) => {
+    const t = now / 1000;
+    let c = camAt(p);
+    const w = 1 - sm(Math.max(0, Math.min(1, (p - 0.08) / 0.1)));
+    c = [c[0] + Math.sin(t * 0.18) * 28 * w, c[1] + Math.sin(t * 0.11) * 6 * w, c[2]];   // 우주에서는 천천히 흔들리며 돎
+    c = [c[0], c[1], 1 + (c[2] - 1) * (1 - 0.1 * (G.kick || 0))];                    // 싱크: 박자에 맞춰 살짝 다가감
+    setCam(c);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const rLimb = K / Math.sqrt(Dn * Dn - 1);
+    // 대기·지구 원판
+    if (Dn > 1.08) {
+      const g = cx.createRadialGradient(ox, oy, rLimb * 0.9, ox, oy, rLimb * 1.28);
+      g.addColorStop(0, 'rgba(47,179,179,.28)'); g.addColorStop(0.35, 'rgba(111,168,255,.12)'); g.addColorStop(1, 'rgba(111,168,255,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, rLimb * 1.3, 0, 6.283); cx.fill();
+    }
+    const disc = cx.createRadialGradient(ox - rLimb * 0.35, oy - rLimb * 0.4, rLimb * 0.1, ox, oy, rLimb);
+    disc.addColorStop(0, '#16305A'); disc.addColorStop(1, '#081226');
+    cx.fillStyle = disc; cx.beginPath(); cx.arc(ox, oy, Math.min(rLimb, 1e5), 0, 6.283); cx.fill();
+    // 위도·경도 격자
+    cx.lineWidth = 1; cx.strokeStyle = 'rgba(111,168,255,.13)';
+    const grid = (fixLat, v) => { cx.beginPath(); let pen = false; for (let s = -180; s <= 180; s += 3) { const la = fixLat ? v : Math.max(-88, Math.min(88, s / 2)), lo = fixLat ? s : v; if (!fixLat && Math.abs(s) > 176) continue; const q = v3(la, lo), r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; } cx.stroke(); };
+    if (Dn > 1.1) { for (let la = -75; la <= 75; la += 15) grid(true, la); for (let lo = -180; lo < 180; lo += 15) grid(false, lo); }
+    if (!DATA) return;
+    // 대륙 점(멀리서) → 상세 해안선(가까이)
+    const near = Dn < 1.35, dotA = Math.max(0, Math.min(1, (Dn - 1.08) / 0.35));
+    if (dotA > 0.01) {
+      const dd = DATA.dots, sz = Dn > 2 ? 1.7 : 2.4, h2 = sz / 2, NB = 6;      // 밝기 6단 × 2색으로 묶어 한 번에 칠함
+      for (let b = 0; b < NB * 2; b++) BK[b].length = 0;
+      for (let i = 0; i < DATA.n; i++) {
+        const r = proj(dd[3 * i], dd[3 * i + 1], dd[3 * i + 2]); if (!r[3]) continue;
+        if (r[0] < -4 || r[0] > W + 4 || r[1] < -4 || r[1] > H + 4) continue;
+        const a = Math.min(1, (r[2] - 1 / Dn) * 4); if (a <= 0.02) continue;
+        BK[(GOLD[i] ? NB : 0) + Math.min(NB - 1, (a * NB) | 0)].push(r[0] - h2, r[1] - h2);
+      }
+      for (let b = 0; b < NB * 2; b++) {
+        const L = BK[b]; if (!L.length) continue;
+        const g = b >= NB, lv = ((b % NB) + 0.5) / NB;
+        cx.globalAlpha = lv * dotA * (g ? 0.95 : 0.8); cx.fillStyle = g ? '#E0A93B' : '#40C8C8';
+        cx.beginPath(); for (let q = 0; q < L.length; q += 2) cx.rect(L[q], L[q + 1], sz, sz); cx.fill();
+      }
+      cx.globalAlpha = 1;
+    }
+    // 대륙 윤곽선(110m): 우주에서 내려오는 중간 높이에서 또렷하게
+    const ca = Math.max(0, Math.min(1, (Dn - 1.2) / 0.15)) * (0.4 + 0.35 * Math.max(0, Math.min(1, (2.6 - Dn) / 0.8)));
+    if (ca > 0.02 && DATA.c.length) {
+      cx.lineWidth = 1; cx.strokeStyle = `rgba(120,215,235,${ca.toFixed(3)})`; cx.beginPath();
+      for (const ln of DATA.c) { let pen = false; for (const q of ln) { const r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; } }
+      cx.stroke();
+    }
+    if (near) {
+      const dl = x => Math.abs(((c[0] - x + 540) % 360) - 180), reg = dl(127) < 60 ? DATA.k : dl(-122) < 60 ? DATA.u : DATA.e, a = Math.max(0, Math.min(1, (1.35 - Dn) / 0.2));
+      cx.lineWidth = 1.2; cx.strokeStyle = `rgba(111,210,230,${(0.85 * a).toFixed(3)})`; cx.fillStyle = `rgba(47,179,179,${(0.2 * a).toFixed(3)})`;
+      for (const ring of reg) {
+        cx.beginPath(); let ok = false;
+        for (let i = 0; i < ring.length; i++) { const q = ring[i], r = proj(q[0], q[1], q[2]); if (!r[3]) continue; i && ok ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); ok = true; }
+        if (ok) { cx.closePath(); cx.fill(); cx.stroke(); }
+      }
+      // 가까이에서는 땅 위에도 AR 격자(0.5°)
+      cx.strokeStyle = `rgba(111,168,255,${(0.1 * a).toFixed(3)})`; cx.lineWidth = 1;
+      const [lc, bc] = [c[0], c[1]];
+      for (let k = -6; k <= 6; k++) { cx.beginPath(); let pen = false; for (let s = -6; s <= 6; s += 0.5) { const q = v3(Math.round(bc * 2) / 2 + k * 0.5, lc + s), r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } } cx.stroke(); }
+      for (let k = -8; k <= 8; k++) { cx.beginPath(); let pen = false; for (let s = -4; s <= 4; s += 0.5) { const q = v3(bc + s, Math.round(lc * 2) / 2 + k * 0.5), r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } } cx.stroke(); }
+    }
+    // 순천에서 퍼지는 소리의 물결(세계로)
+    const rip = band(p, 0.35, 0.41, 1.1, 1.2);
+    if (rip > 0) {
+      for (let k = 0; k < 3; k++) {
+        const ph = ((t * 0.35 + k / 3) % 1), ang = ph * 1.3, a = (1 - ph) * rip * 0.7;
+        cx.strokeStyle = `rgba(224,169,59,${a.toFixed(3)})`; cx.lineWidth = 1.6; cx.beginPath(); let pen = false;
+        for (let s = 0; s <= 64; s++) {
+          const th = s / 64 * 6.283;               // 순천 둘레 각거리 ang 인 작은 원
+          const n = [Math.cos(ang), Math.sin(ang) * Math.cos(th), Math.sin(ang) * Math.sin(th)];
+          // 순천 축으로 회전: 기준 축(1,0,0) → S
+          const ax = S, up = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          const u = norm(cross(up, ax)), v = cross(ax, u);
+          const q = [ax[0] * n[0] + u[0] * n[1] + v[0] * n[2], ax[1] * n[0] + u[1] * n[1] + v[1] * n[2], ax[2] * n[0] + u[2] * n[1] + v[2] * n[2]];
+          const r = proj(q[0], q[1], q[2]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false;
+        }
+        cx.stroke();
+      }
+    }
+    // 협력 학교로 이어지는 빛의 호 + 오가는 음표
+    {
+      arcs.forEach(([a, b, h, col, g0, g1], ai) => {
+        const grow = Math.max(0, Math.min(1, (p - g0) / (g1 - g0))); if (grow <= 0) return;
+        cx.lineWidth = 2.2; cx.strokeStyle = `rgba(${col},.9)`;
+        cx.shadowColor = cx.strokeStyle; cx.shadowBlur = 10;
+        cx.beginPath(); let pen = false;
+        for (let s = 0; s <= 80 * grow; s++) { const q = arcPt(a, b, s / 80, h), r = proj(q[0], q[1], q[2], q[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
+        cx.stroke(); cx.shadowBlur = 0;
+        if (grow >= 1) for (let k = 0; k < 4; k++) {          // 양쪽으로 오가는 빛 알갱이
+          const dir = k % 2, f = ((t * 0.18 + k / 4 + ai * 0.13) % 1), u = dir ? 1 - f : f, q = arcPt(a, b, u, h), r = proj(q[0], q[1], q[2], q[3]);
+          if (!r[3]) continue;
+          cx.fillStyle = dir ? '#7BD389' : '#FFE29A'; cx.beginPath(); cx.arc(r[0], r[1], 3.4, 0, 6.283); cx.fill();
+          cx.fillStyle = 'rgba(255,240,200,.25)'; cx.beginPath(); cx.arc(r[0], r[1], 9, 0, 6.283); cx.fill();
+        }
+      });
+    }
+    // 이름표 위치
+    const net = p > 0.86; if (net !== sec._net) { sec._net = net; sec.classList.toggle('glb-net', net); pins.forEach(pn => { pn.w = 0; pn.h = 0; }); }
+    const showCity = band(p, 0.2, 0.25, 0.35, 0.39) * Math.max(0, Math.min(1, (1.065 - Dn) / 0.03)), showPart = band(p, 0.66, 0.7, 1.1, 1.2), showSv = band(p, 0.45, 0.49, 1.1, 1.2), showHub = band(p, 0.38, 0.42, 1.1, 1.2) * (Dn > 1.1 ? 1 : 0);
+    for (const pn of pins) {
+      const r = proj(pn.v[0], pn.v[1], pn.v[2]);
+      const want = pn.cls.startsWith('g-city') ? showCity : pn.cls.includes('g-sv') ? showSv : pn.cls.startsWith('g-prt') ? showPart : showHub;
+      const vis = r[3] && want > 0.02 && r[0] > -40 && r[0] < W + 40 && r[1] > -40 && r[1] < H + 40;
+      if (vis && !pn.cls.startsWith('g-city')) { const w = pn.w || (pn.w = pn.el.querySelector('.lb').offsetWidth); const fl = r[0] + w + 18 > W && r[0] - w - 18 > 0; if (fl !== pn.fl) { pn.el.classList.toggle('fl', fl); pn.fl = fl; } const fd = M && r[1] - (pn.cls.includes('g-lon') ? 86 : 46) - (pn.h || (pn.h = pn.el.querySelector('.lb').offsetHeight)) < 72; if (fd !== pn.fd) { pn.el.classList.toggle('fd', fd); pn.fd = fd; } }
+      if (vis) { pn.el.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; pn.el.style.opacity = want.toFixed(3); if (!pn.on) { pn.el.classList.add('on'); pn.on = true; } }
+      else if (pn.on) { pn.el.classList.remove('on'); pn.el.style.opacity = 0; pn.on = false; }
+    }
+    // 카드·읽음값
+    const C = [band(p, -0.1, 0, 0.12, 0.17), band(p, 0.22, 0.27, 0.36, 0.4), band(p, 0.45, 0.49, 0.57, 0.61), band(p, 0.67, 0.71, 0.8, 0.84), band(p, 0.88, 0.92, 1.1, 1.2)];
+    cards.forEach((el, i) => { el.style.opacity = C[i].toFixed(3); el.style.visibility = C[i] > 0.01 ? 'visible' : 'hidden'; el.style.translate = `0 ${((1 - C[i]) * 24).toFixed(1)}px`; });
+    const si = p < 0.19 ? 0 : p < 0.42 ? 1 : p < 0.63 ? 2 : p < 0.86 ? 3 : 4;
+    if (stepEl) stepEl.textContent = ['01 WORLD', '02 LOCAL', '03 SILICON VALLEY', '04 EUROPE', '05 NETWORK'][si];
+    if (readout) { const alt = (Dn - 1) * 6371; readout.textContent = `LAT ${Math.abs(c[1]).toFixed(2)}°${c[1] >= 0 ? 'N' : 'S'} · LON ${Math.abs(((c[0] + 540) % 360) - 180).toFixed(2)}°${((c[0] + 540) % 360) - 180 >= 0 ? 'E' : 'W'} · ALT ${Math.round(alt).toLocaleString('en-US')} km`; }
+  };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  /* 스크롤 ↔ 진행 */
+  const docTop = el => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  const prog = () => { const top = docTop(track), span = Math.max(1, track.offsetHeight - innerHeight); return Math.min(1, Math.max(0, (scrollY - top) / span)); };
+  G.yOf = i => { const top = docTop(track), span = Math.max(1, track.offsetHeight - innerHeight); return Math.round(top + span * STOP[i]); };
+  sec.querySelectorAll('.mk').forEach(m => { const i = +m.dataset.st; m._y = () => G.yOf(i); });
+  sec.querySelectorAll('.glb-dots button').forEach(b => b.addEventListener('click', () => scrollTo({ top: G.yOf(+b.dataset.go), behavior: 'smooth' })));
+
+  if (!M) {                                                     // 움직임 끔: 마지막 장면 한 장으로
+    sec.classList.add('flat'); size();
+    const once = () => { if (DATA) draw(0.96, 0); else setTimeout(once, 200); }; once();
+    addEventListener('resize', () => { size(); if (DATA) draw(0.96, 0); });
+    return;
+  }
+  const frame = now => {
+    raf = 0; if (!active) return;
+    const p = prog();
+    draw(p, now);                                               // 돌고 오가는 움직임이 있어 계속 그림(보일 때만)
+    sec.querySelectorAll('.glb-dots button').forEach((b, i) => b.classList.toggle('on', Math.abs(STOP[i] - p) < 0.12));
+    raf = requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { active = e.isIntersecting; if (active && !raf) { size(); raf = requestAnimationFrame(frame); } }), { rootMargin: '40% 0px 40% 0px' });
+  io.observe(track);
+  addEventListener('resize', size);
+  size();
+})();

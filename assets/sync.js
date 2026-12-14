@@ -37,9 +37,11 @@
     [91.1, '#arc .mk@11', '♪ 이제 세상과 이어져'],
     [94.98, '#arc .mk@12', '♪ 이제 세상과 이어져'],
     [99.2, '#p2', '♪ 디지털로 여는 미래 음악교육'],
-    [103.6, '#d2 .mk@1', '♪ 지역에서 세계의 최전선으로'],
-    [108.1, '#x2', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [113.0, '#b1', '♪ 지프머, 우리가 여는 내일'],
+    [103.6, '#globe .mk@1', '♪ 지역에서 세계의 최전선으로 · 지구본'],
+    [105.72, '#globe .mk@2', '♪ 세계의 최전선으로 · 전남 동부'],
+    [109.44, '#globe .mk@3', '♪ 지, 에프, 엠, 알, 함께 노래해 · 실리콘밸리'],
+    [113.0, '#globe .mk@4', '♪ 지프머, 우리가 여는 내일 · 런던·브레멘'],
+    [116.88, '#globe .mk@5', '♪ 지프머, 우리가 여는 내일 · 글로컬 네트워크'],
     [121.1, '#d2 .mk@2', '♪ 다도해 파도 소리, 남도의 노랫가락'],
     [125.6, '#d2 .mk@3', '♪ 세계의 교실과 함께 하나의 곡을 지어'],
     [130.1, '#d2 .mk@4', '♪ 나누면 커지는 수업, 이어지면 빛나는 꿈'],
@@ -324,7 +326,7 @@
   };
   addEventListener('resize', () => { offs = null; });
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
-  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } };
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } if (window.GFMRglobe) window.GFMRglobe.kick = 0; };
 
   /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
   const focusOf = el => {
@@ -350,6 +352,7 @@
     const hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
     const w = r0.width / cam.s, h = r0.height / cam.s;                       // 변형 전 크기
     const sz = Math.min(vw <= 700 ? 1.7 : 2.1, (0.86 * vw) / w, (0.6 * vh) / h);   // 화면을 넘지 않을 만큼만
+    arFocus(f);
     if (sz < 1.06) return;                                                      // 이미 꽉 찬 제목은 확대하지 않음
     const t0 = performance.now(), lockAt = ms + 700;
     let C = null, Q = null;
@@ -373,7 +376,8 @@
   };
 
   const fly = (el, done, budget) => {
-    halt();
+    glbTok++;
+    halt(); arFocus(null);
     const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
     if (!M) { land(); if (window.GFMRgoTo && !el._y) window.GFMRgoTo(el, false); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
     // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
@@ -419,24 +423,35 @@
     const my = tok;
     setTimeout(() => {
       if (my !== tok || !on || pending >= 0) return;
-      if (el.closest && el.closest('.arc-track')) holdArc();
+      if (el.closest && el.closest('.arc-track')) holdArc(el);
+      else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
       else if (el.matches('.req li')) step(el);
       else if (el.matches('.req')) overview(el);
       else if (zoomMs) zoomTo(el, zoomMs);
     }, 120);
   };
-  const holdArc = () => {
+  const holdArc = el => {
     const A = window.GFMRarc; if (!A) return;
+    if (el && el.dataset) { const st = document.querySelectorAll('#arc .st')[Math.round(+el.dataset.st)], t = st && st.querySelector('.st-t'); if (t) arFocus(t, '2026 아카이브', txt(t.querySelector('h3'))); }
     const t0 = performance.now(), c0 = A.creep;
     run(now => { const t = now - t0; A.kick = 70 * beatEnv(); A.creep = lerp(c0, 170, ease(Math.min(1, t / 8000))); lens.style.opacity = thump().toFixed(3); });
   };
+  const holdGlobe = el => {
+    const G = window.GFMRglobe; if (!G) return;
+    const card = document.querySelectorAll('#globe .glb-card')[+el.dataset.st];
+    setTimeout(() => { if (card && on) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); }, 450);
+    run(() => { G.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); });
+  };
   /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
+  let glbTok = 0;
   const glide = (el, done, budget) => {
-    halt();
+    halt(); arFocus(null);
     const A = window.GFMRarc, y0 = scrollY, y1 = targetY(el);
     const inGd = !!el.closest('.gd');                                         // 2027 장면은 짧게 넘어가고 제목 확대에 시간을
     const T = Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, c0 = A ? A.creep : 0, k0 = A ? A.kick : 0, zoomed = s0 !== 1 || ax0 || ay0;
+    const gTok = ++glbTok;                                                     // 지구본: 날아가는 도중 카드가 떠오를 때 조준
+    if (el.closest('.glb-track')) setTimeout(() => { if (on && gTok === glbTok) { const card = document.querySelectorAll('#globe .glb-card')[+el.dataset.st]; if (card) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); } }, T * 0.62);
     const t0 = performance.now(); flying = true;
     run(now => {
       const t = now - t0, k = Math.min(1, t / T), e = 0.5 - 0.5 * Math.cos(Math.PI * k);
@@ -444,6 +459,7 @@
       const c = easeOut(Math.min(1, t / (T * 0.4)));
       if (zoomed) setCam(lerp(s0, 1, c), lerp(ax0, 0, c), lerp(ay0, 0, c));
       if (A) { A.creep = lerp(c0, 0, c); A.kick = lerp(k0, 0, c); }
+      if (window.GFMRglobe) window.GFMRglobe.kick *= 0.85;
       lens.style.opacity = (thump() * 0.6).toFixed(3);
       if (k >= 1) {
         land(); flying = false;
@@ -474,6 +490,7 @@
     halt();
     const b = docBox([el]), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
     const sz = Math.max(1, Math.min(vw <= 700 ? 1.5 : 2.3, (0.88 * vw) / b.w, (0.34 * vh) / b.h));
+    arFocus(el, '참여 요건 ' + String([...el.parentNode.children].indexOf(el) + 1).padStart(2, '0'), txt(el).replace(/^\d+\s*/, ''));
     camHold(b.C, sz, 520, 0.03);
   };
   /* 제목과 열 가지 요건을 한 화면에 */
@@ -482,6 +499,7 @@
     const sec = el.closest('.sec'), h2 = sec && sec.querySelector(':scope > .w > h2');
     const b = docBox([el, h2].filter(Boolean)), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
     const sz = Math.min(1.5, (0.92 * vw) / b.w, (0.88 * vh) / b.h);
+    arFocus(el, '참여 요건', '열 가지 가운데 하나라도');
     camHold(b.C, sz, 700, 0.025);
   };
   /* 요건 목록의 불빛 상태: 지금 비추는 것(sp), 이미 본 것(done), 모두(all) */
@@ -500,13 +518,20 @@
     } else clearReq();
   };
   const nearView = el => { const b = docBox([el]); return b.C[1] > scrollY - innerHeight * 0.2 && b.C[1] < scrollY + innerHeight * 1.2; };
+  /* AR 레이어(depth.js)와 잇기: 추적 표시를 화면이 머무는 곳에 고정 */
+  const AR = () => window.GFMRar;
+  const secName = el => { const s = el && el.closest && el.closest('section, footer'); return s ? ((s.getAttribute('aria-label') || (s.matches('footer') ? 'Glocal Frontier' : '')).split('·')[0].trim()) : ''; };
+  const txt = el => { let t = (el ? [...el.childNodes].map(n => n.nodeName === 'BR' ? ' ' : n.textContent).join('') : '').replace(/\s+/g, ' ').trim(); return t.length > 28 ? t.slice(0, 27) + '…' : t; };
+  const arFocus = (el, a, b) => { const ar = AR(); if (ar) ar.focus(el, el ? [a || secName(el), b || txt(el)] : null); };
   const pick = sel => { const m = sel.match(/^(.*)@(\d+)$/); return m ? document.querySelectorAll(m[1])[+m[2] - 1] : document.querySelector(sel); };
   const go = (k, first) => {
     const el = pick(CUES[k][1]); if (!el) return;
     cur = k;
     if (flying) { if (k !== flyTo) pending = k; return; }   // 날아가는 중이면 도착한 뒤 이어서
     flyTo = k;
+    if (AR()) AR().scene(secName(el));
     if (CUES[k][3] === 'demo') {
+      arFocus(null);
       const nx = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
       openDemo((nx - (audio.currentTime || 0)) * 1000);
       return;
@@ -526,6 +551,7 @@
 
   function start() {
     on = true; cur = -1; btn.setAttribute('aria-pressed', 'true');
+    if (AR()) AR().sync(true);
     if (audio.ended || (!core.isPlaying() && audio.duration && audio.currentTime >= audio.duration - 0.5)) { try { audio.currentTime = 0; } catch (e) {} }
     if (!core.isPlaying()) core.play();
     const k = idxAt(audio.currentTime || 0); go(k, true);
@@ -535,6 +561,7 @@
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
     clearInterval(tickT); clearReq(); closeDemo(true);
+    if (AR()) AR().sync(false);
     flying = false; pending = -1; halt();
     if (M && (cam.s !== 1 || cam.ax || cam.ay)) {
       const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, o0 = +lens.style.opacity || 0, t0 = performance.now();
