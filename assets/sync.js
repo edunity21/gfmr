@@ -33,16 +33,32 @@
     [99.2, '#p2', '♪ 디지털로 여는 미래 음악교육'],
     [103.6, '#d2', '♪ 지역에서 세계의 최전선으로'],
     [108.1, '#b1', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [113.0, '#d2', '♪ 지프머, 우리가 여는 내일'],
     [121.1, '#b2', '♪ 다도해 파도 소리, 남도의 노랫가락'],
     [125.6, '#b3', '♪ 세계의 교실과 함께 하나의 곡을 지어'],
     [130.1, '#b4', '♪ 나누면 커지는 수업, 이어지면 빛나는 꿈'],
     [134.6, '#join', '♪ 너와 나의 교실이 무대가 되는 시간'],
     [139.1, '#ci', '♪ 디지털로 잇는 지역과 세계의 소리'],
-    [152.1, '#links', '♪ 지프머, 우리가 여는 내일'],
-    [168.4, '#change', '♪ 디프머에서 지프머로'],
-    [189.6, '#join', '♪ 디지털로 여는 미래 음악교육'],
-    [205.6, '#ci', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [221.6, '.ft', '♪ 지프머, 지역에서 세계로']
+    [144.3, '#ci .concept', '♪ 디지털로 여는 미래 음악교육'],
+    [148.3, '#ci .cb@1', '♪ 지역에서 세계의 최전선으로'],
+    [152.3, '#ci .cb@3', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [156.3, '#links', '♪ 지프머, 우리가 여는 내일'],
+    [161.3, '#links .lg@2', '♪ 간주'],
+    [165.0, '#links .lg@4', '♪ 간주'],
+    [168.6, '#change', '♪ 디프머에서 지프머로'],
+    [172.0, '#change .row@2', '♪ 디프머에서 지프머로'],
+    [175.3, '#change .row@4', '♪ 어제의 노래가 내일의 길이 돼'],
+    [181.8, '#p2', '♪ 간주'],
+    [185.8, '#d2', '♪ 간주'],
+    [189.8, '#join', '♪ 디지털로 여는 미래 음악교육'],
+    [193.8, '#join .req', '♪ 지역에서 세계의 최전선으로'],
+    [197.8, '#join .join-cta', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [201.8, '#ci', '♪ 지프머, 우리가 여는 내일'],
+    [205.8, '#ci .concept', '♪ 디지털로 여는 미래 음악교육'],
+    [209.8, '#ci .cb@3', '♪ 지역에서 세계의 최전선으로'],
+    [213.8, '#links', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [217.8, '#links .share', '♪ 지프머, 우리가 여는 내일'],
+    [221.8, '.ft', '♪ 지프머, 지역에서 세계로']
   ];
   const LEAD = 0.45;   // 소리보다 조금 먼저 움직이기 시작
 
@@ -65,8 +81,9 @@
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
     '@media(max-width:700px){html body .osb-float{right:58px!important}.sync{right:12px;bottom:15px;width:38px;height:38px}.sync-tip{right:12px;bottom:66px}}',
     'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
-    'html.sync-fly body{background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%) fixed}',
-    'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.45),0 0 60px rgba(224,169,59,.18),0 50px 140px rgba(0,0,0,.75);border-radius:28px}',
+    '.sync-space{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%)}',
+    'html.sync-fly .sync-space{opacity:1}',
+    'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.5),0 0 36px rgba(224,169,59,.16);border-radius:28px}',
     '.sync-lens{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
   ].join('\n');
   document.head.appendChild(css);
@@ -77,6 +94,8 @@
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M4 7l3-3 3 3"/><path d="M4 17l3 3 3-3"/><path class="wv" d="M14 9.5a3.5 3.5 0 0 1 0 5"/><path class="wv wv2" d="M17 7a7 7 0 0 1 0 10"/></svg>';
   const tip = document.createElement('div'); tip.className = 'sync-tip'; tip.setAttribute('aria-live', 'polite');
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
+  const space = document.createElement('div'); space.className = 'sync-space'; space.setAttribute('aria-hidden', 'true');
+  document.body.prepend(space);
   document.body.append(lens, btn, tip);
 
   /* 오른쪽 아래 음악 막대와 같은 줄, 그 오른쪽(화면 오른쪽 끝)에 놓기 — 막대는 그만큼 왼쪽으로 */
@@ -119,20 +138,25 @@
 
   /* 카메라 상태: 문서 좌표 d가 화면에서 (ax, ay) + s·d 로 보이게. s<1 물러남, s>1 해당 부분 확대 */
   const cam = { s: 1, ax: 0, ay: 0 };
-  const setCam = (sc, ax, ay) => {
+  let offs = null;                                    // 페이지 위치는 한 번만 재서 매 프레임 레이아웃 계산을 피함
+  const setCam = (sc, ax, ay, op = 1, oy = 0) => {
     cam.s = sc; cam.ax = ax; cam.ay = ay;
-    const id = Math.abs(sc - 1) < 0.001 && Math.abs(ax) < 0.5 && Math.abs(ay) < 0.5;
+    const id = Math.abs(sc - 1) < 0.001 && Math.abs(ax) < 0.5 && Math.abs(ay) < 0.5 && op >= 0.999 && !oy;
     html.classList.toggle('sync-fly', sc < 0.999);
-    pages().forEach(pg => {
-      if (id) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; return; }
-      pg.style.willChange = 'transform';
+    const pgs = pages();
+    if (!offs || offs.length !== pgs.length) offs = pgs.map(pg => [pg.offsetLeft, pg.offsetTop]);
+    pgs.forEach((pg, i) => {
+      if (id) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; pg.style.opacity = ''; return; }
+      pg.style.willChange = 'transform, opacity';
       pg.style.transformOrigin = '0 0';
-      const tx = ax - (1 - sc) * pg.offsetLeft, ty = ay - (1 - sc) * pg.offsetTop;
+      const tx = ax - (1 - sc) * offs[i][0], ty = ay + oy - (1 - sc) * offs[i][1];
       pg.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      pg.style.opacity = op >= 0.999 ? '' : op.toFixed(3);
     });
   };
+  addEventListener('resize', () => { offs = null; });
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
-  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; };
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; };
 
   /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
   const focusOf = el => {
@@ -182,31 +206,42 @@
     const S = 1 - depth;
     const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay;
+    const warp = dist > innerHeight * 2.5;
     const t0 = performance.now(); flying = true;
     run(now => {
       const t = now - t0;
-      let sc, ax, ay, y = y0, ln;
+      let sc, ax, ay, y = y0, ln, op = 1, oy = 0;
       if (t < TA) { const k = ease(t / TA); sc = lerp(s0, S, k); const [px, py] = pullback(S); ax = lerp(ax0, px, k); ay = lerp(ay0, py, k); ln = k; }
-      else if (t < TA + TB) { const k = ease((t - TA) / TB); y = y0 + (y1 - y0) * k; scrollTo({ top: Math.round(y), behavior: 'instant' }); sc = S - 0.04 * Math.sin(Math.PI * k); [ax, ay] = pullback(sc); ln = 1; }
+      else if (t < TA + TB) {
+        const k = (t - TA) / TB; ln = 1;
+        if (warp) {                                         // 먼 거리: 중간을 그리지 않고 건너뜀
+          const dir = y1 > y0 ? -1 : 1, D = innerHeight * 0.45;
+          if (k < 0.5) { const e = ease(k * 2); oy = dir * D * e; op = 1 - e; if (Math.abs(scrollY - y0) > 1) scrollTo({ top: y0, behavior: 'instant' }); }
+          else { const e = ease((k - 0.5) * 2); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); oy = -dir * D * (1 - e); op = e; }
+          sc = S - 0.05 * Math.sin(Math.PI * k);
+        } else { const e = ease(k); y = y0 + (y1 - y0) * e; scrollTo({ top: Math.round(y), behavior: 'instant' }); sc = S - 0.04 * Math.sin(Math.PI * e); }
+        [ax, ay] = pullback(sc);
+      }
       else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); sc = lerp(S, 1, k); [ax, ay] = pullback(sc); ln = 1 - k; }
       else {
         land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false);
         if (zoomMs && on && pending < 0) { const my = tok; setTimeout(() => { if (my === tok && on && pending < 0) zoomTo(el, zoomMs); }, 120); }
         done && done(); return false;
       }
-      setCam(sc, ax, ay);
+      setCam(sc, ax, ay, op, oy);
       lens.style.opacity = ln.toFixed(3);
     });
   };
+  const pick = sel => { const m = sel.match(/^(.*)@(\d+)$/); return m ? document.querySelectorAll(m[1])[+m[2] - 1] : document.querySelector(sel); };
   const go = (k, first) => {
-    const el = document.querySelector(CUES[k][1]); if (!el) return;
+    const el = pick(CUES[k][1]); if (!el) return;
     cur = k;
     if (flying) { if (k !== flyTo) pending = k; return; }   // 날아가는 중이면 도착한 뒤 이어서
     flyTo = k;
     const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
     fly(el, () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; }, budget);
-    if (first || CUES[k][2].charAt(0) === '♪' || k > 0) say(CUES[k][2], first ? 'SYNC' : '', 2400);
+    if (CUES[k][2].indexOf('간주') < 0 && (first || k > 0)) say(CUES[k][2], first ? 'SYNC' : '', 2400);
   };
   const tick = () => { if (!on) return; const k = idxAt(audio.currentTime || 0); if (k !== cur) go(k); };
 
