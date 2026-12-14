@@ -61,8 +61,8 @@
     [221.8, '.ft', '♪ 지프머, 지역에서 세계로'],
     [226.6, '#top', '♪ 지프머, 지역에서 세계로']
   ];
-  /* 시그니처송 박자(초): 첫 박|이어지는 간격(1/100초) */
-  const BEATS = (() => { const [a, b] = '5477|46,47,46,48,46,46,47,46,47,46,48,47,47,46,47,44,50,46,48,46,47,46,47,46,43,51,48,47,47,47,47,46,47,47,47,46,48,46,47,46,48,47,47,46,47,47,47,47,47,46,47,47,47,45,49,46,46,47,48,46,46,48,46,48,46,48,47,46,48,46,46,48,46,47,46,47,45,48,47,47,46,48,45,48,46,47,47,47,46,46,47,47,47,46,46,46,49,46,47,47,47,46,47,46,47,47,47,46,46,48,46,47,46,47,46,47,46,47,46,46,47,46,47,46,47,46,47,46,46,47,46,47,46,48,46,47,46,47,46,46,47,46,46,46,46,47,46,47,46,47,46,47,46,46,47,46,47,46,47,46,46,46,47,47,45,47,46,46,47,46,47,46,47,46,46,47,46,47,46,47,46,47,46,45,47,46,47,46,46,46,45,46,47,46,47,46,47,45,45,48,46,47,45,46,47,46,46,46,46,46,45,46,48,47,45,46,47,45,46,47,46,46,46,46,47,45,45,47,47,46,46,47,45,46,43,46,48,47,46,47,45,46,47,46,47,45,46,46,46,45,47,46,47,45,46,47,45,45,47,46,47,45,45,47,46,47,45,46,46,46,45,47,45,45,47,47,46,45,44,47,47,45,47,45,47,45,45,47,45,45,45,46,47,46,45,45,45,46,46,47,45,45,47,45,46,46,45,46,46,45,46,46,45,46,46,46,45,46,46,45,46,46,45,46,45,46,46,45,45,47,45,46,46,45,45,47,45,46,46,45,45,47,45,45,45,47,45,47,45,45,47,45,45,45,47,45,45,47,46,44,46,46,45,46,45,46,47,45,45,46,45,46'.split('|'); let t = +a; const out = [t / 100]; b.split(',').forEach(d => { t += +d; out.push(t / 100); }); return out; })();
+  /* 시그니처송 박자(초): 킥 드럼을 따라가며 고르게 다듬은 박. 첫 박|이어지는 간격(1/100초) */
+  const BEATS = (() => { const [a, b] = '5482|47,46,47,46,46,46,46,47,46,45,45,46,46,46,46,47,47,47,47,46,48,47,47,46,47,47,47,47,47,47,47,46,47,47,47,47,47,46,48,46,47,47,47,47,47,46,47,47,47,46,47,47,47,47,47,47,46,47,47,47,47,46,47,47,47,46,48,46,47,47,47,47,46,48,47,48,48,46,46,47,46,46,47,46,47,46,47,47,47,46,47,47,46,47,46,46,47,47,47,46,47,47,47,46,47,46,47,47,47,46,47,46,47,46,47,46,47,46,47,46,47,46,47,46,46,47,46,47,47,46,47,46,47,46,47,46,46,47,46,47,46,47,46,46,47,46,46,47,46,46,47,46,47,46,47,46,47,46,46,46,47,46,46,47,46,47,46,47,46,46,47,46,47,46,46,48,46,45,47,46,47,45,46,46,47,45,48,46,47,45,46,47,46,46,47,46,46,47,46,46,46,46,46,46,46,47,46,46,46,46,46,45,47,46,46,47,46,46,47,46,46,46,46,46,47,46,46,46,46,45,46,46,45,47,46,45,47,46,46,46,46,46,46,47,45,46,46,46,46,46,46,46,46,47,46,46,46,47,46,46,46,46,47,47,45,47,46,46,46,46,48,47,45,45,46,44,46,46,44,46,45,46,45,45,46,45,45,46,45,47,46,46,43,45,47,47,46,46,46,46,46,46,46,46,46,46,45,46,46,45,46,46,46,45,46,46,46,45,46,46,45,46,46,45,46,46,45,45,46,46,46,45,46,45,46,46,46,45,46,46,45,46,46,45,46,46,45,46,45,46,46,45,46,45,46,45,46,46,45,45,45,45,46,45,45,46,45,45,47,47,46,45,46,46,46,45,46,44'.split('|'); let t = +a; const out = [t / 100]; b.split(',').forEach(d => { t += +d; out.push(t / 100); }); return out; })();
   const LEAD = 0.45;   // 소리보다 조금 먼저 움직이기 시작
 
   /* 단추 */
@@ -119,16 +119,32 @@
     tip.appendChild(document.createTextNode(msg)); tip.classList.add('on');
     clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), ms || 2600);
   };
-  /* 박자에 맞춘 가벼운 맥박 */
-  const beatPulse = () => {
-    const t = audio.currentTime || 0;
-    if (t < 56.6 || audio.paused) return 0;
+  /* 부드러운 오디오 시계: currentTime이 띄엄띄엄 바뀌어도 매 프레임 고르게 흐르게 */
+  let anchor = 0, anchorOk = false;
+  const clock = () => {
+    const ct = audio.currentTime || 0, now = performance.now();
+    if (audio.paused) { anchorOk = false; return ct; }
+    if (!anchorOk) { anchor = now - ct * 1000; anchorOk = true; return ct; }
+    const t = (now - anchor) / 1000, err = ct - t;
+    if (Math.abs(err) > 0.15) { anchor = now - ct * 1000; return ct; }   // 건너뛰기(탐색) 했을 때
+    anchor -= err * 1000 * 0.08;                                         // 조금씩만 따라잡기
+    return t;
+  };
+  audio.addEventListener('seeked', () => { anchorOk = false; });
+  /* 박자 맥박: 0~1 (박 직후 짧게 차오르고 천천히 가라앉음) */
+  const beatEnv = () => {
+    const t = clock();
+    if (t < 56.6 || audio.paused || t < BEATS[0]) return 0;
     let lo = 0, hi = BEATS.length - 1;
-    if (t < BEATS[0]) return 0;
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (BEATS[m] <= t) lo = m; else hi = m - 1; }
     const dt = t - BEATS[lo];
-    return dt < 0.4 ? 0.009 * Math.exp(-dt / 0.1) : 0;
+    if (dt > 0.42) return 0;
+    const a = Math.min(1, dt / 0.035);                 // 짧은 차오름
+    return a * a * (3 - 2 * a) * Math.exp(-Math.max(0, dt - 0.035) / 0.15);
   };
+  const beatPulse = () => 0.018 * beatEnv();
+  /* 노래가 나오는 동안 화면 가장자리가 박자마다 살짝 숨 쉬듯 */
+  const thump = () => 0.2 * beatEnv();
   const idxAt = t => { let k = 0; for (let i = 0; i < CUES.length; i++) if (CUES[i][0] <= t + LEAD) k = i; return k; };
   /* 카메라 움직임: 화면 전체가 뒤로 물러나(줌아웃) 날아간 뒤, 도착한 곳으로 다가간다(줌인). 기울이거나 뒤집지 않음 */
   const pages = () => [document.querySelector('main'), document.querySelector('footer.ft')].filter(Boolean);
@@ -193,18 +209,24 @@
     const w = r0.width / cam.s, h = r0.height / cam.s;                       // 변형 전 크기
     const sz = Math.min(vw <= 700 ? 1.7 : 2.1, (0.86 * vw) / w, (0.6 * vh) / h);   // 화면을 넘지 않을 만큼만
     if (sz < 1.06) return;                                                      // 이미 꽉 찬 제목은 확대하지 않음
-    const t0 = performance.now();
+    const t0 = performance.now(), lockAt = ms + 700;
+    let C = null, Q = null;
     run(now => {                                                             // 다음 장면이 시작될 때까지 계속
       const t = now - t0, e = easeOut(Math.min(1, t / ms));
-      const r = textBox(f);
-      // 지금 화면의 상자를 변형 전 문서 좌표로 되돌려 가운데를 구함
-      const cx = (r.left + r.width / 2 - cam.ax) / cam.s, cy = (r.top + scrollY + r.height / 2 - cam.ay) / cam.s;
-      const qx = vw / 2, qy = scrollY + hh + vh / 2;
+      if (t < lockAt || !C) {
+        // 글자가 나타나는 애니메이션이 끝날 때까지만 위치를 다시 재고, 흔들리지 않게 부드럽게 따라감
+        const r = textBox(f);
+        const mx = (r.left + r.width / 2 - cam.ax) / cam.s, my = (r.top + scrollY + r.height / 2 - cam.ay) / cam.s;
+        C = C ? [C[0] + (mx - C[0]) * 0.35, C[1] + (my - C[1]) * 0.35] : [mx, my];
+        Q = [vw / 2, scrollY + hh + vh / 2];
+      }
       const hold = Math.max(0, t - ms);
       const drift = 1 + 0.035 * ease(Math.min(1, hold / 7000));               // 머무는 동안 천천히 다가감
-      const sc = lerp(1, sz, e) * drift * (1 + beatPulse()), px = lerp(cx, qx, e), py = lerp(cy, qy, e);
-      setCam(sc, px - sc * cx, py - sc * cy);
-      lens.style.opacity = 0;
+      const pulse = t > ms ? beatPulse() : 0;
+      const sc = lerp(1, sz, e) * drift * (1 + pulse);
+      const px = lerp(C[0], Q[0], e), py = lerp(C[1], Q[1], e);
+      setCam(sc, px - sc * C[0], py - sc * C[1]);
+      lens.style.opacity = thump().toFixed(3);
     });
   };
 
@@ -244,7 +266,7 @@
         done && done(); return false;
       }
       setCam(sc, ax, ay, op, oy);
-      lens.style.opacity = ln.toFixed(3);
+      lens.style.opacity = Math.min(1, ln + thump()).toFixed(3);
     });
   };
   const pick = sel => { const m = sel.match(/^(.*)@(\d+)$/); return m ? document.querySelectorAll(m[1])[+m[2] - 1] : document.querySelector(sel); };
