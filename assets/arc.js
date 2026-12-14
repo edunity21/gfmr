@@ -20,7 +20,9 @@
     open(im.currentSrc && /-s\.webp/.test(im.currentSrc) ? im.currentSrc.replace('-s.webp', '.webp') : (im.currentSrc || im.src), k ? k.textContent.trim() : '');
   });
 
-  if (!M) { sec.classList.add('flat'); return; }
+  /* 사진은 data-src로 두었다가 필요할 때 불러온다 */
+  const load = im => { if (!im || !im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; };
+  if (!M) { sec.classList.add('flat'); sec.querySelectorAll('img[data-src]').forEach(im => { im.loading = 'lazy'; load(im); }); return; }
 
   const D = 2400;                         // 장면 사이 거리(px, 깊이)
   const U0 = -0.55, U1 = 0.45;            // 첫 장면 앞에서 출발, 마지막 장면을 조금 지나쳐 끝
@@ -31,7 +33,7 @@
   const items = [];
   sts.forEach((st, i) => st.querySelectorAll('[data-z]').forEach((el, j) => {
     const x = parseFloat(el.style.getPropertyValue('--x')) || 0, y = parseFloat(el.style.getPropertyValue('--y')) || 0;
-    items.push({ el, i, t: el.classList.contains('st-t'), wide: el.classList.contains('wide'), wz: -i * D + (+el.dataset.z || 0), x, y, ph: (i * 7 + j * 13) % 10, vis: false, key: '' });
+    items.push({ el, i, im: el.querySelector('img[data-src]'), t: el.classList.contains('st-t'), wide: el.classList.contains('wide'), wz: -i * D + (+el.dataset.z || 0), x, y, ph: (i * 7 + j * 13) % 10, vis: false, key: '' });
   }));
 
   const hud = { no: sec.querySelector('.arc-no'), lab: sec.querySelector('.arc-lab'), bar: sec.querySelector('.arc-bar i') };
@@ -107,6 +109,7 @@
     if (key !== last) { drawBg(cz); }
     for (const it of items) {
       const rz = it.wz + cz;
+      if (it.im && rz > -6000) { load(it.im); it.im = null; }      // 카메라가 두세 장면 앞까지 오면 불러오기
       let o;
       if (it.t) o = Math.min(1, (rz + 1900) / 900) * Math.min(1, (560 - rz) / 380);
       else if (it.wide) o = Math.min(1, (rz + 2600) / 1100) * Math.min(1, (420 - rz) / 300);
