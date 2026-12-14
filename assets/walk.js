@@ -82,7 +82,7 @@
       for (const o of objs) {
         const c = cam - o.st * D, rz = o.rz ? o.rz(c, D) : o.st * D + o.dz * D - cam, den = F + rz;   // c: 이 관문까지 남은 거리(음수) / 지난 거리(양수)
         let a = 0, s = 0;
-        if (den > F * 0.3 && rz < 3.2 * D) { s = F / den; a = fog(rz) * (s > 1.2 ? cl(1 - (s - 1.2) / 1.25) : 1) * (o.al ? o.al(c, D) : 1); if (o.kind === 'title') a *= cl(1 - (s - 1.02) / 0.9); }
+        if (den > F * 0.3 && rz < 3.2 * D) { s = F / den; a = fog(rz) * (s > 1.2 ? cl(1 - (s - 1.2) / 0.75) : 1) * (o.al ? o.al(c, D) : 1); /* 스쳐 지나가는 판은 다음 자리에 서기 전에 다 사라짐(잔상 없음) */ if (o.kind === 'title') a *= cl(1 - (s - 1.02) / 0.9); }
         if (a <= 0.012) { if (o.vis !== 0) { o.vis = 0; o.e.style.visibility = 'hidden'; } continue; }
         if (o.vis !== 1) { o.vis = 1; o.e.style.visibility = 'visible'; }
         const rest = Math.abs(s - 1) < 0.0005, x = vpx + (o.X - cx) * s, y = vpy + (o.Y - cy) * s;
@@ -168,12 +168,22 @@
         ]
       })),
       pos: (nar, W, H) => nar
-        ? { title: [0, -H * 0.085], was: [-W * 0.05, H * 0.17], ar: [0, H * 0.283, 0.1], now: [W * 0.04, H * 0.4], tag: [0, H * 0.4] }
-        : { title: [0, -H * 0.13], was: [-W * 0.215, H * 0.26], ar: [W * 0.005, H * 0.26, 0.1], now: [W * 0.215, H * 0.26], tag: [0, H * 0.26] },
-      after: (objs, nar, P) => objs.forEach(o => {
-        if (o.kind === 'ar') o.e.firstChild.textContent = nar ? '↓' : '→';
-        if (o.kind === 'tag') { const now = objs.find(q => q.kind === 'now' && q.st === o.st); o.Y = P.now[1] + now.e.offsetHeight / 2 + (nar ? 26 : 34); }   // 이름표는 2027 판 바로 아래
-      })
+        ? { title: [0, -H * 0.085], was: [0, H * 0.2], ar: [0, H * 0.295, 0.1], now: [0, H * 0.39], tag: [0, H * 0.39] }
+        : { title: [0, -H * 0.13], was: [-W * 0.222, H * 0.26], ar: [0, H * 0.26, 0.1], now: [W * 0.222, H * 0.26], tag: [0, H * 0.26] },
+      after: (objs, nar, P) => {
+        // 2026·2027 글은 모두 한 줄·가운데: 관문마다 두 판 가운데 긴 글이 판 너비에 들어가는 크기로 글자 크기를 똑같이 맞춤
+        const base = nar ? 20 : 25;
+        for (let st = 1; st <= N; st++) {
+          const pr = objs.filter(o => o.st === st && (o.kind === 'was' || o.kind === 'now'));
+          pr.forEach(o => o.e.style.setProperty('--cf', base + 'px'));
+          let k = 1; pr.forEach(o => { const t = o.e.lastChild, cs = getComputedStyle(o.e), room = o.e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); k = Math.min(k, room / Math.max(1, t.scrollWidth)); });
+          const f = Math.max(10.5, Math.floor(base * k * 10) / 10) + 'px'; pr.forEach(o => o.e.style.setProperty('--cf', f));
+        }
+        objs.forEach(o => {
+          if (o.kind === 'ar') o.e.firstChild.textContent = nar ? '↓' : '→';
+          if (o.kind === 'tag') { const now = objs.find(q => q.kind === 'now' && q.st === o.st); o.Y = P.now[1] + now.e.offsetHeight / 2 + (nar ? 26 : 34); }   // 이름표는 2027 판 바로 아래
+        });
+      }
     });
   })();
 
