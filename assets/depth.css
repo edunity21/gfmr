@@ -53,7 +53,7 @@ html.m.ar-sync .ar-it.ar-near{box-shadow:0 0 0 1px rgba(224,169,59,.22)}
 
 /* ── 입체 로고 ── */
 /* 첫 화면 엠블럼: 같은 그림을 깊이로 여러 장 겹쳐 금속 메달의 두께를 만들고, 보는 자리가 바뀌면 두께가 따라 움직인다 */
-html.m .hero .emb{perspective:700px}
+html.m .hero .emb>img{filter:drop-shadow(0 16px 22px rgba(0,0,0,.45))}
 .emb3d{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .emb3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden}
 .emb-sheen{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(img/emblem-gold.webp) center/contain no-repeat;mask:url(img/emblem-gold.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,245,210,.0) 40%,rgba(255,250,225,.75) 50%,rgba(255,245,210,0) 60%,transparent 65%) 0 0/300% 100%;mix-blend-mode:screen;animation:embSheen 5.5s ease-in-out infinite}
@@ -67,7 +67,7 @@ html.rm .holo-base,html.rm .emb-sheen{display:none}
 
 /* 왼쪽 위 로고: 상아색 메달 두께 + 빛 훑기 */
 html.m .logo{position:relative}
-html.m .logo img{filter:drop-shadow(0 1px 0 #cdbb92) drop-shadow(0 1px 0 #a8946a) drop-shadow(0 1px 0 #857250) drop-shadow(0 1px 0 #6a5a3c) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+
 .logo .lsh{position:absolute;left:0;top:50%;height:56px;aspect-ratio:59/56;transform:translateY(-50%);pointer-events:none;-webkit-mask:url(img/symbol-ivory.webp) center/contain no-repeat;mask:url(img/symbol-ivory.webp) center/contain no-repeat;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 0 0/300% 100%;mix-blend-mode:screen;animation:embSheen 6.5s ease-in-out 1.5s infinite}
 @media(max-width:700px){.logo .lsh{height:50px}}
 @media(max-width:380px){.logo .lsh{height:40px}}

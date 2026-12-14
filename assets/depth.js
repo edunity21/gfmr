@@ -58,48 +58,20 @@
     }
   };
 
-  /* ── AR 추적 표시(하나를 같이 씀) ── */
-  const ret = document.createElement('div'); ret.className = 'ar-ret'; ret.setAttribute('aria-hidden', 'true');
-  ret.innerHTML = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="tag"><b></b><em></em></span><i class="scan"></i>';
-  document.body.appendChild(ret);
-  const tagB = $('.tag b', ret), tagE = $('.tag em', ret);
-  let tgt = null, over = null, overName = null, box = null, shown = false, lockT = 0;
-  const lock = (name) => {
-    tagB.textContent = name[0] ? 'TRACK · ' + name[0] : 'TRACK'; tagE.textContent = name[1] || '';
-    ret.classList.remove('lock'); void ret.offsetWidth; ret.classList.add('lock'); lockT = performance.now();
-  };
+  let over = null, overName = null;                              // 추적 네모칸은 쓰지 않음(보기에 걸리적거림)
 
   /* ── 싱크 뷰파인더 ── */
-  const hud = document.createElement('div'); hud.className = 'ar-hud'; hud.setAttribute('aria-hidden', 'true');
-  hud.innerHTML = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><span class="r1"><b>●</b> GFMR · AR SYNC</span><span class="r2"></span><span class="r3"></span><i class="sl"></i>';
-  document.body.appendChild(hud);
-  const r2 = $('.r2', hud), r3 = $('.r3', hud);
-  const audio = window.FutureSoundBGM && window.FutureSoundBGM.audio;
-  const mmss = t => { t = Math.max(0, t || 0); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
-  let syncOn = false;
-  setInterval(() => { if (syncOn && audio) r2.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration); }, 250);
+  let syncOn = false;                                            // 싱크 뷰파인더도 쓰지 않음
 
   /* ── 입체 엠블럼: 같은 그림을 깊이로 겹쳐 두께를 만들고, 보는 자리(원근 기준점)를 움직여 옆면이 드러나게 ── */
   const emb = $('.hero .emb'), embImg = emb && $('img', emb), layers = [];
   if (emb && embImg) {
-    const w = document.createElement('div'); w.className = 'emb3d';
-    const N = 9;
-    for (let i = N; i >= 1; i--) {
-      const im = document.createElement('img'); im.src = embImg.currentSrc || embImg.src; im.alt = ''; im.decoding = 'async';
-      const b = 0.28 + 0.5 * (1 - i / N);                            // 뒤로 갈수록 어두운 금속 옆면
-      im.style.filter = `brightness(${b.toFixed(2)}) saturate(1.25)`;
-      im.dataset.z = -i * 3.2;
-      w.appendChild(im); layers.push(im);
-    }
-    emb.insertBefore(w, embImg);
-    embImg.style.position = 'relative';
-    const sh = document.createElement('div'); sh.className = 'emb-sheen'; emb.appendChild(sh);
     const dial = emb.closest('.dial'); if (dial) { const hb = document.createElement('div'); hb.className = 'holo-base'; hb.setAttribute('aria-hidden', 'true'); dial.appendChild(hb); }
   }
   let px = 0, py = 0, tpx = 0, tpy = 0;                           // 마우스가 있으면 그쪽에서 보는 것처럼
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tpx = (e.clientX / innerWidth - 0.5) * 2; tpy = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
   const drawEmb = now => {
-    if (!layers.length) return;
+    return;
     const r = emb.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return;
     const t = now / 1000, auto = !tpx && !tpy;
     px += ((auto ? Math.cos(t * 0.6) * 0.7 : tpx) - px) * 0.06;
@@ -127,35 +99,18 @@
       }
       for (const f of far) { const d = (f.c - mid) / vh; if (d < -2 || d > 2) continue; f.el.style.translate = `${(d * 60).toFixed(1)}px ${(d * 90).toFixed(1)}px`; }   // 가장 먼 층: 크게 엇갈려 흐름
     }
-    // ② 추적 대상: 싱크가 정한 곳이 있으면 그곳, 아니면 가운데에 가장 가까운 카드
-    let el = over, name = overName;
-    if (!el && !syncOn) {
-      let best = null, bd = 0.22;
-      for (const it of items) { const d = Math.abs(it.c - mid) / vh; if (d < bd && it.h < vh * 0.8) { bd = d; best = it; } }
-      el = best && best.el; name = best ? nameOf(best) : null;
-    }
-    if (el !== tgt) { if (tgt) tgt.classList.remove('ar-near'); tgt = el; if (el) { el.classList.add('ar-near'); if (name) lock(name); } }
-    if (tgt && tgt.isConnected) {
-      const r = tgt.getBoundingClientRect(), pad = 6;
-      const want = [r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2];
-      if (!box || !shown) box = want.slice(); else for (let i = 0; i < 4; i++) box[i] += (want[i] - box[i]) * 0.28;   // 부드럽게 따라붙기
-      ret.style.transform = `translate(${box[0].toFixed(1)}px,${box[1].toFixed(1)}px)`;
-      ret.style.width = Math.max(40, box[2]).toFixed(1) + 'px'; ret.style.height = Math.max(30, box[3]).toFixed(1) + 'px';
-      if (!shown) { ret.classList.add('on'); shown = true; }
-      ret.classList.toggle('up', box[1] < 96);                // 위쪽 끝이면 이름표를 아래로
-    } else if (shown) { ret.classList.remove('on'); shown = false; box = null; }
     drawEmb(now);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   /* 왼쪽 위 로고 빛 훑기 */
-  const lg = $('.hd .logo'); if (lg) { const s = document.createElement('i'); s.className = 'lsh'; s.setAttribute('aria-hidden', 'true'); lg.appendChild(s); }
+
 
   /* ── 오디오 싱크 스크롤과 잇기 ── */
   window.GFMRar = {
-    sync(on) { syncOn = !!on; hud.classList.toggle('on', syncOn); html.classList.toggle('ar-sync', syncOn); if (!on) { over = null; overName = null; } },
+    sync(on) { syncOn = !!on; html.classList.toggle('ar-sync', syncOn); if (!on) { over = null; overName = null; } },
     focus(el, name) { over = el || null; overName = el ? (name || ['LOCK', '']) : null; },
-    scene(label) { r3.textContent = label || ''; },
+    scene() {},
     hideFor(ms) { over = null; overName = null; }
   };
 })();

@@ -77,5 +77,3 @@
 @media (max-width:760px){.gp .lb small,.gp .lb .en{display:none}}
 .gp .lb .en{font-style:normal}
 .glb-net .gp.g-sv .ln{bottom:auto;top:6px}.glb-net .gp.g-sv .lb{bottom:auto;top:46px}
-html.ar-sync .glb-hud{top:118px}
-@media (max-width:760px){html.ar-sync .glb-hud{top:100px}}
