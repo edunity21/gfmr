@@ -94,10 +94,12 @@
   const pLon = mkPin(LON[0], LON[1], 'g-prt g-lon', '<b><i class="en">LONDON · </i>영국 런던</b><em>협력 학교</em><small>BETT UK 2027 · ExCeL London<br>2027. 1. 20.–22.</small>');
   const pBre = mkPin(BRE[0], BRE[1], 'g-prt g-bre', '<b><i class="en">BREMEN · </i>독일 브레멘</b><em>협력 학교</em>');
   const pSv = mkPin(SV[0], SV[1], 'g-prt g-sv', '<b><i class="en">SILICON VALLEY · </i>미국 실리콘밸리</b><em>협력 학교</em><small>AI · 에듀테크의 본고장</small>');
-  const pHub = mkPin(SC[0], SC[1], 'g-hubw', '<b><i class="en">SUNCHEON · </i>지프머</b><em>전남 순천</em>');
+  const pHub = mkPin(34.93, 127.35, 'g-hubw', '<b><i class="en">JEONNAM · </i>전남 23개 학교</b><em>지프머 · 6개 시군</em>');
 
   /* 연결선(공중으로 솟은 대원 호) */
-  const S = v3(SC[0], SC[1]), arcs = [[S, v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [S, v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [S, v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72]];
+  const S = v3(34.93, 127.35);                                   // 전남 동부(여러 학교의 가운데)
+  const O = CITY.map(cc => v3(cc[1], cc[2])), OW = []; CITY.forEach((cc, i) => { for (let k = 0; k < cc[3]; k++) OW.push(i); });   // 학교 수만큼 출발 비중
+  const arcs = [[O[1], v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [O[0], v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [O[2], v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72]];
   const arcPt = (a, b, t, h) => { const q = slerp(a, b, t), r = 1 + h * Math.sin(Math.PI * t); return [q[0] * r, q[1] * r, q[2] * r, r]; };
 
   /* 그리기 */
@@ -208,14 +210,14 @@
     const nw = Math.max(0, Math.min(1, (p - 0.8) / 0.12));
     if (nw > 0 && DATA.p.length) {
       const RC = ['47,179,179', '111,168,255', '123,211,137', '224,169,59', '186,150,255'];
-      if (!DATA.p[0].d) DATA.p.forEach(q => { q.d = Math.acos(Math.max(-1, Math.min(1, S[0] * q.v[0] + S[1] * q.v[1] + S[2] * q.v[2]))); q.h = 0.04 + 0.2 * q.d / Math.PI; });
+      if (!DATA.p[0].d) DATA.p.forEach((q, i) => { q.o = O[OW[(i * 7 + 3) % OW.length]]; q.d = Math.acos(Math.max(-1, Math.min(1, q.o[0] * q.v[0] + q.o[1] * q.v[1] + q.o[2] * q.v[2]))); q.h = 0.04 + 0.2 * q.d / Math.PI; });
       for (let rg = 0; rg < 5; rg++) {
         cx.lineWidth = 0.9; cx.strokeStyle = `rgba(${RC[rg]},${(0.32 * nw).toFixed(3)})`; cx.beginPath();
         for (const q of DATA.p) {
           if (q.rg !== rg || q.k === 'GBR' || q.k === 'DEU') continue;
           const g = Math.max(0, Math.min(1, (nw * 1.6 - q.d / Math.PI * 0.6))); if (g <= 0) continue;
           const N = 22; let pen = false;
-          for (let s2 = 0; s2 <= N * g; s2++) { const a3 = arcPt(S, q.v, s2 / N, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
+          for (let s2 = 0; s2 <= N * g; s2++) { const a3 = arcPt(q.o, q.v, s2 / N, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
         }
         cx.stroke();
         cx.fillStyle = `rgba(${RC[rg]},${(0.95 * nw).toFixed(3)})`; cx.beginPath();
@@ -232,9 +234,9 @@
         const h = HL[k], a = (t - h.t0) / 2.6; if (a > 1 || nw < 1) { HL.splice(k, 1); continue; }
         const q = DATA.p[h.i], al = Math.min(1, a * 5) * (1 - Math.max(0, (a - 0.7) / 0.3));
         cx.lineWidth = 1.8; cx.strokeStyle = `rgba(${RC[q.rg]},${(0.9 * al).toFixed(3)})`; cx.beginPath(); let pen = false;
-        for (let s2 = 0; s2 <= 40; s2++) { const a3 = arcPt(S, q.v, s2 / 40, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
+        for (let s2 = 0; s2 <= 40; s2++) { const a3 = arcPt(q.o, q.v, s2 / 40, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
         cx.stroke();
-        const u = Math.min(1, a * 1.5), a3 = arcPt(S, q.v, u, q.h), rd = proj(a3[0], a3[1], a3[2], a3[3]);
+        const u = Math.min(1, a * 1.5), a3 = arcPt(q.o, q.v, u, q.h), rd = proj(a3[0], a3[1], a3[2], a3[3]);
         if (rd[3]) { cx.fillStyle = `rgba(255,236,190,${al.toFixed(3)})`; cx.beginPath(); cx.arc(rd[0], rd[1], 3, 0, 6.283); cx.fill(); }
         const r = proj(q.v[0], q.v[1], q.v[2]);
         if (r[3]) { const tw = cx.measureText(q.nm).width; cx.fillStyle = `rgba(8,14,27,${(0.85 * al).toFixed(3)})`; cx.fillRect(r[0] + 7, r[1] - 10, tw + 12, 20);
