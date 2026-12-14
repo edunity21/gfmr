@@ -156,6 +156,7 @@
     if (!check()) return;
     const data = payload();
     if (f('website').value) { done(data); return; }      // 자동 입력 프로그램은 조용히 넘김
+    if (window.GFMR_DEMO && window.GFMR_DEMO.active()) { $('#done').classList.add('demo'); done(data); return; }   // 작성 예시(시연)는 보내지 않음
     go.disabled = true; go.classList.add('busy'); $('.tx', go).textContent = '보내는 중';
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
     try {

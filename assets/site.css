@@ -625,3 +625,5 @@ html.m .monos div:first-child{animation:glowp 3s ease-in-out infinite}
 
 /* 바닥 로고: 태블릿 구간에서도 두 판을 같은 너비로, 교육청 로고 여백 줄임 */
 @media(min-width:561px) and (max-width:899px){.ft .logos{gap:12px}.ft .logos .chip{width:calc((100% - 12px) / 2);height:96px;padding:0 16px}.ft .logos .sg{height:74px}.ft .logos .ce{padding:0 10px}.ft .logos .ce .ed{width:100%}}
+/* 회원 모집 단추: 휴대폰에서는 두 단추씩 나란히, QR은 오른쪽 아래 */
+@media(max-width:600px){.join-cta{gap:10px 10px}.join-cta>.btn{flex:1 1 calc(50% - 5px);justify-content:center;text-align:center;padding-left:8px;padding-right:8px;min-width:0;white-space:nowrap;letter-spacing:0;word-spacing:-.05em;font-size:13px}.join-cta>.btn.y{flex-basis:100%}.join-cta .jq{margin-left:auto}}
