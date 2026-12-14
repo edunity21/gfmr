@@ -20,7 +20,7 @@
   /* 카메라 길: [진행, 경도, 위도, 거리(지구 반지름 배)] */
   // 전남 동부 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
   const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
-               [0.42, 178, 46, 2.25], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
+               [0.40, 128, 31, 2.7], [0.45, 190, 44, 2.4], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
                [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
                [0.86, 60, 40, 2.6], [0.94, 105, 24, 3.3], [1, 108, 24, 3.35]];
   const STOP = [0.06, 0.3, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
@@ -98,7 +98,9 @@
 
   /* 연결선(공중으로 솟은 대원 호) */
   const S = v3(34.93, 127.35);                                   // 전남 동부(여러 학교의 가운데)
-  const O = CITY.map(cc => v3(cc[1], cc[2])), OW = []; CITY.forEach((cc, i) => { for (let k = 0; k < cc[3]; k++) OW.push(i); });   // 학교 수만큼 출발 비중
+  const O = CITY.map(cc => v3(cc[1], cc[2]));
+  // 전남 동부 23개 학교(시군마다 학교 수만큼, 시내 둘레에 흩어 놓음) — 협력 국가는 학교마다 고르게 나눔
+  const SCH = []; CITY.forEach((cc, ci) => { for (let k = 0; k < cc[3]; k++) { const a = k * 2.399 + ci, rr = cc[3] > 1 ? 0.035 + 0.05 * ((k * 0.618) % 1) : 0; SCH.push(v3(cc[1] + Math.sin(a) * rr, cc[2] + Math.cos(a) * rr * 1.2)); } });
   const arcs = [[O[1], v3(SV[0], SV[1]), 0.3, '123,211,137', 0.36, 0.48], [O[0], v3(LON[0], LON[1]), 0.25, '224,169,59', 0.58, 0.7], [O[2], v3(BRE[0], BRE[1]), 0.2, '111,168,255', 0.6, 0.72]];
   const arcPt = (a, b, t, h) => { const q = slerp(a, b, t), r = 1 + h * Math.sin(Math.PI * t); return [q[0] * r, q[1] * r, q[2] * r, r]; };
 
@@ -207,31 +209,48 @@
       });
     }
     // 세계 협력 국가 연결망(외교부 수교국 가운데 여행 안전 국가)
-    const nw = Math.max(0, Math.min(1, (p - 0.8) / 0.12));
+    // ① 전남 동부 학교에서 출발(가까이에서 빛이 솟아오르고, 물러나면 142개국까지 뻗음) ② 마지막 장면에서 다시 펼침
+    const lw = band(p, 0.27, 0.3, 0.44, 0.5), gl = Math.max(0, Math.min(1, (p - 0.295) / 0.1));
+    const fw = Math.max(0, Math.min(1, (p - 0.8) / 0.12)), launch = lw > fw, nw = Math.max(lw, fw);
+    if (lw > 0 && Dn < 1.6) {                                      // 학교 점(가까이에서)
+      const sa = lw * Math.max(0, Math.min(1, (1.6 - Dn) / 0.3));
+      for (let i = 0; i < SCH.length; i++) {
+        const q = SCH[i], r = proj(q[0], q[1], q[2]); if (!r[3]) continue;
+        const ph = (t * 0.8 + i * 0.37) % 1;
+        cx.strokeStyle = `rgba(255,226,154,${((1 - ph) * 0.7 * sa).toFixed(3)})`; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(r[0], r[1], 4 + ph * 16, 0, 6.283); cx.stroke();
+        cx.fillStyle = `rgba(255,214,120,${(0.35 * sa).toFixed(3)})`; cx.beginPath(); cx.arc(r[0], r[1], 7, 0, 6.283); cx.fill();
+        cx.fillStyle = `rgba(255,255,255,${sa.toFixed(3)})`; cx.beginPath(); cx.arc(r[0], r[1], 2.6, 0, 6.283); cx.fill();
+      }
+    }
     if (nw > 0 && DATA.p.length) {
       const RC = ['47,179,179', '111,168,255', '123,211,137', '224,169,59', '186,150,255'];
-      if (!DATA.p[0].d) DATA.p.forEach((q, i) => { q.o = O[OW[(i * 7 + 3) % OW.length]]; q.d = Math.acos(Math.max(-1, Math.min(1, q.o[0] * q.v[0] + q.o[1] * q.v[1] + q.o[2] * q.v[2]))); q.h = 0.04 + 0.2 * q.d / Math.PI; });
+      if (!DATA.p[0].d) DATA.p.forEach((q, i) => { q.o = SCH[(i * 5) % SCH.length]; q.d = Math.acos(Math.max(-1, Math.min(1, q.o[0] * q.v[0] + q.o[1] * q.v[1] + q.o[2] * q.v[2]))); q.h = 0.04 + 0.2 * q.d / Math.PI; });
       for (let rg = 0; rg < 5; rg++) {
-        cx.lineWidth = 0.9; cx.strokeStyle = `rgba(${RC[rg]},${(0.32 * nw).toFixed(3)})`; cx.beginPath();
+        cx.lineWidth = launch ? 1.2 : 0.9; cx.strokeStyle = `rgba(${RC[rg]},${((launch ? 0.55 : 0.32) * nw).toFixed(3)})`; cx.beginPath();
         for (const q of DATA.p) {
           if (q.rg !== rg || q.k === 'GBR' || q.k === 'DEU') continue;
-          const g = Math.max(0, Math.min(1, (nw * 1.6 - q.d / Math.PI * 0.6))); if (g <= 0) continue;
+          const g = launch ? Math.max(0.14 * lw, Math.min(1, gl * 1.5 - q.d / Math.PI * 0.5)) : Math.max(0, Math.min(1, (fw * 1.6 - q.d / Math.PI * 0.6))); if (g <= 0) continue;
           const N = 22; let pen = false;
           for (let s2 = 0; s2 <= N * g; s2++) { const a3 = arcPt(q.o, q.v, s2 / N, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
         }
         cx.stroke();
+        if (launch) {                                              // 학교에서 떠나는 빛 알갱이
+          cx.fillStyle = `rgba(255,236,190,${(0.9 * lw).toFixed(3)})`; cx.beginPath();
+          DATA.p.forEach((q, i) => { if (q.rg !== rg) return; const g = Math.max(0.14, Math.min(1, gl * 1.5 - q.d / Math.PI * 0.5)), u = ((t * 0.45 + i * 0.137) % 1) * g, a3 = arcPt(q.o, q.v, u, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3] && r[0] > -9 && r[0] < W + 9 && r[1] > -9 && r[1] < H + 9) { cx.moveTo(r[0] + 2.2, r[1]); cx.arc(r[0], r[1], 2.2, 0, 6.283); } });
+          cx.fill();
+        }
         cx.fillStyle = `rgba(${RC[rg]},${(0.95 * nw).toFixed(3)})`; cx.beginPath();
         for (const q of DATA.p) { if (q.rg !== rg) continue; const r = proj(q.v[0], q.v[1], q.v[2]); if (!r[3]) continue; cx.moveTo(r[0] + 2.4, r[1]); cx.arc(r[0], r[1], 2.4, 0, 6.283); }
         cx.fill();
       }
       // 실시간으로 오가는 연결: 앞면의 나라를 차례로 비추며 이름과 빛 알갱이
-      if (nw >= 1 && t > hlNext && HL.length < 6) {
+      if (fw >= 1 && t > hlNext && HL.length < 6) {
         hlNext = t + 0.42;
         for (let k = 0; k < 12; k++) { const i = (Math.random() * DATA.p.length) | 0, q = DATA.p[i], r = proj(q.v[0], q.v[1], q.v[2]); if (r[3] && r[2] > 0.45 && !HL.some(h => h.i === i)) { HL.push({ i, t0: t }); break; } }
       }
       cx.font = "600 12px 'IBM Plex Sans KR', sans-serif"; cx.textBaseline = 'middle';
       for (let k = HL.length - 1; k >= 0; k--) {
-        const h = HL[k], a = (t - h.t0) / 2.6; if (a > 1 || nw < 1) { HL.splice(k, 1); continue; }
+        const h = HL[k], a = (t - h.t0) / 2.6; if (a > 1 || fw < 1) { HL.splice(k, 1); continue; }
         const q = DATA.p[h.i], al = Math.min(1, a * 5) * (1 - Math.max(0, (a - 0.7) / 0.3));
         cx.lineWidth = 1.8; cx.strokeStyle = `rgba(${RC[q.rg]},${(0.9 * al).toFixed(3)})`; cx.beginPath(); let pen = false;
         for (let s2 = 0; s2 <= 40; s2++) { const a3 = arcPt(q.o, q.v, s2 / 40, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
