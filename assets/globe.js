@@ -7,9 +7,10 @@
   const html = document.documentElement, M = html.classList.contains('m');
   const track = sec.querySelector('.glb-track'), stage = sec.querySelector('.glb-stage');
   const cv = sec.querySelector('.glb-cv'), cx = cv.getContext('2d');
+  const cntEl = sec.querySelector('.glb-cnt');
   const pinBox = sec.querySelector('.glb-pins'), cards = Array.from(sec.querySelectorAll('.glb-card'));
   const readout = sec.querySelector('.glb-read'), stepEl = sec.querySelector('.glb-step');
-  const G = window.GFMRglobe = { kick: 0, yOf: null, n: 5 };
+  const G = window.GFMRglobe = { kick: 0, yOf: null, n: 6 };
   const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 
   /* 장소 */
@@ -20,10 +21,10 @@
   /* 카메라 길: [진행, 경도, 위도, 거리(지구 반지름 배)] */
   // 전남 동부 → 태평양 건너 실리콘밸리 → 대서양 건너 런던·브레멘 → 북극 위에서 본 세계 연결망(동쪽으로 한 바퀴)
   const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
-               [0.40, 128, 31, 2.7], [0.45, 190, 44, 2.4], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
+               [0.39, 128, 31.5, 2.62], [0.42, 129.5, 31, 2.75], [0.46, 190, 44, 2.4], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
                [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
                [0.86, 60, 40, 2.6], [0.94, 105, 24, 3.3], [1, 108, 24, 3.35]];
-  const STOP = [0.06, 0.3, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
+  const STOP = [0.06, 0.3, 0.405, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
   const sm = x => x * x * (3 - 2 * x);
   const lerpLon = (a, b, k) => { let d = ((b - a + 540) % 360) - 180; return a + d * k; };
   const camAt = p => {
@@ -106,7 +107,8 @@
 
   /* 그리기 */
   let dirty = true, lastP = -1, active = false, raf = 0, spin = 0, lastT = 0;
-  const HL = []; let hlNext = 0;
+  const HL = []; let hlNext = 0, drag = null, tilt = 0, hov = -1, hovUntil = 0, curP = 0;
+  const PP = [];                                                  // 나라 점의 화면 위치(가리키기용)
   const band = (p, a, b, c, d) => Math.max(0, Math.min(1, Math.min((p - a) / Math.max(1e-6, b - a), (d - p) / Math.max(1e-6, d - c))));
   const draw = (p, now) => {
     const t = now / 1000;
@@ -114,8 +116,8 @@
     const w = 1 - sm(Math.max(0, Math.min(1, (p - 0.08) / 0.1)));
     c = [c[0] + Math.sin(t * 0.18) * 28 * w, c[1] + Math.sin(t * 0.11) * 6 * w, c[2]];   // 우주에서는 천천히 흔들리며 돎
     const sw = sm(Math.max(0, Math.min(1, (p - 0.86) / 0.08)));          // 세계 연결망: 지구가 천천히 돌며 모든 협력 국가를 보여 줌
-    if (sw > 0 && M) { spin = (spin + Math.min(0.05, Math.max(0, t - lastT)) * 9 * sw) % 360; } lastT = t;
-    c = [c[0] + spin * sw, c[1], 1 + (c[2] - 1) * (1 - 0.1 * (G.kick || 0))];                    // 싱크: 박자에 맞춰 살짝 다가감
+    if (sw > 0 && M && !drag) { spin = (spin + Math.min(0.05, Math.max(0, t - lastT)) * 9 * sw) % 360; } lastT = t;
+    c = [c[0] + spin * sw, Math.max(-60, Math.min(75, c[1] + tilt * sw)), 1 + (c[2] - 1) * (1 - 0.1 * (G.kick || 0))];                    // 싱크: 박자에 맞춰 살짝 다가감
     setCam(c);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     const rLimb = K / Math.sqrt(Dn * Dn - 1);
@@ -268,6 +270,20 @@
         cx.fillStyle = `rgba(255,226,154,${nw.toFixed(3)})`; cx.fillText(q.k === 'USA' ? '미국 뉴욕' : q.nm, r[0] + 10, r[1] - 12);
       }
     }
+    if (nw > 0 && DATA.p.length) {                                // 나라 점 화면 위치 기록, 가리킨 나라는 빛줄기·이름 강조
+      const RC2 = ['47,179,179', '111,168,255', '123,211,137', '224,169,59', '186,150,255'];
+      DATA.p.forEach((q, i) => { const r = proj(q.v[0], q.v[1], q.v[2]); PP[i] = r[3] && r[2] > 0.15 ? [r[0], r[1]] : null; });
+      if (hov >= 0 && (drag || t < hovUntil || hovUntil === 0) && PP[hov] && DATA.p[hov].o) {
+        const q = DATA.p[hov], r = PP[hov];
+        cx.lineWidth = 2.2; cx.strokeStyle = `rgba(${RC2[q.rg]},.95)`; cx.beginPath(); let pen = false;
+        for (let s2 = 0; s2 <= 40; s2++) { const a3 = arcPt(q.o, q.v, s2 / 40, q.h), rr = proj(a3[0], a3[1], a3[2], a3[3]); if (rr[3]) { pen ? cx.lineTo(rr[0], rr[1]) : cx.moveTo(rr[0], rr[1]); pen = true; } else pen = false; }
+        cx.stroke();
+        cx.strokeStyle = 'rgba(255,236,190,.95)'; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(r[0], r[1], 7, 0, 6.283); cx.stroke();
+        cx.font = "700 13px 'IBM Plex Sans KR', sans-serif"; cx.textBaseline = 'middle';
+        const tw = cx.measureText(q.nm).width; cx.fillStyle = 'rgba(8,14,27,.9)'; cx.fillRect(r[0] + 10, r[1] - 12, tw + 14, 24);
+        cx.fillStyle = '#fff'; cx.fillText(q.nm, r[0] + 17, r[1]);
+      }
+    }
     // 이름표 위치
     const net = p > 0.86; if (net !== sec._net) { sec._net = net; sec.classList.toggle('glb-net', net); pins.forEach(pn => { pn.w = 0; pn.h = 0; }); }
     const showCity = band(p, 0.2, 0.25, 0.35, 0.39) * Math.max(0, Math.min(1, (1.065 - Dn) / 0.03)), showPart = band(p, 0.66, 0.7, 1.1, 1.2), showSv = band(p, 0.45, 0.49, 1.1, 1.2), showHub = band(p, 0.38, 0.42, 1.1, 1.2) * (Dn > 1.1 ? 1 : 0);
@@ -280,10 +296,11 @@
       else if (pn.on) { pn.el.classList.remove('on'); pn.el.style.opacity = 0; pn.on = false; }
     }
     // 카드·읽음값
-    const C = [band(p, -0.1, 0, 0.12, 0.17), band(p, 0.22, 0.27, 0.36, 0.4), band(p, 0.45, 0.49, 0.57, 0.61), band(p, 0.67, 0.71, 0.8, 0.84), band(p, 0.88, 0.92, 1.1, 1.2)];
+    const C = [band(p, -0.1, 0, 0.12, 0.17), band(p, 0.22, 0.27, 0.33, 0.355), band(p, 0.37, 0.39, 0.43, 0.45), band(p, 0.47, 0.5, 0.57, 0.61), band(p, 0.67, 0.71, 0.8, 0.84), band(p, 0.88, 0.92, 1.1, 1.2)];
     cards.forEach((el, i) => { el.style.opacity = C[i].toFixed(3); el.style.visibility = C[i] > 0.01 ? 'visible' : 'hidden'; el.style.translate = `0 ${((1 - C[i]) * 24).toFixed(1)}px`; });
-    const si = p < 0.19 ? 0 : p < 0.42 ? 1 : p < 0.63 ? 2 : p < 0.86 ? 3 : 4;
-    if (stepEl) stepEl.textContent = ['01 WORLD', '02 LOCAL', '03 SILICON VALLEY', '04 EUROPE', '05 NETWORK'][si];
+    if (cntEl) { const v = Math.round(DATA.p.length * Math.max(0, Math.min(1, (p - 0.3) / 0.095))); if (v !== cntEl._v) { cntEl._v = v; cntEl.textContent = v; } }
+    const si = p < 0.19 ? 0 : p < 0.355 ? 1 : p < 0.455 ? 2 : p < 0.63 ? 3 : p < 0.86 ? 4 : 5;
+    if (stepEl) stepEl.textContent = ['01 WORLD', '02 LOCAL', '03 CONNECT', '04 SILICON VALLEY', '05 EUROPE', '06 NETWORK'][si];
     if (readout) { const alt = (Dn - 1) * 6371; readout.textContent = `LAT ${Math.abs(c[1]).toFixed(2)}°${c[1] >= 0 ? 'N' : 'S'} · LON ${Math.abs(((c[0] + 540) % 360) - 180).toFixed(2)}°${((c[0] + 540) % 360) - 180 >= 0 ? 'E' : 'W'} · ALT ${Math.round(alt).toLocaleString('en-US')} km`; }
   };
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -294,6 +311,21 @@
   const prog = () => { const top = docTop(track), span = Math.max(1, track.offsetHeight - innerHeight); return Math.min(1, Math.max(0, (scrollY - top) / span)); };
   G.yOf = i => { const top = docTop(track), span = Math.max(1, track.offsetHeight - innerHeight); return Math.round(top + span * STOP[i]); };
   sec.querySelectorAll('.mk').forEach(m => { const i = +m.dataset.st; m._y = () => G.yOf(i); });
+  // 마지막 장면: 끌어서 지구를 돌리고(마우스는 위아래로 기울이기), 나라 점을 가리키거나 누르면 이름
+  const near = (x, y, lim) => { let bi = -1, bd = lim * lim; PP.forEach((pp, i) => { if (!pp) return; const d = (pp[0] - x) ** 2 + (pp[1] - y) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; };
+  const local = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  stage.addEventListener('pointerdown', e => { if (!M || curP < 0.86 || e.button > 0 || e.target.closest('.glb-card, .glb-dots, a, button')) return; const [x, y] = local(e); drag = { x, y, x0: x, y0: y, id: e.pointerId, moved: false }; sec.classList.add('glb-grab'); });
+  addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) {
+      const [x, y] = local(e), dx = x - drag.x, dy = y - drag.y; drag.x = x; drag.y = y;
+      if (Math.abs(x - drag.x0) + Math.abs(y - drag.y0) > 6) drag.moved = true;
+      spin = (spin - dx * 0.28 + 360) % 360; if (e.pointerType === 'mouse') tilt = Math.max(-45, Math.min(45, tilt + dy * 0.18));
+      return;
+    }
+    if (e.pointerType === 'mouse' && M && curP > 0.86 && sec.contains(e.target)) { const [x, y] = local(e); const i = near(x, y, 16); if (i !== hov) { hov = i; hovUntil = 0; } }
+  }, { passive: true });
+  const up = e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.moved) { const i = near(drag.x0, drag.y0, 26); if (i >= 0) { hov = i; hovUntil = performance.now() / 1000 + 3.5; } } drag = null; sec.classList.remove('glb-grab'); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
   sec.querySelectorAll('.glb-dots button').forEach(b => b.addEventListener('click', () => scrollTo({ top: G.yOf(+b.dataset.go), behavior: 'smooth' })));
 
   if (!M) {                                                     // 움직임 끔: 마지막 장면 한 장으로
@@ -304,9 +336,10 @@
   }
   const frame = now => {
     raf = 0; if (!active) return;
-    const p = prog();
+    const p = prog(); curP = p;
     draw(p, now);                                               // 돌고 오가는 움직임이 있어 계속 그림(보일 때만)
-    sec.querySelectorAll('.glb-dots button').forEach((b, i) => b.classList.toggle('on', Math.abs(STOP[i] - p) < 0.12));
+    let ni = 0; STOP.forEach((v, i) => { if (Math.abs(v - p) < Math.abs(STOP[ni] - p)) ni = i; });
+    sec.querySelectorAll('.glb-dots button').forEach((b, i) => b.classList.toggle('on', i === ni));
     raf = requestAnimationFrame(frame);
   };
   const io = new IntersectionObserver(es => es.forEach(e => { active = e.isIntersecting; if (active && !raf) { size(); raf = requestAnimationFrame(frame); } }), { rootMargin: '40% 0px 40% 0px' });
