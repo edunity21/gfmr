@@ -1,0 +1,112 @@
+/* 2026 아카이브 — 사진이 떠 있는 입체 공간을 스크롤로 걸어 들어간다. 글자는 늘 정면을 본다(기울이지 않음) */
+.arc{position:relative;padding:110px 0 0;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg) 0,#070D18 340px,#070D18 calc(100% - 200px),var(--bg) 100%)}
+.arc-head{position:relative;z-index:2}
+.arc-head h2{font-size:clamp(34px,4.6vw,60px);margin-top:12px}
+.arc-head .ld{font-size:17px;color:var(--sub);max-width:640px;margin-top:16px}
+.arc-track{position:relative;height:calc(var(--n) * 92vh + 100vh);margin-top:40px}
+.arc-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1000px;perspective-origin:50% calc(50% + 26px);contain:layout paint}
+.arc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.arc-world{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.st{position:absolute;inset:0;transform-style:preserve-3d}
+.st-t,.arc .ph{position:absolute;left:50%;top:calc(50% + 26px);visibility:hidden;opacity:0;backface-visibility:hidden}
+.arc .ph{margin:0;width:clamp(210px,27vw,430px);border-radius:14px;overflow:hidden;background:#0B1322;border:1px solid rgba(232,236,244,.1);box-shadow:0 14px 30px rgba(0,0,0,.45);will-change:transform,opacity;pointer-events:auto;cursor:zoom-in}
+.arc .ph img{width:100%;height:auto;display:block}
+.arc .ph.tall{width:clamp(150px,16vw,260px)}
+.arc .ph.wide{width:min(760px,62vw);border-radius:18px;border-color:rgba(224,169,59,.35)}
+.arc .ph::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none}
+
+/* 장면 제목 카드 */
+.st-t{width:min(700px,86vw);padding:30px 34px 28px;border-radius:22px;background:linear-gradient(160deg,rgba(18,28,50,.97),rgba(9,15,29,.97));border:1px solid rgba(232,236,244,.1);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);pointer-events:auto}
+.st-t::before{content:"";position:absolute;left:34px;right:34px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--c)}
+.st-t::after{display:none;content:"";position:absolute;inset:-22% -12%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);opacity:.55;pointer-events:none}
+.st-t .mono b{color:var(--c);font-weight:500;margin-right:8px}
+.st-t h3{font-size:clamp(30px,4.3vw,56px);margin-top:12px}
+.st-big{font-family:Outfit,'IBM Plex Sans KR',sans-serif;font-weight:800;font-size:clamp(52px,8.4vw,112px);line-height:1;color:var(--c);margin-top:14px;letter-spacing:-.03em;word-break:keep-all}
+.st-big.sm{font-size:clamp(40px,5.4vw,74px)}
+.st-d{color:var(--sub);font-size:clamp(15px,1.35vw,18px);margin-top:14px;word-break:keep-all}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.st-chips span{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:999px;padding:5px 12px;font-size:13px;line-height:1.4;color:var(--ink)}
+.st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.st-stats div{border:1px solid rgba(232,236,244,.1);border-radius:14px;padding:12px 12px 10px;background:rgba(255,255,255,.03)}
+.st-stats span{display:block;font-size:12px;color:var(--mute)}
+.st-stats b{display:block;font-family:Outfit,sans-serif;font-size:clamp(20px,2.2vw,28px);margin-top:4px;color:var(--ink);white-space:nowrap}
+.st-stats b i{font-style:normal;color:var(--c);margin:0 4px}
+.st-stats em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--c)}
+
+/* 뮤지컬 넘버 카드 */
+.arc .ph.nb{width:clamp(190px,19vw,270px);padding:20px 20px 18px;background:linear-gradient(160deg,#21163f,#0e1730);border-color:color-mix(in srgb,var(--c) 45%,transparent);cursor:default}
+.ph.nb b{display:block;font-family:Outfit,sans-serif;font-size:30px;line-height:1;color:var(--c)}
+.ph.nb em{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--mute);margin-top:10px}
+.ph.nb strong{display:block;font-size:21px;line-height:1.25;margin-top:6px;word-break:keep-all}
+.ph.nb span{display:block;font-size:12px;color:var(--sub);margin-top:8px}
+
+/* 화면 위 안내 */
+.arc-hud{position:absolute;left:24px;bottom:26px;display:flex;align-items:center;gap:12px;z-index:3;pointer-events:none;padding:6px 14px 6px 10px;border-radius:12px;background:rgba(7,13,24,.72);font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.arc-hud .arc-no{font-family:Outfit,sans-serif;font-size:34px;letter-spacing:0;color:var(--ink);min-width:44px}
+.arc-hud .arc-lab{max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc-bar{position:relative;display:block;width:120px;height:2px;background:rgba(232,236,244,.14)}
+.arc-bar i{position:absolute;inset:0;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+.arc-rail{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:grid;gap:6px;z-index:3}
+.arc-rail button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--mute);font:12px/1.2 'IBM Plex Sans KR',sans-serif}
+.arc-rail button i{display:block;width:8px;height:8px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);transition:transform .25s,background .25s}
+.arc-rail button span{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s;white-space:nowrap;background:rgba(8,14,27,.85);padding:3px 8px;border-radius:6px}
+.arc-rail button:hover span,.arc-rail button:focus-visible span{opacity:1;transform:none}
+.arc-rail button.on i{background:var(--c);transform:scale(1.5)}
+.arc-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;transition:opacity .5s;pointer-events:none;color:var(--sub)}
+.arc-hint::after{content:"";display:block;width:1px;height:26px;margin:8px auto 0;background:linear-gradient(var(--gold),transparent);animation:arcHint 1.6s ease-in-out infinite}
+@keyframes arcHint{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.arc.go .arc-hint{opacity:0}
+.arc .mk{position:absolute;left:0;width:1px;height:1px;pointer-events:none}
+.gd .track .mk{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+
+/* 사진 크게 보기 */
+.arc-lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:70px 20px 40px;background:rgba(5,9,18,.9);cursor:zoom-out}
+.arc-lb[hidden]{display:none}
+.arc-lb img{max-width:min(1200px,94vw);max-height:76vh;width:auto;height:auto;border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.arc-lb p{margin-top:14px;color:var(--sub);font-size:14px;text-align:center}
+.arc-lb .x{position:absolute;top:70px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,236,244,.25);background:rgba(8,14,27,.7);color:var(--ink);font-size:24px;cursor:pointer}
+
+@media (max-width:700px){
+  .arc-track{height:calc(var(--n) * 86vh + 100vh)}
+  .arc-stage{perspective:820px;perspective-origin:50% calc(50% + 20px)}
+  .st-t,.arc .ph{top:calc(50% + 20px)}
+  .st-t{width:90vw;padding:20px 20px 18px;border-radius:18px}
+  .st-t::before{left:20px;right:20px}
+  .st-t h3{font-size:28px;margin-top:10px}
+  .st-big{font-size:52px}
+  .st-d{font-size:14px;margin-top:10px}
+  .st-chips{gap:6px;margin-top:12px}
+  .st-chips span{font-size:12px;padding:4px 10px}
+  .st-stats{gap:6px}
+  .st-stats div{padding:8px 8px 7px}
+  .st-stats span{font-size:11px}
+  .st-stats b{font-size:17px}
+  .arc .ph{width:46vw;border-radius:10px}
+  .arc .ph.tall{width:30vw}
+  .arc .ph.wide{width:80vw}
+  .st-big.sm{font-size:40px}
+  .arc .ph.nb{width:40vw;padding:13px}
+  .ph.nb b{font-size:22px}
+  .ph.nb strong{font-size:15px}
+  .ph.nb span{font-size:10.5px}
+  .arc-hud{left:14px;top:72px;bottom:auto;gap:8px}
+  .arc-hud .arc-no{font-size:24px;min-width:30px}
+  .arc-hud .arc-lab{max-width:46vw;font-size:10.5px}
+  .arc-bar{display:none}
+  .arc-rail{right:auto;left:10px;top:104px;bottom:auto;transform:none;grid-auto-flow:column;gap:0}
+  .arc-rail button{padding:6px 3px}
+  .arc-rail button span{display:none}
+  .arc-hint{bottom:56px}
+}
+
+@media (min-width:701px) and (max-width:900px){.arc-rail{right:auto;left:14px;top:76px;transform:none;grid-auto-flow:column;gap:0}.arc-rail button{padding:6px 3px}.arc-rail button span{display:none}}
+
+/* 움직임 줄이기: 입체 공간 대신 장면별로 차례로 보여 준다 */
+.arc.flat .arc-track{height:auto;margin-top:30px}
+.arc.flat .arc-stage{position:static;height:auto;overflow:visible;perspective:none;contain:none}
+.arc.flat .arc-bg,.arc.flat .arc-hud,.arc.flat .arc-rail,.arc.flat .arc-hint{display:none}
+.arc.flat .arc-world{position:static}
+.arc.flat .st{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:1280px;margin:0 auto 70px;padding:0 24px}
+.arc.flat .st-t,.arc.flat .ph{position:relative;left:auto;top:auto;visibility:visible;opacity:1;transform:none;width:auto}
+.arc.flat .st-t{grid-column:1/-1;width:auto;max-width:760px}
+.arc.flat .ph.wide{grid-column:1/-1;width:auto;max-width:900px}

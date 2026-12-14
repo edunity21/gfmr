@@ -22,43 +22,52 @@
     [42.7, '#b4', 'FRONTIER'],
     [45.8, '#change', '지역에서 세계의 최전선으로'],
     [50.9, '#join', '열 가지 요건'],
-    /* 시그니처송 「지역에서 세계로」 */
-    [56.6, '#p1', '♪ 전주'],
-    [58.6, '#a2', '♪ 작은 교실 창가에 건반 하나 놓고'],
-    [64.8, '#a3', '♪ 흥얼거린 멜로디가 악보로 피어나'],
-    [70.8, '#a4', '♪ 우리가 고친 음 하나, 우리가 지은 노래'],
-    [77.1, '#a5', '♪ 남도의 바람 타고 멀리멀리 퍼져가'],
-    [83.6, '#a6', '♪ 손끝에서 시작된 소리'],
-    [91.1, '#a8', '♪ 이제 세상과 이어져'],
+    /* 시그니처송 「지역에서 세계로」: 1절은 2026 아카이브를 걷고, 두 간주에서는 열 가지 요건을 하나씩 비춘다 */
+    [56.6, '#arc', '♪ 전주 · 2026 아카이브'],
+    [58.6, '#arc .mk@1', '♪ 작은 교실 창가에 건반 하나 놓고'],
+    [64.8, '#arc .mk@2', '♪ 흥얼거린 멜로디가 악보로 피어나'],
+    [70.8, '#arc .mk@3', '♪ 우리가 고친 음 하나, 우리가 지은 노래'],
+    [77.1, '#arc .mk@4', '♪ 남도의 바람 타고 멀리멀리 퍼져가'],
+    [83.6, '#arc .mk@5', '♪ 손끝에서 시작된 소리'],
+    [87.5, '#arc .mk@6', '♪ 손끝에서 시작된 소리'],
+    [91.1, '#arc .mk@7', '♪ 이제 세상과 이어져'],
+    [94.98, '#arc .mk@8', '♪ 이제 세상과 이어져'],
     [99.2, '#p2', '♪ 디지털로 여는 미래 음악교육'],
-    [103.6, '#d2', '♪ 지역에서 세계의 최전선으로'],
-    [108.1, '#b1', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [113.0, '#d2', '♪ 지프머, 우리가 여는 내일'],
-    [121.1, '#b2', '♪ 다도해 파도 소리, 남도의 노랫가락'],
-    [125.6, '#b3', '♪ 세계의 교실과 함께 하나의 곡을 지어'],
-    [130.1, '#b4', '♪ 나누면 커지는 수업, 이어지면 빛나는 꿈'],
-    [134.6, '#join', '♪ 너와 나의 교실이 무대가 되는 시간'],
-    [139.1, '#ci', '♪ 디지털로 잇는 지역과 세계의 소리'],
-    [144.3, '#ci .concept', '♪ 디지털로 여는 미래 음악교육'],
-    [148.3, '#ci .cb@1', '♪ 지역에서 세계의 최전선으로'],
-    [152.3, '#ci .cb@3', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [156.3, '#links', '♪ 지프머, 우리가 여는 내일'],
-    [161.3, '#links .lg@2', '♪ 간주'],
-    [165.0, '#links .lg@4', '♪ 간주'],
+    [103.6, '#d2 .mk@1', '♪ 지역에서 세계의 최전선으로'],
+    [108.1, '#x2', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [113.0, '#b1', '♪ 지프머, 우리가 여는 내일'],
+    [121.1, '#d2 .mk@2', '♪ 다도해 파도 소리, 남도의 노랫가락'],
+    [125.6, '#d2 .mk@3', '♪ 세계의 교실과 함께 하나의 곡을 지어'],
+    [130.1, '#d2 .mk@4', '♪ 나누면 커지는 수업, 이어지면 빛나는 꿈'],
+    [134.6, '#d2 .mk@5', '♪ 너와 나의 교실이 무대가 되는 시간'],
+    [139.1, '#arc .mk@9', '♪ 디지털로 잇는 지역과 세계의 소리'],
+    [144.3, '#arc .mk@10', '♪ 디지털로 여는 미래 음악교육'],
+    [148.3, '#arc .mk@11', '♪ 지역에서 세계의 최전선으로'],
+    [152.3, '#arc .mk@12', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [156.3, '#join .req', '♪ 지프머, 우리가 여는 내일 · 열 가지 요건'],
+    [161.31, '#join .req li@1', '♪ 간주 · 요건 01'],
+    [162.68, '#join .req li@2', '♪ 간주 · 요건 02'],
+    [164.06, '#join .req li@3', '♪ 간주 · 요건 03'],
+    [165.44, '#join .req li@4', '♪ 간주 · 요건 04'],
+    [166.82, '#join .req li@5', '♪ 간주 · 요건 05'],
     [168.6, '#change', '♪ 디프머에서 지프머로'],
     [172.0, '#change .row@2', '♪ 디프머에서 지프머로'],
     [175.3, '#change .row@4', '♪ 어제의 노래가 내일의 길이 돼'],
-    [181.8, '#p2', '♪ 간주'],
-    [185.8, '#d2', '♪ 간주'],
-    [189.8, '#join', '♪ 디지털로 여는 미래 음악교육'],
-    [193.8, '#join .req', '♪ 지역에서 세계의 최전선으로'],
-    [197.8, '#join .join-cta', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [201.8, '#ci', '♪ 지프머, 우리가 여는 내일'],
-    [205.8, '#ci .concept', '♪ 디지털로 여는 미래 음악교육'],
-    [209.8, '#ci .cb@3', '♪ 지역에서 세계의 최전선으로'],
-    [213.8, '#links', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [217.8, '#links .share', '♪ 지프머, 우리가 여는 내일'],
-    [221.8, '.ft', '♪ 지프머, 지역에서 세계로'],
+    [179.74, '#join .req', '♪ 열 가지 요건', 5],
+    [181.6, '#join .req li@6', '♪ 간주 · 요건 06'],
+    [182.95, '#join .req li@7', '♪ 간주 · 요건 07'],
+    [184.31, '#join .req li@8', '♪ 간주 · 요건 08'],
+    [185.68, '#join .req li@9', '♪ 간주 · 요건 09'],
+    [187.04, '#join .req li@10', '♪ 간주 · 요건 10'],
+    [188.4, '#join .req', '♪ 열 가지 요건 모두', 10],
+    [189.8, '#join .join-cta', '♪ 디지털로 여는 미래 음악교육'],
+    [193.8, '#ci', '♪ 지역에서 세계의 최전선으로'],
+    [197.8, '#ci .concept', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [201.8, '#ci .cb@3', '♪ 지프머, 우리가 여는 내일'],
+    [205.8, '#links', '♪ 디지털로 여는 미래 음악교육'],
+    [209.8, '#links .lg@2', '♪ 지역에서 세계의 최전선으로'],
+    [213.8, '#links .share', '♪ 지, 에프, 엠, 알, 함께 노래해'],
+    [217.8, '.ft', '♪ 지프머, 우리가 여는 내일'],
     [226.6, '#top', '♪ 지프머, 지역에서 세계로']
   ];
   /* 시그니처송 박자(초): 킥 드럼을 따라가며 고르게 다듬은 박. 첫 박|이어지는 간격(1/100초) */
@@ -84,9 +93,17 @@
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
     '@media(max-width:700px){html body .osb-float{right:58px!important}.sync{right:12px;bottom:15px;width:38px;height:38px}.sync-tip{right:12px;bottom:66px}}',
     'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
-    '.sync-space{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 1px 1px,rgba(111,168,255,.22) 1px,transparent 0) 0 0/26px 26px,radial-gradient(ellipse at 50% 50%,#0B1830,#03060C 70%)}',
+    '.sync-space{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 50%,#10203d 0,#070d1a 55%,#04070f 100%)}',
     'html.sync-fly .sync-space{opacity:1}',
     'html.sync-fly main,html.sync-fly footer.ft{background:#0B1322;box-shadow:0 0 0 1px rgba(224,169,59,.5),0 0 36px rgba(224,169,59,.16);border-radius:28px}',
+    'html.sync-req .req li{opacity:.3!important;transition:opacity .35s,border-color .35s,box-shadow .35s,background .35s}',
+    'html.sync-req .req li.done{opacity:.68!important}',
+    'html.sync-req .req li.done::before{background:rgba(224,169,59,.16);color:#E0A93B;border-color:#E0A93B}',
+    'html.sync-req .req li.sp{opacity:1!important;background:#14284B;border-color:#E0A93B;box-shadow:0 0 0 2px #E0A93B,0 0 46px rgba(224,169,59,.4)}',
+    'html.sync-req .req li.sp::before{background:#E0A93B;color:#14284B;border-color:#E0A93B}',
+    'html.sync-req .req.ov li{opacity:1!important}',
+    'html.sync-req .req.all li{opacity:1!important;border-color:#E0A93B;box-shadow:0 0 0 1px #E0A93B,0 0 26px rgba(224,169,59,.24)}',
+    'html.sync-req .req.all li::before{background:#E0A93B;color:#14284B;border-color:#E0A93B}',
     '.sync-lens{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 40%,rgba(4,8,18,.78) 100%)}'
   ].join('\n');
   document.head.appendChild(css);
@@ -97,7 +114,7 @@
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16"/><path d="M4 7l3-3 3 3"/><path d="M4 17l3 3 3-3"/><path class="wv" d="M14 9.5a3.5 3.5 0 0 1 0 5"/><path class="wv wv2" d="M17 7a7 7 0 0 1 0 10"/></svg>';
   const tip = document.createElement('div'); tip.className = 'sync-tip'; tip.setAttribute('aria-live', 'polite');
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
-  const space = document.createElement('div'); space.className = 'sync-space'; space.setAttribute('aria-hidden', 'true');
+  const space = document.createElement('canvas'); space.className = 'sync-space'; space.setAttribute('aria-hidden', 'true');
   document.body.prepend(space);
   document.body.append(lens, btn, tip);
 
@@ -147,15 +164,60 @@
   const thump = () => 0.2 * beatEnv();
   const idxAt = t => { let k = 0; for (let i = 0; i < CUES.length; i++) if (CUES[i][0] <= t + LEAD) k = i; return k; };
   /* 카메라 움직임: 화면 전체가 뒤로 물러나(줌아웃) 날아간 뒤, 도착한 곳으로 다가간다(줌인). 기울이거나 뒤집지 않음 */
+  /* 3D 별 공간: 화면이 물러나면 웹페이지 뒤 깊은 공간에서 별이 다가오고, 멀리 건너뛸 때는 빛줄기로 스친다 */
+  const stars = [];
+  const star = far => ({ x: (Math.random() * 2 - 1) * 1.6, y: (Math.random() * 2 - 1) * 1.1, z: far ? 1 : 0.08 + Math.random() * 0.92, c: Math.random() });
+  for (let k = 0; k < 240; k++) stars.push(star(false));
+  let sv = 0, sY = 0, sS = 1, sOn = false, warpV = 0;
+  const sx = space.getContext ? space.getContext('2d') : null;
+  const starsOn = () => { if (sOn || !sx) return; sOn = true; sY = scrollY; sS = cam.s; requestAnimationFrame(starLoop); };
+  const starLoop = () => {
+    if (!html.classList.contains('sync-fly')) { sOn = false; sv = 0; return; }
+    const W = innerWidth, H = innerHeight;
+    if (space.width !== W || space.height !== H) { space.width = W; space.height = H; }
+    const dy = Math.abs(scrollY - sY), ds = Math.abs(cam.s - sS); sY = scrollY; sS = cam.s;
+    const want = 0.0025 + Math.min(0.06, dy * 0.00005 + ds * 0.5 + warpV * 0.05 + beatEnv() * 0.004);
+    sv += (want - sv) * 0.1;
+    sx.clearRect(0, 0, W, H);
+    const f = Math.min(W, H) * 0.55, cx = W / 2, cy = H / 2;
+    sx.lineCap = 'round';
+    for (const st of stars) {
+      const pz = st.z; st.z -= sv;
+      if (st.z <= 0.03) { Object.assign(st, star(true)); continue; }
+      const x = cx + st.x * f / st.z, y = cy + st.y * f / st.z;
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) { Object.assign(st, star(true)); continue; }
+      const a = Math.min(1, (1 - st.z) * 1.4), w = Math.max(0.6, (1 - st.z) * 2.6);
+      sx.strokeStyle = st.c > 0.82 ? `rgba(224,169,59,${a.toFixed(3)})` : `rgba(205,220,255,${(a * 0.9).toFixed(3)})`;
+      sx.lineWidth = w;
+      const px = cx + st.x * f / pz, py = cy + st.y * f / pz;               // 빠를수록 길게 끌리는 빛줄기
+      sx.beginPath(); sx.moveTo(px, py); sx.lineTo(x + (x === px ? 0.01 : 0), y); sx.stroke();
+    }
+    requestAnimationFrame(starLoop);
+  };
+  /* 2027 다섯 장면: 장면마다 머무를 자리 */
+  const docTop = el => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  document.querySelectorAll('.gd').forEach(g => {
+    const tr = g.querySelector('.track'), n = g.querySelectorAll('.ch').length;
+    if (!tr || !n) return;
+    for (let k = 0; k < n; k++) {
+      const m = document.createElement('i'); m.className = 'mk'; m.setAttribute('aria-hidden', 'true');
+      m._y = () => Math.round(docTop(tr) + (tr.offsetHeight - innerHeight) * (k + 0.5) / n);
+      tr.appendChild(m);
+    }
+  });
   const pages = () => [document.querySelector('main'), document.querySelector('footer.ft')].filter(Boolean);
+  const cam = { s: 1, ax: 0, ay: 0 };
   const hd = document.querySelector('.hd');
   const targetY = el => {
+    const maxY = document.documentElement.scrollHeight - innerHeight;
+    if (el._y) return Math.max(0, Math.min(maxY, el._y()));
     let o = (hd ? hd.offsetHeight : 60) + 16;
     const doc = el.closest && el.closest('.doc'), toc = doc && doc.querySelector('.toc');
     if (toc && innerWidth <= 1000 && !el.classList.contains('doc')) o += toc.offsetHeight;
-    const t = el.matches('.part, .sec, .doc') ? (el.querySelector(':scope > .w > .mono, :scope > .w > p.mono') || el) : el;
+    const t = el.matches('.part, .sec, .doc, .arc') ? (el.querySelector(':scope > .w > .mono, :scope > .w > p.mono') || el) : el;
     if (el.id === 'top') return 0;
-    return Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(t.getBoundingClientRect().top + scrollY - o)));
+    const top = (t.getBoundingClientRect().top + scrollY - cam.ay) / cam.s;     // 확대·축소 중이어도 원래 자리
+    return Math.max(0, Math.min(maxY, Math.round(top - o)));
   };
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const easeOut = x => 1 - Math.pow(1 - x, 3);
@@ -166,12 +228,12 @@
   const halt = () => { tok++; };
 
   /* 카메라 상태: 문서 좌표 d가 화면에서 (ax, ay) + s·d 로 보이게. s<1 물러남, s>1 해당 부분 확대 */
-  const cam = { s: 1, ax: 0, ay: 0 };
   let offs = null;                                    // 페이지 위치는 한 번만 재서 매 프레임 레이아웃 계산을 피함
   const setCam = (sc, ax, ay, op = 1, oy = 0) => {
     cam.s = sc; cam.ax = ax; cam.ay = ay;
     const id = Math.abs(sc - 1) < 0.001 && Math.abs(ax) < 0.5 && Math.abs(ay) < 0.5 && op >= 0.999 && !oy;
     html.classList.toggle('sync-fly', sc < 0.999);
+    if (sc < 0.999) starsOn();
     const pgs = pages();
     if (!offs || offs.length !== pgs.length) offs = pgs.map(pg => [pg.offsetLeft, pg.offsetTop]);
     pgs.forEach((pg, i) => {
@@ -185,7 +247,7 @@
   };
   addEventListener('resize', () => { offs = null; });
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
-  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; };
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } };
 
   /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
   const focusOf = el => {
@@ -194,6 +256,9 @@
     if (el.matches('.art')) return el.querySelector('.art-h h3') || el;
     if (el.matches('.gd')) return el.querySelector('.gd-text h2, .gd-text h3') || el.querySelector('.gd-text') || el;
     if (el.matches('.ft')) return el.querySelector('.big') || el;
+    if (el.matches('.arc')) return el.querySelector('.arc-head h2') || el;
+    if (el.matches('.doc')) return el.querySelector('.doc-head h2') || el;
+    if (el.matches('.gd .mk')) { const g = el.closest('.gd'); return g.querySelector('.gd-text .ch.on h3') || g.querySelector('.gd-text') || el; }
     return el;
   };
   const textBox = f => {               // 글자가 실제로 차지한 상자(변형이 걸린 화면 기준)
@@ -233,7 +298,7 @@
   const fly = (el, done, budget) => {
     halt();
     const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
-    if (!M) { land(); if (window.GFMRgoTo) window.GFMRgoTo(el, false); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
+    if (!M) { land(); if (window.GFMRgoTo && !el._y) window.GFMRgoTo(el, false); else scrollTo({ top: y1, behavior: 'instant' }); done && done(); return; }
     // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
     const room = Math.max(900, budget || 2600);
     const zoomMs = room >= 2300 ? Math.min(900, room * 0.3) : 0;
@@ -251,6 +316,7 @@
       if (t < TA) { const k = ease(t / TA); sc = lerp(s0, S, k); const [px, py] = pullback(S); ax = lerp(ax0, px, k); ay = lerp(ay0, py, k); ln = k; }
       else if (t < TA + TB) {
         const k = (t - TA) / TB; ln = 1;
+        warpV = warp ? Math.sin(Math.PI * k) : 0;
         if (warp) {                                         // 먼 거리: 중간을 그리지 않고 건너뜀
           const dir = y1 > y0 ? -1 : 1, D = innerHeight * 0.45;
           if (k < 0.5) { const e = ease(k * 2); oy = dir * D * e; op = 1 - e; if (Math.abs(scrollY - y0) > 1) scrollTo({ top: y0, behavior: 'instant' }); }
@@ -259,27 +325,120 @@
         } else { const e = ease(k); y = y0 + (y1 - y0) * e; scrollTo({ top: Math.round(y), behavior: 'instant' }); sc = S - 0.04 * Math.sin(Math.PI * e); }
         [ax, ay] = pullback(sc);
       }
-      else if (t < TA + TB + TC) { const k = easeOut((t - TA - TB) / TC); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); sc = lerp(S, 1, k); [ax, ay] = pullback(sc); ln = 1 - k; }
+      else if (t < TA + TB + TC) {
+        warpV = 0; const k = easeOut((t - TA - TB) / TC); if (Math.abs(scrollY - y1) > 1) scrollTo({ top: y1, behavior: 'instant' }); sc = lerp(S, 1, k); [ax, ay] = pullback(sc); ln = 1 - k; }
       else {
-        land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo) window.GFMRgoTo(el, false);
-        if (zoomMs && on && pending < 0) { const my = tok; setTimeout(() => { if (my === tok && on && pending < 0) zoomTo(el, zoomMs); }, 120); }
+        land(); flying = false; scrollTo({ top: y1, behavior: 'instant' }); if (window.GFMRgoTo && !el._y && !el.matches('.req li')) window.GFMRgoTo(el, false);
+        after(el, zoomMs);
         done && done(); return false;
       }
       setCam(sc, ax, ay, op, oy);
       lens.style.opacity = Math.min(1, ln + thump()).toFixed(3);
     });
   };
+  /* 도착한 뒤: 아카이브는 박자에 맞춰 공간 속으로 조금씩 다가가고, 요건 목록은 한눈에 담고, 나머지는 제목 확대 */
+  const after = (el, zoomMs) => {
+    if (!on || pending >= 0) return;
+    const my = tok;
+    setTimeout(() => {
+      if (my !== tok || !on || pending >= 0) return;
+      if (el.closest && el.closest('.arc-track')) holdArc();
+      else if (el.matches('.req li')) step(el);
+      else if (el.matches('.req')) overview(el);
+      else if (zoomMs) zoomTo(el, zoomMs);
+    }, 120);
+  };
+  const holdArc = () => {
+    const A = window.GFMRarc; if (!A) return;
+    const t0 = performance.now(), c0 = A.creep;
+    run(now => { const t = now - t0; A.kick = 70 * beatEnv(); A.creep = lerp(c0, 170, ease(Math.min(1, t / 8000))); lens.style.opacity = thump().toFixed(3); });
+  };
+  /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
+  const glide = (el, done, budget) => {
+    halt();
+    const A = window.GFMRarc, y0 = scrollY, y1 = targetY(el);
+    const inGd = !!el.closest('.gd');                                         // 2027 장면은 짧게 넘어가고 제목 확대에 시간을
+    const T = Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
+    const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, c0 = A ? A.creep : 0, k0 = A ? A.kick : 0, zoomed = s0 !== 1 || ax0 || ay0;
+    const t0 = performance.now(); flying = true;
+    run(now => {
+      const t = now - t0, k = Math.min(1, t / T), e = 0.5 - 0.5 * Math.cos(Math.PI * k);
+      scrollTo({ top: Math.round(y0 + (y1 - y0) * e), behavior: 'instant' });
+      const c = easeOut(Math.min(1, t / (T * 0.4)));
+      if (zoomed) setCam(lerp(s0, 1, c), lerp(ax0, 0, c), lerp(ay0, 0, c));
+      if (A) { A.creep = lerp(c0, 0, c); A.kick = lerp(k0, 0, c); }
+      lens.style.opacity = (thump() * 0.6).toFixed(3);
+      if (k >= 1) {
+        land(); flying = false;
+        const rest = (budget || 0) - T;
+        after(el, rest >= 1400 ? Math.min(900, rest * 0.3) : 0);
+        done && done(); return false;
+      }
+    });
+  };
+  /* 지금 화면에서 점 C(문서 좌표)를 가운데로, 배율 sz로 옮긴 뒤 박자에 맞춰 머문다 */
+  const camHold = (C, sz, ms, drift) => {
+    const hh = hd ? hd.offsetHeight : 60, Q = [innerWidth / 2, scrollY + hh + (innerHeight - hh) / 2];
+    const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, t0 = performance.now();
+    run(now => {
+      const t = now - t0, e = easeOut(Math.min(1, t / ms)), hold = Math.max(0, t - ms);
+      const sc = sz * (1 + drift * ease(Math.min(1, hold / 6000))) * (1 + (t > ms ? beatPulse() : 0));
+      setCam(lerp(s0, sc, e), lerp(ax0, Q[0] - sc * C[0], e), lerp(ay0, Q[1] - sc * C[1], e));
+      lens.style.opacity = thump().toFixed(3);
+    });
+  };
+  const docBox = els => {
+    let L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+    els.forEach(x => { const r = x.getBoundingClientRect(); L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+    return { w: (R - L) / cam.s, h: (B - T) / cam.s, C: [((L + R) / 2 - cam.ax) / cam.s, ((T + B) / 2 + scrollY - cam.ay) / cam.s] };
+  };
+  /* 요건 하나를 화면 가운데 크게 */
+  const step = el => {
+    halt();
+    const b = docBox([el]), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    const sz = Math.max(1, Math.min(vw <= 700 ? 1.5 : 2.3, (0.88 * vw) / b.w, (0.34 * vh) / b.h));
+    camHold(b.C, sz, 520, 0.03);
+  };
+  /* 제목과 열 가지 요건을 한 화면에 */
+  const overview = el => {
+    halt();
+    const sec = el.closest('.sec'), h2 = sec && sec.querySelector(':scope > .w > h2');
+    const b = docBox([el, h2].filter(Boolean)), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    const sz = Math.min(1.5, (0.92 * vw) / b.w, (0.88 * vh) / b.h);
+    camHold(b.C, sz, 700, 0.025);
+  };
+  /* 요건 목록의 불빛 상태: 지금 비추는 것(sp), 이미 본 것(done), 모두(all) */
+  const reqList = () => document.querySelector('#join .req');
+  const clearReq = () => { html.classList.remove('sync-req'); const l = reqList(); if (l) { l.classList.remove('all', 'ov'); [...l.children].forEach(x => { x.classList.remove('sp', 'done'); x.style.transitionDelay = ''; }); } };
+  const reqState = (el, mode) => {
+    const l = reqList(); if (!l) return;
+    const lis = [...l.children];
+    if (el.matches('.req li')) {
+      const i = lis.indexOf(el);
+      html.classList.add('sync-req'); l.classList.remove('all', 'ov');
+      lis.forEach((x, j) => { x.classList.remove('lit'); x.style.transitionDelay = ''; x.classList.toggle('sp', j === i); x.classList.toggle('done', j < i); });
+    } else if (el.matches('.req') && mode) {
+      html.classList.add('sync-req'); l.classList.add('ov'); l.classList.toggle('all', mode >= lis.length);
+      lis.forEach((x, j) => { x.classList.remove('lit', 'sp'); x.classList.toggle('done', j < mode); x.style.transitionDelay = mode >= lis.length ? (j * 70) + 'ms' : ''; });
+    } else clearReq();
+  };
+  const nearView = el => { const b = docBox([el]); return b.C[1] > scrollY - innerHeight * 0.2 && b.C[1] < scrollY + innerHeight * 1.2; };
   const pick = sel => { const m = sel.match(/^(.*)@(\d+)$/); return m ? document.querySelectorAll(m[1])[+m[2] - 1] : document.querySelector(sel); };
   const go = (k, first) => {
     const el = pick(CUES[k][1]); if (!el) return;
     cur = k;
     if (flying) { if (k !== flyTo) pending = k; return; }   // 날아가는 중이면 도착한 뒤 이어서
     flyTo = k;
+    reqState(el, CUES[k][3]);
     const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
-    fly(el, () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; }, budget);
+    const fin = () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; };
+    if (M && el.matches('.req li') && nearView(el)) { step(el); fin(); }
+    else if (M && el._y && Math.abs(targetY(el) - scrollY) < innerHeight * 3.2) glide(el, fin, budget);
+    else fly(el, fin, budget);
     if (first) say('오디오 싱크 스크롤', 'ON', 1600);
   };
+  let tickT = 0;
   const tick = () => { if (!on) return; const k = idxAt(audio.currentTime || 0); if (k !== cur) go(k); };
 
   function start() {
@@ -287,9 +446,11 @@
     if (audio.ended || (!core.isPlaying() && audio.duration && audio.currentTime >= audio.duration - 0.5)) { try { audio.currentTime = 0; } catch (e) {} }
     if (!core.isPlaying()) core.play();
     const k = idxAt(audio.currentTime || 0); go(k, true);
+    clearInterval(tickT); tickT = setInterval(tick, 60);   // 간주의 요건처럼 촘촘한 신호도 제때
   }
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
+    clearInterval(tickT); clearReq();
     flying = false; pending = -1; halt();
     if (M && (cam.s !== 1 || cam.ax || cam.ay)) {
       const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, o0 = +lens.style.opacity || 0, t0 = performance.now();

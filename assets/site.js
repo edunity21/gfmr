@@ -580,7 +580,7 @@
     const li = $$('li', el);
     A.animate(li, { scale: [0.7, 1], opacity: [0, 1], y: [40, 0], duration: 900, delay: A.stagger(70, { grid: [2, 5], from: 'center' }), ease: 'outElastic(1, .7)' });
     let k = 0;
-    setTimeout(() => setInterval(() => { li.forEach(x => x.classList.remove('lit')); li[k % li.length].classList.add('lit'); k++; }, 900), 1400);
+    setTimeout(() => setInterval(() => { if (document.documentElement.classList.contains('sync-req')) return; li.forEach(x => x.classList.remove('lit')); li[k % li.length].classList.add('lit'); k++; }, 900), 1400);
   });
   once($$('.join-cta'), el => {
     const em = $('strong em', el), burst = $('.burst', el), st = $('strong', el);
