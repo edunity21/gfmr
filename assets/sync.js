@@ -58,8 +58,28 @@
     [209.8, '#ci .cb@3', '♪ 지역에서 세계의 최전선으로'],
     [213.8, '#links', '♪ 지, 에프, 엠, 알, 함께 노래해'],
     [217.8, '#links .share', '♪ 지프머, 우리가 여는 내일'],
-    [221.8, '.ft', '♪ 지프머, 지역에서 세계로']
+    [221.8, '.ft', '♪ 지프머, 지역에서 세계로'],
+    [226.6, '#top', '♪ 지프머, 지역에서 세계로']
   ];
+  /* 자막: 나레이션은 문장 사이 쉼을 재어 맞춘 시각, 노래는 위 장면표의 가사 */
+  const NARR = [
+    [5.2, '2026년, 디지털미래음악연구회, 디프머.'],
+    [9.93, '전남의 음악 교사 27명이, 23개 학교에서 함께 걸었습니다.'],
+    [15.2, 'AI가 대신 지어 주는 노래가 아니라, 학생이 직접 고쳐 쓰는 노래.'],
+    [20.33, '교사는 플랫폼을 짓고, 학생은 노래를 지었습니다.'],
+    [24.23, '건반 연주는 그 자리에서 악보가 되고,'],
+    [27.03, '교실에서 지은 노래는 영상이 되고, 무대가 되었습니다.'],
+    [31.06, '그리고 2027년.'],
+    [33.2, '디프머는 글로컬선도음악연구회, 지프머로 새롭게 거듭납니다.'],
+    [38.43, '지역의 소리를 디지털로 짓고,'],
+    [40.6, '세계의 교실과 함께 노래하며,'],
+    [42.97, '그 수업을 더 많은 교실과 나눕니다.'],
+    [46.11, '디지털로 여는 미래 음악교육, 지역에서 세계의 최전선으로.'],
+    [51.25, '웹페이지 화면 아래의 열 가지 가운데 하나라도 해당하는 선생님을, 지프머가 기다립니다.'],
+    [56.9, '']
+  ];
+  /* 시그니처송 박자(초): 첫 박|이어지는 간격(1/100초) */
+  const BEATS = (() => { const [a, b] = '5477|46,47,46,48,46,46,47,46,47,46,48,47,47,46,47,44,50,46,48,46,47,46,47,46,43,51,48,47,47,47,47,46,47,47,47,46,48,46,47,46,48,47,47,46,47,47,47,47,47,46,47,47,47,45,49,46,46,47,48,46,46,48,46,48,46,48,47,46,48,46,46,48,46,47,46,47,45,48,47,47,46,48,45,48,46,47,47,47,46,46,47,47,47,46,46,46,49,46,47,47,47,46,47,46,47,47,47,46,46,48,46,47,46,47,46,47,46,47,46,46,47,46,47,46,47,46,47,46,46,47,46,47,46,48,46,47,46,47,46,46,47,46,46,46,46,47,46,47,46,47,46,47,46,46,47,46,47,46,47,46,46,46,47,47,45,47,46,46,47,46,47,46,47,46,46,47,46,47,46,47,46,47,46,45,47,46,47,46,46,46,45,46,47,46,47,46,47,45,45,48,46,47,45,46,47,46,46,46,46,46,45,46,48,47,45,46,47,45,46,47,46,46,46,46,47,45,45,47,47,46,46,47,45,46,43,46,48,47,46,47,45,46,47,46,47,45,46,46,46,45,47,46,47,45,46,47,45,45,47,46,47,45,45,47,46,47,45,46,46,46,45,47,45,45,47,47,46,45,44,47,47,45,47,45,47,45,45,47,45,45,45,46,47,46,45,45,45,46,46,47,45,45,47,45,46,46,45,46,46,45,46,46,45,46,46,46,45,46,46,45,46,46,45,46,45,46,46,45,45,47,45,46,46,45,45,47,45,46,46,45,45,47,45,45,45,47,45,47,45,45,47,45,45,45,47,45,45,47,46,44,46,46,45,46,45,46,47,45,45,46,45,46'.split('|'); let t = +a; const out = [t / 100]; b.split(',').forEach(d => { t += +d; out.push(t / 100); }); return out; })();
   const LEAD = 0.45;   // 소리보다 조금 먼저 움직이기 시작
 
   /* 단추 */
@@ -78,6 +98,11 @@
     '@keyframes sywv{0%,100%{opacity:.35}50%{opacity:1}}',
     '.sync-tip{position:fixed;right:16px;bottom:74px;z-index:46;max-width:min(340px,calc(100vw - 32px));padding:8px 12px;border-radius:10px;background:rgba(11,19,34,.94);color:#E8ECF4;border:1px solid #22304D;font:500 12.5px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;text-align:right}',
     '.sync-tip.on{opacity:1;transform:none}',
+    '.sync-cap{position:fixed;left:50%;bottom:82px;z-index:44;transform:translateX(-50%);max-width:min(900px,92vw);padding:12px 24px;border-radius:16px;background:rgba(8,14,28,.74);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 34px rgba(0,0,0,.35);color:#F2F4F8;font:600 clamp(15px,1.6vw,22px)/1.5 "IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:-.01em;text-align:center;word-break:keep-all;opacity:0;transition:opacity .35s;pointer-events:none}',
+    '.sync-cap.on{opacity:1}',
+    '.sync-cap .ln{display:inline-block}',
+    '.sync-cap .nt{color:#E0A93B;margin-right:.5em;font-weight:700}',
+    '@media(max-width:700px){.sync-cap{bottom:66px;max-width:94vw;padding:9px 14px;font-size:14.5px;border-radius:12px}}',
     '.sync-tip b{color:#E0A93B;font-weight:600;margin-right:6px}',
     '@media(max-width:700px){html body .osb-float{right:58px!important}.sync{right:12px;bottom:15px;width:38px;height:38px}.sync-tip{right:12px;bottom:66px}}',
     'html.rm .sync[aria-pressed=true]::after,html.rm .sync .wv{animation:none}',
@@ -96,7 +121,8 @@
   const lens = document.createElement('div'); lens.className = 'sync-lens'; lens.setAttribute('aria-hidden', 'true');
   const space = document.createElement('div'); space.className = 'sync-space'; space.setAttribute('aria-hidden', 'true');
   document.body.prepend(space);
-  document.body.append(lens, btn, tip);
+  const cap = document.createElement('div'); cap.className = 'sync-cap'; cap.setAttribute('aria-live', 'polite'); cap.innerHTML = '<span class="ln"></span>';
+  document.body.append(lens, cap, btn, tip);
 
   /* 오른쪽 아래 음악 막대와 같은 줄, 그 오른쪽(화면 오른쪽 끝)에 놓기 — 막대는 그만큼 왼쪽으로 */
   const place = () => {
@@ -115,6 +141,38 @@
     tip.innerHTML = ''; if (label) { const b = document.createElement('b'); b.textContent = label; tip.appendChild(b); }
     tip.appendChild(document.createTextNode(msg)); tip.classList.add('on');
     clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), ms || 2600);
+  };
+  /* 지금 나올 자막 */
+  const capAt = t => {
+    if (t < 56.9) { let c = ''; NARR.forEach(([a, x]) => { if (a <= t + 0.05) c = x; }); return c; }
+    let c = ''; CUES.forEach(([a, , x]) => { if (a <= t + 0.1 && a >= 56) c = x; });
+    return /간주|전주/.test(c) ? '' : c;
+  };
+  let capNow = null;
+  const showCap = txt => {
+    if (txt === capNow) return; capNow = txt;
+    const ln = cap.querySelector('.ln');
+    const put = () => {
+      ln.innerHTML = '';
+      if (!txt) { cap.classList.remove('on'); return; }
+      const lyric = txt.charAt(0) === '♪';
+      if (lyric) { const n = document.createElement('span'); n.className = 'nt'; n.textContent = '♪'; ln.appendChild(n); }
+      ln.appendChild(document.createTextNode(lyric ? txt.slice(1).trim() : txt));
+      cap.classList.add('on');
+      if (M && ln.animate) ln.animate([{ opacity: 0, transform: 'translateY(14px)', letterSpacing: '.08em', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', letterSpacing: '-.01em', filter: 'blur(0)' }], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    if (M && ln.animate && ln.textContent) { const a = ln.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { a.cancel(); put(); }; }
+    else put();
+  };
+  /* 박자에 맞춘 가벼운 맥박 */
+  const beatPulse = () => {
+    const t = audio.currentTime || 0;
+    if (t < 56.6 || audio.paused) return 0;
+    let lo = 0, hi = BEATS.length - 1;
+    if (t < BEATS[0]) return 0;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (BEATS[m] <= t) lo = m; else hi = m - 1; }
+    const dt = t - BEATS[lo];
+    return dt < 0.4 ? 0.009 * Math.exp(-dt / 0.1) : 0;
   };
   const idxAt = t => { let k = 0; for (let i = 0; i < CUES.length; i++) if (CUES[i][0] <= t + LEAD) k = i; return k; };
   /* 카메라 움직임: 화면 전체가 뒤로 물러나(줌아웃) 날아간 뒤, 도착한 곳으로 다가간다(줌인). 기울이거나 뒤집지 않음 */
@@ -178,19 +236,20 @@
     if (!r0.width || !r0.height) return;
     const hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
     const w = r0.width / cam.s, h = r0.height / cam.s;                       // 변형 전 크기
-    const sz = Math.min(vw <= 700 ? 1.7 : 2.1, (0.9 * vw) / w, (0.62 * vh) / h);   // 화면을 넘지 않을 만큼만
+    const sz = Math.min(vw <= 700 ? 1.7 : 2.1, (0.86 * vw) / w, (0.6 * vh) / h);   // 화면을 넘지 않을 만큼만
     if (sz < 1.06) return;                                                      // 이미 꽉 찬 제목은 확대하지 않음
-    const t0 = performance.now(), keep = ms + 1800;                          // 확대 후에도 잠시 가운데를 계속 맞춤
-    run(now => {
+    const t0 = performance.now();
+    run(now => {                                                             // 다음 장면이 시작될 때까지 계속
       const t = now - t0, e = easeOut(Math.min(1, t / ms));
       const r = textBox(f);
       // 지금 화면의 상자를 변형 전 문서 좌표로 되돌려 가운데를 구함
       const cx = (r.left + r.width / 2 - cam.ax) / cam.s, cy = (r.top + scrollY + r.height / 2 - cam.ay) / cam.s;
       const qx = vw / 2, qy = scrollY + hh + vh / 2;
-      const sc = lerp(1, sz, e), px = lerp(cx, qx, e), py = lerp(cy + 0, qy, e);
+      const hold = Math.max(0, t - ms);
+      const drift = 1 + 0.035 * ease(Math.min(1, hold / 7000));               // 머무는 동안 천천히 다가감
+      const sc = lerp(1, sz, e) * drift * (1 + beatPulse()), px = lerp(cx, qx, e), py = lerp(cy, qy, e);
       setCam(sc, px - sc * cx, py - sc * cy);
       lens.style.opacity = 0;
-      return t < keep;
     });
   };
 
@@ -201,8 +260,9 @@
     // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
     const room = Math.max(900, budget || 2600);
     const zoomMs = room >= 2300 ? Math.min(900, room * 0.3) : 0;
-    const total = Math.max(800, Math.min(2400, room - zoomMs));
-    const depth = (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900) * (dist < 4 ? 0.4 : 1);
+    const total = Math.max(800, Math.min((el.id === 'top' && (audio.currentTime || 0) > 200) ? 3200 : 2400, room - zoomMs));
+    const finale = el.id === 'top' && (audio.currentTime || 0) > 200;
+    const depth = finale ? 0.68 : (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900) * (dist < 4 ? 0.4 : 1);
     const S = 1 - depth;
     const TA = total * 0.27, TB = total * 0.36, TC = total * 0.37;
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay;
@@ -241,19 +301,20 @@
     const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
     fly(el, () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; }, budget);
-    if (CUES[k][2].indexOf('간주') < 0 && (first || k > 0)) say(CUES[k][2], first ? 'SYNC' : '', 2400);
+    if (first) say('오디오 싱크 스크롤', 'ON', 1600);
   };
-  const tick = () => { if (!on) return; const k = idxAt(audio.currentTime || 0); if (k !== cur) go(k); };
+  const tick = () => { if (!on) return; const t = audio.currentTime || 0; const k = idxAt(t); if (k !== cur) go(k); showCap(capAt(t)); };
 
   function start() {
     on = true; cur = -1; btn.setAttribute('aria-pressed', 'true');
     if (audio.ended || (!core.isPlaying() && audio.duration && audio.currentTime >= audio.duration - 0.5)) { try { audio.currentTime = 0; } catch (e) {} }
     if (!core.isPlaying()) core.play();
     const k = idxAt(audio.currentTime || 0); go(k, true);
+    capNow = null; showCap(capAt(audio.currentTime || 0));
   }
   function stop(msg) {
     on = false; cur = -1; btn.setAttribute('aria-pressed', 'false');
-    flying = false; pending = -1; halt();
+    flying = false; pending = -1; halt(); showCap('');
     if (M && (cam.s !== 1 || cam.ax || cam.ay)) {
       const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, o0 = +lens.style.opacity || 0, t0 = performance.now();
       run(now => { const k = Math.min(1, (now - t0) / 380), e = easeOut(k); setCam(lerp(s0, 1, e), lerp(ax0, 0, e), lerp(ay0, 0, e)); lens.style.opacity = (o0 * (1 - e)).toFixed(3); if (k >= 1) { land(); return false; } });
