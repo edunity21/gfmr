@@ -172,6 +172,7 @@ html.m .ap-go::after{animation:apshine 3.4s ease-in-out infinite}
 
 /* 처음 보일 때(움직임 켬) */
 html.m .rv{opacity:0;transform:translateY(28px)}
+html.m.nofx .ap-main .rv{opacity:1;transform:none}
 
 @media(max-width:900px){
   .ap-hero{padding-top:96px}

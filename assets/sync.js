@@ -68,8 +68,8 @@
     [188.4, '#join .req', '♪ 열 가지 요건 모두', 10],
     [189.8, '#join .join-cta', '♪ 디지털로 여는 미래 음악교육'],
     [192.06, '#join .join-cta', '♪ 참여 신청하기 · 신청서 작성 예시', 'demo'],
-    [215.38, '#links .share', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [217.8, '.ft', '♪ 지프머, 우리가 여는 내일'],
+    [218.12, '#links .share', '♪ 지프머, 우리가 여는 내일'],
+    [222.2, '.ft', '♪ 지프머, 지역에서 세계로'],
     [226.6, '#top', '♪ 지프머, 지역에서 세계로']
   ];
   /* 시그니처송 박자(초): 킥 드럼을 따라가며 고르게 다듬은 박. 첫 박|이어지는 간격(1/100초) */
@@ -217,7 +217,7 @@
   const demoBox = () => {
     if (dm) return dm;
     const box = document.createElement('div'); box.className = 'sync-demo'; box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = '<div class="win"><div class="tb"><i></i><i></i><i></i><span>edunity21.github.io/gfmr/apply.html · 작성 예시</span></div><iframe title="참여 신청서 작성 예시" src="apply.html?demo=sync&v=3" loading="eager"></iframe></div>';
+    box.innerHTML = '<div class="win"><div class="tb"><i></i><i></i><i></i><span>edunity21.github.io/gfmr/apply.html · 작성 예시</span></div><iframe title="참여 신청서 작성 예시" src="apply.html?demo=sync&v=4" loading="eager"></iframe></div>';
     const c = document.createElement('div'); c.className = 'sync-cur';
     c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4L9.6 20z" fill="#fff" stroke="#14284B" stroke-width="1.4" stroke-linejoin="round"/></svg>';
     const r = document.createElement('div'); r.className = 'sync-ring';
@@ -231,12 +231,16 @@
     if (!btn || budget < 9000) return;
     if (dmUsed) { d.frame.src = 'apply.html?demo=sync&r=' + Date.now(); dmUsed = false; await new Promise(r => d.frame.addEventListener('load', r, { once: true })); }
     // 1) 소개 페이지에서 '참여 신청하기'를 누르는 커서
-    const b = btn.getBoundingClientRect(), tx = b.left + b.width * 0.5, ty = b.top + b.height * 0.55;
+    // 화면이 박자에 맞춰 숨 쉬어도 단추를 정확히 누르도록, 단추 자리를 매 프레임 다시 잰다
+    const at = () => { const r = btn.getBoundingClientRect(); return [r.left + r.width * 0.5, r.top + r.height * 0.5]; };
     const sx = innerWidth * 0.78, sy = innerHeight * 0.9;
+    let cx = sx, cy = sy;
     d.cur.classList.add('on');
-    await tween(700, e => { d.cur.style.transform = `translate(${sx + (tx - sx) * e - 4}px,${sy + (ty - sy) * e - 2}px)`; });
+    await tween(700, e => { const [tx, ty] = at(); cx = sx + (tx - sx) * e; cy = sy + (ty - sy) * e; d.cur.style.transform = `translate(${cx - 4}px,${cy - 2}px)`; });
     if (!on) return;
-    d.ring.style.left = tx + 'px'; d.ring.style.top = ty + 'px'; d.ring.classList.remove('go'); void d.ring.offsetWidth; d.ring.classList.add('go');
+    [cx, cy] = at(); d.cur.style.transform = `translate(${cx - 4}px,${cy - 2}px)`;
+    const b = btn.getBoundingClientRect();
+    d.ring.style.left = cx + 'px'; d.ring.style.top = cy + 'px'; d.ring.classList.remove('go'); void d.ring.offsetWidth; d.ring.classList.add('go');
     btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 300);
     await new Promise(r => setTimeout(r, 260));
     d.cur.classList.remove('on');
@@ -255,7 +259,7 @@
     if (!on || !dmOpen) return;
     // 3) 창 안의 신청서에서 시연 시작 — 남은 시간에 맞춰 빠르기 조절
     const rest = budget - 1700 - 900;
-    try { const W = d.frame.contentWindow; if (W && W.GFMR_DEMO) W.GFMR_DEMO.run({ sync: true, scale: Math.max(0.28, Math.min(0.8, rest / 38000)) }); } catch (e) {}
+    try { const W = d.frame.contentWindow; if (W && W.GFMR_DEMO) W.GFMR_DEMO.run({ sync: true, scale: Math.max(0.28, Math.min(0.8, rest / 44000)) }); } catch (e) {}
   }
   function closeDemo(fast) {
     if (!dm || !dmOpen) return;

@@ -73,16 +73,25 @@
   });
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const setPos = (x, y) => { pos = [x, y]; cur.style.transform = `translate(${x - (touch ? 0 : 4)}px,${y - (touch ? 0 : 2)}px)`; };
-  const moveTo = (x, y, ms) => new Promise((res, rej) => {
-    const [x0, y0] = pos, d = Math.hypot(x - x0, y - y0), T = (ms || Math.min(900, 320 + d * 0.7)) * Math.max(SYNC ? 0.35 : 0.55, S);
+  /* 목표(tg)는 [x, y] 또는 그 자리를 돌려주는 함수: 요소가 움직여도 매 프레임 다시 재서 정확히 도착 */
+  const moveTo = (tg, ms) => new Promise((res, rej) => {
+    const at = () => typeof tg === 'function' ? tg() : tg;
+    const [x0, y0] = pos, [x1, y1] = at(), d = Math.hypot(x1 - x0, y1 - y0), T = (ms || Math.min(900, 320 + d * 0.7)) * Math.max(SYNC ? 0.35 : 0.55, S);
     let t = 0, last = performance.now();
-    const f = now => { if (stopped) return rej(new Error('stop')); if (!paused) t += now - last; last = now; const k = Math.min(1, t / T), e = ease(k); setPos(x0 + (x - x0) * e, y0 + (y - y0) * e); if (k < 1) requestAnimationFrame(f); else res(); };
+    const f = now => { if (stopped) return rej(new Error('stop')); if (!paused) t += now - last; last = now; const k = Math.min(1, t / T), e = ease(k), [x, y] = at(); setPos(x0 + (x - x0) * e, y0 + (y - y0) * e); if (k < 1) requestAnimationFrame(f); else res(); };
     requestAnimationFrame(f);
   });
   /* 요소를 화면 가운데로 굴린 뒤 그 위로 커서 이동 */
+  /* 화면에서 가리지 않는 곳: 위쪽 단계 표시줄 아래 ~ 아래쪽 안내 막대 위 */
+  const safe = () => {
+    const pg = document.querySelector('.ap-prog'), pr = pg && getComputedStyle(pg).display !== 'none' ? pg.getBoundingClientRect() : null;
+    const top = Math.max(70, pr && pr.bottom > 0 && pr.bottom < innerHeight / 2 ? pr.bottom + 8 : 70);
+    const bot = bar ? Math.min(innerHeight - 8, bar.getBoundingClientRect().top - 10) : innerHeight - 8;
+    return [top, Math.max(top + 80, bot)];
+  };
   const bring = async (el, block) => {
-    const r = el.getBoundingClientRect();
-    const top = block === 'start' ? r.top + scrollY - 120 : r.top + scrollY - (innerHeight - r.height) / 2 + (SYNC ? 40 : 0);
+    const r = el.getBoundingClientRect(), [t0, b0] = safe();
+    const top = block === 'start' ? r.top + scrollY - t0 - 6 : r.top + scrollY - ((t0 + b0) / 2 - Math.min(r.height, b0 - t0) / 2);
     if (SYNC) {                                  // 싱크 모드: 짧고 일정한 시간에 굴리기
       const y0 = scrollY, y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, top)), T = reduce ? 0 : 380;
       if (Math.abs(y1 - y0) < 2) return;
@@ -93,8 +102,15 @@
     let last = -1, still = 0;
     while (still < 6) { await wait(50); if (Math.abs(scrollY - last) < 1) still++; else still = 0; last = scrollY; }
   };
-  const pointAt = async (el, fx = 0.5, fy = 0.5) => { const r = el.getBoundingClientRect(); await moveTo(r.left + r.width * fx, r.top + r.height * fy); };
-  const click = async () => { ring.style.left = pos[0] + 'px'; ring.style.top = pos[1] + 'px'; ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go'); await wait(260); };
+  const spot = (el, fx = 0.5, fy = 0.5) => () => { const r = el.getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; };
+  const pointAt = async (el, fx, fy) => {
+    const r = el.getBoundingClientRect(), [t0, b0] = safe();
+    if (r.top < t0 || r.bottom > b0) await bring(el);         // 가려져 있으면 먼저 보이는 곳으로
+    await moveTo(spot(el, fx, fy)); setPos(...spot(el, fx, fy)());
+  };
+  const click = async () => {
+    try { const h = document.elementFromPoint(pos[0], pos[1]); (window.__dmClicks = window.__dmClicks || []).push([Math.round(pos[0]), Math.round(pos[1]), h ? (h.id || h.className || h.tagName).toString().slice(0, 30) : '-']); } catch (e) {}
+    ring.style.left = pos[0] + 'px'; ring.style.top = pos[1] + 'px'; ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go'); await wait(260); };
   const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
   /* 글자를 한 자씩 */
   const type = (el, text, per) => new Promise((res, rej) => {   // 화면 빠르기와 상관없이 시간에 맞춰 한 자씩
@@ -111,13 +127,19 @@
     requestAnimationFrame(f);
   });
   const field = k => form.elements[k];
-  const tick = async input => { const lab = input.closest('label'); await bring(lab); await pointAt(lab, 0.12, 0.5); await click(); if (!input.checked) { input.checked = true; fire(input, 'change'); } await wait(350); };
+  const tick = async input => {                          // 네모 칸(.bx)이 있으면 그 칸을, 없으면 칩 가운데를 누름
+    const lab = input.closest('label'), box = lab.querySelector('.bx') || lab;
+    await bring(lab); await pointAt(box); await click();
+    if (!input.checked) { input.checked = true; fire(input, 'change'); }
+    await wait(350);
+  };
 
   async function run(opts) {
     if (on) return; on = true; stopped = false; paused = false;
     opts = opts || {}; SYNC = !!opts.sync; S = opts.scale || 1;
     if (SYNC) { V.proof = '2026 디지털·AI 활용 역량 강화 심화 과정 이수'; V.plan = '지역 민요를 AI로 편곡하는 수업을 함께 만들고 싶어요.'; }
     build(); setPos(innerWidth * 0.5, innerHeight * 0.6);
+    if (SYNC || /[?&]demo=/.test(location.search)) document.documentElement.classList.add('nofx');
     try {
       if (!SYNC) {
         step('시작'); say('신청서를 작성하는 예시를 보여 드립니다.', '화면 속 커서가 대신 채웁니다. 실제로는 아무것도 보내지 않습니다.');
@@ -153,7 +175,7 @@
 
       step('04 동의와 제출'); say('개인정보 수집·이용 안내를 읽고 동의합니다.');
       await bring($('#s4 .ap-h'), 'start'); await wait(1200);
-      const agree = field('agree'); const yes = agree.closest('label'); await bring(yes); await pointAt(yes, 0.06, 0.5); await click();
+      const agree = field('agree'); const yes = agree.closest('label'); await bring(yes); await pointAt(yes.querySelector('.bx') || yes); await click();
       if (!agree.checked) { agree.checked = true; fire(agree, 'change'); }
       await wait(600);
       say('‘참여 신청하기’를 누르면 신청이 접수됩니다.', '시연에서는 실제로 보내지 않고 접수 화면만 보여 드립니다.');

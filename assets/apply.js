@@ -43,11 +43,13 @@
 
   /* 섹션이 보일 때 떠오르기 */
   const seen = new WeakSet();
+  const NOFX = /[?&]demo=/.test(location.search);        // 작성 예시(시연): 커서가 정확히 맞도록 떠오르는 움직임 없이
+  if (NOFX) document.documentElement.classList.add('nofx');
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting || seen.has(e.target)) return;
     seen.add(e.target); io.unobserve(e.target);
     const el = e.target;
-    if (!M) return;
+    if (!M || NOFX) return;
     A.animate(el, { opacity: [0, 1], y: [28, 0], duration: 900, ease: 'outExpo' });
     A.animate($('.n', el), { opacity: [0, 1], y: [24, 0], duration: 900, delay: 150, ease: 'outBack(2)' });
     if (el.id === 's1') A.animate($$('.fld', el), { opacity: [0, 1], y: [22, 0], duration: 800, delay: A.stagger(90, { start: 200 }), ease: 'outQuart' });
