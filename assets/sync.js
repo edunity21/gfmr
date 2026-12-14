@@ -435,7 +435,7 @@
       else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
       else if (el.matches('.req li')) step(el);
       else if (el.matches('.req')) overview(el);
-      else if (el.matches('.sp')) stageView(el);
+      else if (el.matches('.stg-a')) stageView(el);
       else if (zoomMs) zoomTo(el, zoomMs);
     }, 120);
   };
