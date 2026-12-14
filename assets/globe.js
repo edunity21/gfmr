@@ -22,7 +22,7 @@
   const KEY = [[0, 75, 18, 3.3], [0.11, 120, 33, 2.9], [0.19, 127.6, 35.6, 1.55], [0.26, 127.35, 35.02, 1.018], [0.34, 127.35, 35.02, 1.016],
                [0.42, 178, 46, 2.25], [0.49, -122.1, 37.55, 1.066], [0.55, -122.1, 37.55, 1.062],
                [0.63, -52, 53, 2.2], [0.71, 4.6, 52.6, 1.16], [0.77, 4.6, 52.6, 1.15],
-               [0.86, 95, 70, 2.4], [0.94, 175, 77, 3.5], [1, 178, 77, 3.6]];
+               [0.86, 60, 40, 2.6], [0.94, 105, 24, 3.3], [1, 108, 24, 3.35]];
   const STOP = [0.06, 0.3, 0.52, 0.74, 0.96];                   // 장면별 머무는 자리
   const sm = x => x * x * (3 - 2 * x);
   const lerpLon = (a, b, k) => { let d = ((b - a + 540) % 360) - 180; return a + d * k; };
@@ -36,13 +36,15 @@
   };
 
   /* 지도 자료 */
+  const EXC = new Set(['DNK', 'NOR', 'SWE', 'USA']);            // 2026 전남광주 국제교류(북유럽 3개국·미국)
   let GOLD = null; const BK = Array.from({ length: 12 }, () => []);
   let DATA = null;
   fetch('assets/geo/globe.json').then(r => r.json()).then(j => {
     const d = j.d, n = d.length / 2, dots = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const la = d[2 * i] / 10 * D2R, lo = d[2 * i + 1] / 10 * D2R; dots[3 * i] = Math.cos(la) * Math.sin(lo); dots[3 * i + 1] = Math.sin(la); dots[3 * i + 2] = Math.cos(la) * Math.cos(lo); }
     const rings = k => (j[k] || []).map(r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push(v3(r[i + 1] / 1000, r[i] / 1000)); return a; });
-    DATA = { dots, n, k: rings('k'), e: rings('e'), u: rings('u'), c: rings('c') };
+    DATA = { dots, n, k: rings('k'), e: rings('e'), u: rings('u'), c: rings('c'),
+      p: (j.p || []).map(([la, lo, rg, nm, k]) => ({ v: v3(la / 100, lo / 100), rg, nm, k, ex: EXC.has(k) })) };
     GOLD = new Uint8Array(n); for (let i = 0; i < n; i++) GOLD[i] = (i * 2654435761 >>> 0) % 7 === 0 ? 1 : 0;
     dirty = true;
   }).catch(() => {});
@@ -99,14 +101,17 @@
   const arcPt = (a, b, t, h) => { const q = slerp(a, b, t), r = 1 + h * Math.sin(Math.PI * t); return [q[0] * r, q[1] * r, q[2] * r, r]; };
 
   /* 그리기 */
-  let dirty = true, lastP = -1, active = false, raf = 0;
+  let dirty = true, lastP = -1, active = false, raf = 0, spin = 0, lastT = 0;
+  const HL = []; let hlNext = 0;
   const band = (p, a, b, c, d) => Math.max(0, Math.min(1, Math.min((p - a) / Math.max(1e-6, b - a), (d - p) / Math.max(1e-6, d - c))));
   const draw = (p, now) => {
     const t = now / 1000;
     let c = camAt(p);
     const w = 1 - sm(Math.max(0, Math.min(1, (p - 0.08) / 0.1)));
     c = [c[0] + Math.sin(t * 0.18) * 28 * w, c[1] + Math.sin(t * 0.11) * 6 * w, c[2]];   // 우주에서는 천천히 흔들리며 돎
-    c = [c[0], c[1], 1 + (c[2] - 1) * (1 - 0.1 * (G.kick || 0))];                    // 싱크: 박자에 맞춰 살짝 다가감
+    const sw = sm(Math.max(0, Math.min(1, (p - 0.86) / 0.08)));          // 세계 연결망: 지구가 천천히 돌며 모든 협력 국가를 보여 줌
+    if (sw > 0 && M) { spin = (spin + Math.min(0.05, Math.max(0, t - lastT)) * 9 * sw) % 360; } lastT = t;
+    c = [c[0] + spin * sw, c[1], 1 + (c[2] - 1) * (1 - 0.1 * (G.kick || 0))];                    // 싱크: 박자에 맞춰 살짝 다가감
     setCam(c);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     const rLimb = K / Math.sqrt(Dn * Dn - 1);
@@ -198,6 +203,49 @@
           cx.fillStyle = 'rgba(255,240,200,.25)'; cx.beginPath(); cx.arc(r[0], r[1], 9, 0, 6.283); cx.fill();
         }
       });
+    }
+    // 세계 협력 국가 연결망(외교부 수교국 가운데 여행 안전 국가)
+    const nw = Math.max(0, Math.min(1, (p - 0.8) / 0.12));
+    if (nw > 0 && DATA.p.length) {
+      const RC = ['47,179,179', '111,168,255', '123,211,137', '224,169,59', '186,150,255'];
+      if (!DATA.p[0].d) DATA.p.forEach(q => { q.d = Math.acos(Math.max(-1, Math.min(1, S[0] * q.v[0] + S[1] * q.v[1] + S[2] * q.v[2]))); q.h = 0.04 + 0.2 * q.d / Math.PI; });
+      for (let rg = 0; rg < 5; rg++) {
+        cx.lineWidth = 0.9; cx.strokeStyle = `rgba(${RC[rg]},${(0.32 * nw).toFixed(3)})`; cx.beginPath();
+        for (const q of DATA.p) {
+          if (q.rg !== rg || q.k === 'GBR' || q.k === 'DEU') continue;
+          const g = Math.max(0, Math.min(1, (nw * 1.6 - q.d / Math.PI * 0.6))); if (g <= 0) continue;
+          const N = 22; let pen = false;
+          for (let s2 = 0; s2 <= N * g; s2++) { const a3 = arcPt(S, q.v, s2 / N, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
+        }
+        cx.stroke();
+        cx.fillStyle = `rgba(${RC[rg]},${(0.95 * nw).toFixed(3)})`; cx.beginPath();
+        for (const q of DATA.p) { if (q.rg !== rg) continue; const r = proj(q.v[0], q.v[1], q.v[2]); if (!r[3]) continue; cx.moveTo(r[0] + 2.4, r[1]); cx.arc(r[0], r[1], 2.4, 0, 6.283); }
+        cx.fill();
+      }
+      // 실시간으로 오가는 연결: 앞면의 나라를 차례로 비추며 이름과 빛 알갱이
+      if (nw >= 1 && t > hlNext && HL.length < 6) {
+        hlNext = t + 0.42;
+        for (let k = 0; k < 12; k++) { const i = (Math.random() * DATA.p.length) | 0, q = DATA.p[i], r = proj(q.v[0], q.v[1], q.v[2]); if (r[3] && r[2] > 0.45 && !HL.some(h => h.i === i)) { HL.push({ i, t0: t }); break; } }
+      }
+      cx.font = "600 12px 'IBM Plex Sans KR', sans-serif"; cx.textBaseline = 'middle';
+      for (let k = HL.length - 1; k >= 0; k--) {
+        const h = HL[k], a = (t - h.t0) / 2.6; if (a > 1 || nw < 1) { HL.splice(k, 1); continue; }
+        const q = DATA.p[h.i], al = Math.min(1, a * 5) * (1 - Math.max(0, (a - 0.7) / 0.3));
+        cx.lineWidth = 1.8; cx.strokeStyle = `rgba(${RC[q.rg]},${(0.9 * al).toFixed(3)})`; cx.beginPath(); let pen = false;
+        for (let s2 = 0; s2 <= 40; s2++) { const a3 = arcPt(S, q.v, s2 / 40, q.h), r = proj(a3[0], a3[1], a3[2], a3[3]); if (r[3]) { pen ? cx.lineTo(r[0], r[1]) : cx.moveTo(r[0], r[1]); pen = true; } else pen = false; }
+        cx.stroke();
+        const u = Math.min(1, a * 1.5), a3 = arcPt(S, q.v, u, q.h), rd = proj(a3[0], a3[1], a3[2], a3[3]);
+        if (rd[3]) { cx.fillStyle = `rgba(255,236,190,${al.toFixed(3)})`; cx.beginPath(); cx.arc(rd[0], rd[1], 3, 0, 6.283); cx.fill(); }
+        const r = proj(q.v[0], q.v[1], q.v[2]);
+        if (r[3]) { const tw = cx.measureText(q.nm).width; cx.fillStyle = `rgba(8,14,27,${(0.85 * al).toFixed(3)})`; cx.fillRect(r[0] + 7, r[1] - 10, tw + 12, 20);
+          cx.fillStyle = `rgba(255,255,255,${al.toFixed(3)})`; cx.fillText(q.nm, r[0] + 13, r[1]); }
+      }
+      // 2026 전남광주 국제교류 국가(북유럽 3개국·미국)는 늘 이름을 보임
+      for (const q of DATA.p) {
+        if (!q.ex) continue; const r = proj(q.v[0], q.v[1], q.v[2]); if (!r[3] || r[2] < 0.2) continue;
+        cx.strokeStyle = `rgba(224,169,59,${nw.toFixed(3)})`; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(r[0], r[1], 6, 0, 6.283); cx.stroke();
+        cx.fillStyle = `rgba(255,226,154,${nw.toFixed(3)})`; cx.fillText(q.k === 'USA' ? '미국 뉴욕' : q.nm, r[0] + 10, r[1] - 12);
+      }
     }
     // 이름표 위치
     const net = p > 0.86; if (net !== sec._net) { sec._net = net; sec.classList.toggle('glb-net', net); pins.forEach(pn => { pn.w = 0; pn.h = 0; }); }
