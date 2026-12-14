@@ -23,6 +23,7 @@
     [45.8, '#change', '지역에서 세계의 최전선으로'],
     [47.7, '#change .mk@6', '2026에서 2027로 · 다섯 관문'],
     [50.9, '#join', '열 가지 요건'],
+    [52.5, '#join .mk@6', '열 가지 요건 · 둘씩 다섯 관문'],
     /* 시그니처송 「지역에서 세계로」: 1절은 2026 아카이브를 걷고, 두 간주에서는 열 가지 요건을 하나씩 비춘다 */
     [56.6, '#arc', '♪ 전주 · 2026 아카이브'],
     [58.6, '#arc .mk@1', '♪ 작은 교실 창가에 건반 하나 놓고'],
@@ -329,7 +330,7 @@
   };
   addEventListener('resize', () => { offs = null; });
   const pullback = sc => [(1 - sc) * innerWidth / 2, (1 - sc) * (scrollY + innerHeight / 2)];  // 화면 가운데를 축으로
-  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } if (window.GFMRglobe) window.GFMRglobe.kick = 0; if (window.GFMRwalk) window.GFMRwalk.kick = 0; };
+  const land = () => { setCam(1, 0, 0); lens.style.opacity = 0; offs = null; if (window.GFMRarc) { window.GFMRarc.kick = 0; window.GFMRarc.creep = 0; } if (window.GFMRglobe) window.GFMRglobe.kick = 0; (window.GFMRwalks || []).forEach(w => { w.kick = 0; }); };
 
   /* 도착한 장면의 제목을 웹페이지 폭보다 크게 확대해 화면 가운데에 맞춘다 (렌즈·어둡게 하기 없음) */
   const focusOf = el => {
@@ -435,7 +436,7 @@
       if (my !== tok || !on || pending >= 0) return;
       if (el.closest && el.closest('.arc-track')) holdArc(el);
       else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
-      else if (el.matches('.wk') || (el.closest && el.closest('.wk-track'))) holdWalk();
+      else if (el.matches('.wk') || (el.closest && el.closest('.wk-track'))) holdWalk(el);
       else if (el.matches('.req li')) step(el);
       else if (el.matches('.req')) overview(el);
       else if (el.matches('.stg-a')) stageView(el);
@@ -454,7 +455,7 @@
     setTimeout(() => { if (card && on) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); }, 450);
     run(() => { G.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); });
   };
-  const holdWalk = () => { const Wk = window.GFMRwalk; if (!Wk) return; run(() => { Wk.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); }); };   // 「무엇이 달라지나」 복도: 관문 앞에서 박자에 맞춰 살짝 다가섬
+  const holdWalk = el => { const sc = el.closest('.wk'), Wk = sc && sc._wk; if (!Wk) return; run(() => { Wk.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); }); };   // 복도(무엇이 달라지나·회원 모집): 관문 앞에서 박자에 맞춰 살짝 다가섬
   /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
   let glbTok = 0;
   const glide = (el, done, budget) => {
@@ -537,6 +538,7 @@
   const txt = el => { let t = (el ? [...el.childNodes].map(n => n.nodeName === 'BR' ? ' ' : n.textContent).join('') : '').replace(/\s+/g, ' ').trim(); return t.length > 28 ? t.slice(0, 27) + '…' : t; };
   const arFocus = (el, a, b) => { const ar = AR(); if (ar) ar.focus(el, el ? [a || secName(el), b || txt(el)] : null); };
   const pick = sel => { const m = sel.match(/^(.*)@(\d+)$/); return m ? document.querySelectorAll(m[1])[+m[2] - 1] : document.querySelector(sel); };
+  const inWalk = el => { const tr = el.closest && el.closest('.wk-track'); if (!tr) return false; const y0 = docTop(tr); return scrollY > y0 - innerHeight * 0.5 && scrollY < y0 + tr.offsetHeight; };   // 지금 그 복도 안에 있는지
   const go = (k, first) => {
     const el = pick(CUES[k][1]); if (!el) return;
     cur = k;
@@ -555,7 +557,7 @@
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
     const fin = () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; };
     if (M && el.matches('.req li') && nearView(el)) { step(el); fin(); }
-    else if (M && el._y && Math.abs(targetY(el) - scrollY) < innerHeight * 3.2) glide(el, fin, budget);
+    else if (M && el._y && (Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget);
     else fly(el, fin, budget);
     if (first) say('오디오 싱크 스크롤', 'ON', 1600);
   };
