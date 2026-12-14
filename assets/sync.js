@@ -419,6 +419,13 @@
     });
   };
   /* 도착한 뒤: 아카이브는 박자에 맞춰 공간 속으로 조금씩 다가가고, 요건 목록은 한눈에 담고, 나머지는 제목 확대 */
+  const stageView = el => {                                        // 입체 무대(유리판 섹션): 제목과 판 전체를 한 화면에 담고 머묾
+    halt();
+    const h2 = el.querySelector(':scope > .w > h2'), body = el.querySelector(':scope > .w > .cmp');
+    const ar = AR(); if (ar && ar.hold) ar.hold(el);               // 판이 멀리서 차례로 다가옴(depth.js) — 제자리 크기로 되돌린 뒤 잼
+    const b = docBox([h2, body].filter(Boolean)), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    camHold(b.C, Math.min(1.3, (0.92 * vw) / b.w, (0.9 * vh) / b.h), 800, 0.03);
+  };
   const after = (el, zoomMs) => {
     if (!on || pending >= 0) return;
     const my = tok;
@@ -428,6 +435,7 @@
       else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
       else if (el.matches('.req li')) step(el);
       else if (el.matches('.req')) overview(el);
+      else if (el.matches('.sp')) stageView(el);
       else if (zoomMs) zoomTo(el, zoomMs);
     }, 120);
   };

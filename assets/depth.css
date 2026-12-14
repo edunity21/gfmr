@@ -1,7 +1,8 @@
 /* AR · 깊이 레이어 (글자는 기울이지 않음) */
 
 /* 뒤 공간의 먼지 */
-.ar-field{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ar-field,.ar-room{position:fixed;left:-8%;top:-6%;width:116%;height:112%;z-index:-1;pointer-events:none;will-change:translate}
+.ar-room{opacity:0;will-change:translate,opacity}
 
 /* 카드: 깊이마다 다른 시차. 개별 translate/scale 속성을 써서 기존 움직임(transform)과 겹치지 않음 */
 html.m .ar-it{will-change:translate,scale;transition:box-shadow .4s}
@@ -27,3 +28,26 @@ html.rm .holo-base{display:none}
 
 /* 맨 아래 지프머 로고 칩: 떠 있는 판 */
 html.m .ft .logos .chip:not(.ce){box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(224,169,59,.25)}
+
+/* ── 입체 무대(공간 UI): 텍스트 섹션 ──
+   방(원근 격자) 안에 유리판이 떠 있고, 2026(뒤판)은 물러나 있고 2027(앞판)은 앞으로 나와 있다.
+   글자는 늘 정면·또렷하게(겹침·색 번짐 없음). 움직임은 depth.js 가 translate/scale 로만 준다. */
+html.m .sp>.w>h2{text-shadow:0 1px 0 rgba(224,169,59,.55),0 2px 0 rgba(170,125,45,.35),0 20px 30px rgba(0,0,0,.6)}
+html.m .sp .cmp{border-top:0;display:grid;gap:14px}
+html.m .sp .row{border:1px solid rgba(150,180,240,.24);border-radius:18px;padding:22px 48px 22px 26px;
+  background:radial-gradient(560px 100px at 50% 0,rgba(255,255,255,.11),transparent 70%),linear-gradient(180deg,rgba(34,52,96,.9),rgba(13,23,47,.93));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 28px 46px -22px rgba(0,0,0,.8)}
+html.m .sp .row::before{border-radius:inherit}
+html.m .sp .row .was{scale:.97;transform-origin:0 50%}
+html.m .sp .row .now{position:relative;z-index:1;scale:1.03;transform-origin:0 50%;background:none;padding-bottom:0}
+html.m .sp .row .now::after{content:"";position:absolute;inset:-10px -14px;z-index:-1;border-radius:12px;border:1px solid rgba(224,169,59,.45);
+  background:linear-gradient(180deg,rgba(224,169,59,.16),rgba(224,169,59,.05)),rgba(15,25,50,.94);
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.2),0 16px 26px -8px rgba(0,0,0,.85)}
+@media(max-width:760px){
+  html.m .sp .row{padding:18px 20px 22px;gap:16px}
+  html.m .sp .row .now{scale:1;margin:2px 14px 0}
+}
+/* 판·앞판·뒤판은 따로 띄운 층(합성 층)이라 움직여도 다시 그리지 않는다. 제자리(크기 1)에서는 글자가 원래대로 또렷하다 */
+html.m .sp .row,html.m .sp .row .was,html.m .sp .row .now,html.m .sp>.w>h2,html.m .sp>.w>p{will-change:translate,scale,opacity}
+html.m.ar-sync .sp .row{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html.m.ar-sync .sp .row .now::after{box-shadow:inset 0 1px 0 rgba(255,236,190,.2),0 6px 10px -4px rgba(0,0,0,.8)}
