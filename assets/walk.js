@@ -225,7 +225,7 @@
         return { gate: lis[b - 1] ? `${p2(a)} · ${p2(b)}` : p2(a), objs };
       }),
       pos: (nar, W, H) => nar
-        ? { title: [0, -H * 0.085], ra: [0, H * 0.41], rb: [0, H * 0.19], tag: [0, H * 0.41] }   // 위아래로 세울 때는 홀수 번호가 아래, 짝수 번호가 위
+        ? { title: [0, -H * 0.085], ra: [0, H * 0.19], rb: [0, H * 0.41], tag: [0, H * 0.41] }   // 위아래로 세울 때는 읽는 순서대로: 홀수 번호(01)가 위, 짝수 번호(02)가 아래
         : { title: [0, -H * 0.13], ra: [-W * 0.212, H * 0.26], rb: [W * 0.212, H * 0.26], tag: [0, H * 0.26] },
       after: (objs, nar, P) => {
         const cards = objs.filter(o => o.kind === 'ra' || o.kind === 'rb'), box = cards[0].e.parentElement;
@@ -233,7 +233,7 @@
         const base = nar ? 19 : 23; box.style.setProperty('--rf', base + 'px');
         let k = 1; cards.forEach(o => { const t = o.e.lastChild, cs = getComputedStyle(o.e), room = o.e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); k = Math.min(k, room / Math.max(1, t.scrollWidth)); });
         box.style.setProperty('--rf', Math.max(10.5, Math.floor(base * k * 10) / 10) + 'px');
-        objs.forEach(o => { if (o.kind !== 'tag') return; const pr = cards.filter(q => q.st === o.st), low = nar ? pr[0] : pr[pr.length - 1]; o.Y = P[nar ? low.kind : 'ra'][1] + low.e.offsetHeight / 2 + (nar ? 26 : 34); });   // 이름표는 아래쪽 판 바로 밑
+        objs.forEach(o => { if (o.kind !== 'tag') return; const pr = cards.filter(q => q.st === o.st), low = pr[pr.length - 1]; o.Y = P[nar ? low.kind : 'ra'][1] + low.e.offsetHeight / 2 + (nar ? 26 : 34); });   // 이름표는 아래쪽 판 바로 밑
       }
     });
   })();
