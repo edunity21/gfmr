@@ -70,6 +70,13 @@
       const P = cfg.pos(nar, W, H);
       objs.forEach(o => { const q = P[o.kind]; o.X = q[0]; o.Y = q[1]; o.dz = q[2] || 0; });
       if (cfg.after) cfg.after(objs, nar, P);
+      // 제목: 제자리 높이(h0)와, 위에 붙었을 때 글이 차지하는 높이(hp)
+      const T0 = objs[0], te = T0.e, ld = te.querySelector('.ld');
+      te.style.setProperty('--k', nar ? '0.29' : '0.4');
+      te.style.setProperty('--q', '0'); T0.h0 = te.offsetHeight;
+      te.style.setProperty('--q', '1'); T0.hp = ld ? ld.offsetTop + ld.offsetHeight : te.offsetHeight;
+      te.style.setProperty('--q', T0.qs || '0');
+      T0.top1 = nar ? 70 : 74;                                    // 위에 붙는 자리(머리말 바로 아래)
       ready = true; dirty = true;
     };
     addEventListener('resize', layout); addEventListener('load', layout);
@@ -77,18 +84,30 @@
 
     const fog = rz => cl(1.12 - rz / (2.7 * D));                  // 멀수록 흐리게
     const px = v => Math.round(v * dpr) / dpr;
+    let pinQ = 0, titleB = 0;
     const draw = (cam, cx, cy) => {
       // ① 판(글자): 원근에 맞춰 자리·크기만 바꿈(돌리지 않음)
       for (const o of objs) {
+        if (o.kind === 'title') {                                  // 제목은 지나쳐 사라지지 않는다: 걷기 시작하면 조금 작아져 위에 붙고 마지막 카드까지 남음
+          const q0 = cl(cam / (0.42 * D), 0, 1), q = q0 * q0 * (3 - 2 * q0), qs = q.toFixed(3);
+          if (qs !== o.qs) { o.qs = qs; o.e.style.setProperty('--q', qs); }
+          pinQ = q;
+          const top0 = vpy + (o.Y - cy) - o.h0 / 2, x = vpx + (o.X - cx) * (1 - q), y = top0 + (o.top1 - top0) * q;   // 위에 붙으면 흔들리지 않게 가운데 고정
+          titleB = y + o.h0 + (o.hp - o.h0) * q + 8;                // 제목 글의 아래 끝(지금)
+          if (o.vis !== 1) { o.vis = 1; o.e.style.visibility = 'visible'; }
+          o.e.style.transform = `translate(-50%,0) translate(${px(x)}px,${px(y)}px)`;
+          o.e.style.opacity = '1'; o.e.style.zIndex = 150;
+          continue;
+        }
         const c = cam - o.st * D, rz = o.rz ? o.rz(c, D) : o.st * D + o.dz * D - cam, den = F + rz;   // c: 이 관문까지 남은 거리(음수) / 지난 거리(양수)
         let a = 0, s = 0;
-        if (den > F * 0.3 && rz < 3.2 * D) { s = F / den; a = fog(rz) * (s > 1.2 ? cl(1 - (s - 1.2) / 0.75) : 1) * (o.al ? o.al(c, D) : 1); /* 스쳐 지나가는 판은 다음 자리에 서기 전에 다 사라짐(잔상 없음) */ if (o.kind === 'title') a *= cl(1 - (s - 1.02) / 0.9); }
+        if (den > F * 0.3 && rz < 3.2 * D) { s = F / den; a = fog(rz) * (s > 1.2 ? cl(1 - (s - 1.2) / 0.75) : 1) * (o.al ? o.al(c, D) : 1); /* 스쳐 지나가는 판은 다음 자리에 서기 전에 다 사라짐(잔상 없음) */ }
         if (a <= 0.012) { if (o.vis !== 0) { o.vis = 0; o.e.style.visibility = 'hidden'; } continue; }
         if (o.vis !== 1) { o.vis = 1; o.e.style.visibility = 'visible'; }
         const rest = Math.abs(s - 1) < 0.0005, x = vpx + (o.X - cx) * s, y = vpy + (o.Y - cy) * s;
         o.e.style.transform = `translate(-50%,-50%) translate(${rest ? px(x) : x.toFixed(2)}px,${rest ? px(y) : y.toFixed(2)}px) scale(${rest ? 1 : s.toFixed(4)})`;
         o.e.style.opacity = a.toFixed(3); o.e.style.zIndex = Math.round(s * 100);
-        if (o.kind !== 'title') { const tv = cl((s - (o.tmin || 0.46)) / 0.3).toFixed(2); if (tv !== o.tv) { o.tv = tv; o.e.style.setProperty('--t', tv); } }   // 멀리 있는 판은 글자 없이 판만, 다가오면 글자가 떠오름
+        { const tv = cl((s - (o.tmin || 0.46)) / 0.3).toFixed(2); if (tv !== o.tv) { o.tv = tv; o.e.style.setProperty('--t', tv); } }   // 멀리 있는 판은 글자 없이 판만, 다가오면 글자가 떠오름
         if (o.past) { const pv = o.past(c, D); if (pv !== o.pv) { o.pv = pv; o.e.classList.toggle('past', pv); } }
       }
       // ② 복도(바닥 격자와 관문)
@@ -111,6 +130,8 @@
       fx.stroke();
       fx.textAlign = 'center'; fx.textBaseline = 'bottom';
       const tf = cl(cam / (0.45 * D));                             // 제목 자리에서는 문틀을 흐리게, 걷기 시작하면 또렷하게
+      const clipY = pinQ > 0.01 ? (objs[0].top1 + objs[0].hp + 10) * pinQ : 0;   // 위에 붙은 제목 뒤로는 문틀·이름표를 그리지 않음(글자와 겹치지 않게)
+      if (clipY) { fx.save(); fx.beginPath(); fx.rect(0, clipY, W, H - clipY); fx.clip(); }
       for (let i = 1; i <= N + 1; i++) {                           // 관문: 지나갈 문틀(마지막 하나는 나가는 문)
         const rz = i * D - (0.42 + PRE) * D - cam, den = F + rz; if (den < F * 0.26 || rz > 3.3 * D) continue;
         const s = F / den, a = fog(rz) * (s > 1.5 ? cl(1 - (s - 1.5) / 1.6) : 1) * (0.35 + 0.65 * tf); if (a <= 0.01) continue;
@@ -118,8 +139,9 @@
         fx.lineWidth = cl(1.6 * s, 1, 5); fx.strokeStyle = gold ? `rgba(224,169,59,${(a * 0.78).toFixed(3)})` : `rgba(47,179,179,${(a * 0.78).toFixed(3)})`;
         const g = (r - l) * 0.3;                                   // 문틀 위쪽 가운데는 비워 둠(뒤의 글자를 가로지르지 않게)
         fx.beginPath(); fx.moveTo(l, b); fx.lineTo(l, t); fx.lineTo(l + g, t); fx.moveTo(r - g, t); fx.lineTo(r, t); fx.lineTo(r, b); fx.stroke();
-        if (s < 1.6 && tf > 0.05) { fx.fillStyle = gold ? `rgba(255,226,154,${(a * tf).toFixed(3)})` : `rgba(140,225,225,${(a * tf).toFixed(3)})`; fx.font = `600 ${Math.max(9, 15 * s).toFixed(1)}px 'IBM Plex Mono', monospace`; fx.fillText(gold ? cfg.stations[i - 1].gate : cfg.exit, (l + r) / 2, t - 5 * s); }
+        if (s < 1.6 && tf > 0.05 && (pinQ < 0.01 || t - 23 * s > titleB)) { fx.fillStyle = gold ? `rgba(255,226,154,${(a * tf).toFixed(3)})` : `rgba(140,225,225,${(a * tf).toFixed(3)})`; fx.font = `600 ${Math.max(9, 15 * s).toFixed(1)}px 'IBM Plex Mono', monospace`; fx.fillText(gold ? cfg.stations[i - 1].gate : cfg.exit, (l + r) / 2, t - 5 * s); }
       }
+      if (clipY) fx.restore();
     };
 
     /* 매 프레임: 스크롤 → 카메라 */

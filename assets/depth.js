@@ -27,7 +27,7 @@
     { sec: '#join', panels: '.req li, .join-cta', soft: 1, planes: HEAD },
     { sec: '#ci', panels: '.concept .card, .ci .cb', stagger: 1, planes: HEAD },
     { sec: '#links', panels: '.share, .qc', stagger: 1, planes: HEAD },
-    { sec: '.ft', panels: '.logos .chip:not(.ce)', planes: [['.big', -0.8]] }
+    { sec: '.ft', panels: '.logos .chip', planes: [['.big', -0.8]] }
   ];
   const ZS = [0, 0.7, 1.3];                                       // 엇갈리는 판의 깊이
   const stages = [];

@@ -11,12 +11,12 @@
 .wk-space{position:absolute;inset:0;pointer-events:none}
 .wk-o{position:absolute;left:0;top:0;transform-origin:50% 50%;visibility:hidden;box-sizing:border-box}
 
-/* 제목 */
+/* 제목: 걷기 시작하면 조금 작아져 위쪽에 붙고, 마지막 카드까지 그대로 남는다(--q: 0 제자리 → 1 위에 붙음, walk.js 가 정함) */
 .wk-title{width:min(760px,86vw);text-align:center}
 .wk-title .mono{margin:0;color:var(--gold)}
-.wk-title h2{margin:10px 0 0;font-size:clamp(38px,5.4vw,72px);line-height:1.12;text-shadow:0 1px 0 rgba(224,169,59,.55),0 2px 0 rgba(170,125,45,.35),0 20px 30px rgba(0,0,0,.6)}
-.wk-title .ld{margin:16px auto 0;max-width:600px;font-size:17px;line-height:1.7;color:var(--sub);word-break:keep-all}
-.wk-title .wk-hint{margin:22px 0 0;font-family:'IBM Plex Mono','IBM Plex Sans KR',monospace;font-size:12.5px;letter-spacing:.04em;color:#FFE29A}
+.wk-title h2{margin:calc(10px - 4px*var(--q,0)) 0 0;font-size:calc(clamp(38px,5.4vw,72px)*(1 - var(--k,.4)*var(--q,0)));line-height:1.12;text-shadow:0 1px 0 rgba(224,169,59,.55),0 2px 0 rgba(170,125,45,.35),0 20px 30px rgba(0,0,0,.6)}
+.wk-title .ld{margin:calc(16px - 9px*var(--q,0)) auto 0;max-width:600px;font-size:calc(17px - 2.5px*var(--q,0));line-height:1.7;color:var(--sub);word-break:keep-all}
+.wk-title .wk-hint{opacity:calc(1 - 2.4*var(--q,0));margin:22px 0 0;font-family:'IBM Plex Mono','IBM Plex Sans KR',monospace;font-size:12.5px;letter-spacing:.04em;color:#FFE29A}
 
 /* 2026(뒤) · 2027(앞) 판 */
 /* 연도 표는 위, 글은 한 줄·가운데(글자 크기는 walk.js 가 관문마다 두 판 가운데 긴 글에 맞춰 --cf 로 정함) */
@@ -48,7 +48,7 @@
 /* 휴대폰: 위아래로 세움 */
 .wk-stage.nar .wk-was,.wk-stage.nar .wk-now{width:min(440px,92vw);gap:10px;padding:14px 12px 16px;border-radius:16px}
 .wk-stage.nar .wk-ar i{width:40px;height:40px;font-size:18px}
-.wk-stage.nar .wk-title .ld{font-size:15.5px}
+.wk-stage.nar .wk-title .ld{font-size:calc(15.5px - 2px*var(--q,0))}
 .wk-stage.nar .wk-tag{font-size:12px}
 
 /* 관문 점(오른쪽) */

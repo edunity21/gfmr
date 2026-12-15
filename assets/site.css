@@ -169,9 +169,10 @@ dl.nm dt{color:var(--mute)}dl.nm dd{margin:0;font-weight:600;word-break:keep-all
 .ft .logos{gap:12px}
 .ft .logos .chip{display:flex;align-items:center;justify-content:center;width:248px;height:84px;padding:0 18px;background:#fff;border-radius:14px}
 .ft .logos .sg{height:64px;width:auto}
-.ft .logos .ed{width:178px;height:auto}
-@media(min-width:900px){.ft .logos{gap:24px}.ft .logos .chip{width:min(540px,calc((100% - 24px) / 2));height:auto;aspect-ratio:3/1;padding:0 4%;border-radius:22px}.ft .logos .sg{height:80%;width:auto}.ft .logos .ed{width:76%;height:auto}.ft .logos .ce{padding:0 18px}.ft .logos .ce .ed{width:100%}}
-@media(max-width:560px){.ft .logos .chip{width:calc((100% - 12px) / 2);height:68px;padding:0 10px}.ft .logos .sg{height:50px}.ft .logos .ed{width:90%}.ft .logos .ce{padding:0 6px}.ft .logos .ce .ed{width:100%}}
+/* 교육청 로고(국문 시그니처 좌우조합 2)는 옆의 연구회 로고와 한글 글자 크기가 같아 보이도록 맞춘다: 교육청 로고 너비 = 연구회 로고 높이 × 2.42 */
+.ft .logos .ed{width:155px;max-width:100%;height:auto}
+@media(min-width:900px){.ft .logos{gap:24px}.ft .logos .chip{width:min(540px,calc((100% - 24px) / 2));height:auto;aspect-ratio:3/1;padding:0 4%;border-radius:22px}.ft .logos .sg{height:88%;width:auto}.ft .logos .ce{padding:0}.ft .logos .ce .ed{width:71%}}
+@media(max-width:560px){.ft .logos .chip{width:calc((100% - 12px) / 2);height:68px;padding:0 10px}.ft .logos .sg{height:auto;max-height:50px;max-width:100%}.ft .logos .ce{padding:0 6px}.ft .logos .ce .ed{width:121px}}
 
 
 /* ───── 다이얼 장의 '자세히 읽기' ───── */
@@ -626,6 +627,6 @@ html.m .monos div:first-child{animation:glowp 3s ease-in-out infinite}
 @media(max-width:600px){.join-cta .jq img{width:72px;height:72px}}
 
 /* 바닥 로고: 태블릿 구간에서도 두 판을 같은 너비로, 교육청 로고 여백 줄임 */
-@media(min-width:561px) and (max-width:899px){.ft .logos{gap:12px}.ft .logos .chip{width:calc((100% - 12px) / 2);height:96px;padding:0 16px}.ft .logos .sg{height:74px}.ft .logos .ce{padding:0 10px}.ft .logos .ce .ed{width:100%}}
+@media(min-width:561px) and (max-width:899px){.ft .logos{gap:12px}.ft .logos .chip{width:calc((100% - 12px) / 2);height:96px;padding:0 16px}.ft .logos .sg{height:74px}.ft .logos .ce{padding:0 10px}.ft .logos .ce .ed{width:179px}}
 /* 회원 모집 단추: 휴대폰에서는 두 단추씩 나란히, QR은 오른쪽 아래 */
 @media(max-width:600px){.join-cta{gap:10px 10px}.join-cta>.btn{flex:1 1 calc(50% - 5px);justify-content:center;text-align:center;padding-left:8px;padding-right:8px;min-width:0;white-space:nowrap;letter-spacing:0;word-spacing:-.05em;font-size:13px}.join-cta>.btn.y{flex-basis:100%}.join-cta .jq{margin-left:auto}}
