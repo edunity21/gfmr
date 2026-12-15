@@ -20,6 +20,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .logo b{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:.1em;font-size:17px}
 /* 약칭 GFMR은 첫 글자 G만 틸(Glocal = 지구를 도는 틸 궤도). 어두운 바탕이라 밝은 틸을 씀 */
 .logo b i,.gfw i{font-style:normal;color:var(--teal)}
+/* 본문·제목·작은 표지에 나오는 GFMR도 G만 청록(전용 꼬리표 g-t: 다른 선택자에 걸리지 않게). 윤곽선만 있는 큰 배경 글자는 윤곽선만 청록 */
+g-t{color:var(--teal)}
+.big g-t{color:transparent;-webkit-text-stroke-color:rgba(47,179,179,.3)}
 .gfw{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:.1em;margin-right:6px;color:#fff}
 .nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .nav a{flex:none;text-decoration:none;padding:10px 11px;border-radius:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;color:#AEB9CC}

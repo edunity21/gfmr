@@ -22,7 +22,7 @@
       n++;
       const k = Math.floor(to.length * n / steps);
       el.textContent = to.slice(0, k) + to.slice(k).replace(/\S/g, () => GL[Math.floor(Math.random() * 4)]);
-      if (n >= steps) { clearInterval(el._t); el.textContent = to; }
+      if (n >= steps) { clearInterval(el._t); if (to === 'GFMR') el.innerHTML = '<g-t>G</g-t>FMR'; else el.textContent = to; }
     }, 35);
   };
   const scrambleNodes = (root, dur) => {
@@ -178,7 +178,7 @@
     el._t = setInterval(() => {
       n++; const k = Math.floor(to.length * n / steps);
       el.textContent = to.slice(0, k) + to.slice(k).replace(/\S/g, () => GL[Math.floor(Math.random() * 4)]);
-      if (n >= steps) { clearInterval(el._t); el.textContent = to; }
+      if (n >= steps) { clearInterval(el._t); if (to === 'GFMR') el.innerHTML = '<g-t>G</g-t>FMR'; else el.textContent = to; }
     }, 35);
   };
   const once = (els, fn, margin = '0px 0px -10% 0px') => {

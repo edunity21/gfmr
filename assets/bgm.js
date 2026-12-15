@@ -188,7 +188,7 @@
   root.setAttribute('role', 'group'); root.setAttribute('aria-label', '배경음악');
   root.innerHTML =
     '<button type="button" class="osb-play" aria-label="배경음악 재생"></button>' +
-    (MODE === 'float' ? '<span class="osb-lbl">' + LABEL + '</span>' : '') +
+    (MODE === 'float' ? '<span class="osb-lbl">' + LABEL.replace('GFMR', '<g-t>G</g-t>FMR') + '</span>' : '') +
     '<span class="osb-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
     '<button type="button" class="osb-mute" aria-label="음소거"></button>' +
     '<input type="range" min="0" max="100" step="1" aria-label="배경음악 음량">';
