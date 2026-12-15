@@ -323,9 +323,12 @@
     pgs.forEach((pg, i) => {
       if (id) { pg.style.transform = ''; pg.style.transformOrigin = ''; pg.style.willChange = ''; pg.style.opacity = ''; return; }
       pg.style.willChange = 'transform, opacity';
-      pg.style.transformOrigin = '0 0';
-      const tx = ax - (1 - sc) * offs[i][0], ty = ay + oy - (1 - sc) * offs[i][1];
-      pg.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      // 확대 축을 지금 화면 가운데 높이에 둔다. 수만 px 길이의 문서 맨 위를 축으로 두면, 배율을 소수 넷째 자리로 적을 때 생기는
+      // 아주 작은 반올림(0.0001)이 문서 아래쪽 텍스트 섹션에서는 화면 몇 px씩의 떨림(미세동)으로 불어난다. 축이 가까우면 그 오차가 화면 안에서 0에 가깝다.
+      const o2 = Math.round(scrollY + innerHeight / 2 - offs[i][1]);
+      pg.style.transformOrigin = `0px ${o2}px`;
+      const tx = ax - (1 - sc) * offs[i][0], ty = ay + oy - (1 - sc) * (offs[i][1] + o2);
+      pg.style.transform = `translate(${tx.toFixed(3)}px, ${ty.toFixed(3)}px) scale(${sc.toFixed(6)})`;
       pg.style.opacity = op >= 0.999 ? '' : op.toFixed(3);
     });
   };

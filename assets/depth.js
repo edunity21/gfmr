@@ -128,9 +128,10 @@
   let lastY = -1, lvx = 9, lvy = 9, lastTr = '';
   const frame = now => {
     const y = scrollY, vh = innerHeight, vw = innerWidth, mid = y + vh / 2, tt = now / 1000;
-    // 보는 자리: PC는 마우스, 휴대폰은 기울기. 싱크 재생 중·센서 없는 휴대폰은 천천히 떠다님(제목·앞뒤판만)
-    const auto = syncOn || (coarse && !gyro);
-    const wx = auto ? Math.sin(tt * 0.62) * 0.6 : gyro ? gx : tpx, wy = auto ? Math.cos(tt * 0.47) * 0.35 : gyro ? gy : tpy;
+    // 보는 자리: PC는 마우스, 휴대폰은 기울기. 센서 없는 휴대폰은 천천히 떠다님(제목·앞뒤판만)
+    // 오디오 싱크 스크롤 중에는 보는 자리를 가운데에 고정한다 — 카메라가 글을 크게 비추는 동안 제목이 따로 조금씩 움직이면 미세한 떨림으로 보인다
+    const auto = !syncOn && coarse && !gyro;
+    const wx = syncOn ? 0 : auto ? Math.sin(tt * 0.62) * 0.6 : gyro ? gx : tpx, wy = syncOn ? 0 : auto ? Math.cos(tt * 0.47) * 0.35 : gyro ? gy : tpy;
     vx += (wx - vx) * 0.07; vy += (wy - vy) * 0.07;
     const moved = Math.abs(vx - lvx) + Math.abs(vy - lvy) > 0.002, scrolled = y !== lastY || dirty;
     let ra = 0, busy = false;
@@ -152,7 +153,7 @@
           if (!o.on) { o.on = true; o.el.classList.add('stg-live'); }
           let tx = 0, ty = 0, sc = 1, op = 1;
           if (!o.panel) {                                          // 층(제목·앞판·뒤판): 뒤는 보는 쪽으로, 앞은 반대로
-            if (!syncOn || o.z <= -1) { tx = vx * o.z * 12; ty = o.inner ? 0 : vy * o.z * 6 - (syncOn ? 0 : d * o.z * 22); }
+            if (!syncOn) { tx = vx * o.z * 12; ty = o.inner ? 0 : vy * o.z * 6 - d * o.z * 22; }           // 싱크 중에는 제목·앞뒤판도 제자리
           } else if (syncOn) {                                     // 싱크: 카메라가 직접 비추므로 판은 제자리. 도착 연출이 있는 섹션만 멀리서 차례로 다가옴
             if (st.arrive) { const a = st.left ? 1 : st.hold ? 1 - Math.pow(1 - cl((now - st.hold - o.i * 95) / 540, 0, 1), 3) : 0; sc = 0.72 + 0.28 * a; op = a; }
           } else {
@@ -166,7 +167,7 @@
           put(o, tx, ty, sc, op, syncOn && !st.arrive ? 0 : cl(Math.round(5 - d * 8), 1, 9));   // 가까운 판이 먼 판 위로(머리말·목차보다는 아래)
         }
       }
-      for (const f of far) { const d = (f.c - mid) / vh; if (d < -2 || d > 2) continue; f.el.style.translate = `${px(d * 60 + vx * 26)}px ${px(d * 90)}px`; }
+      for (const f of far) { const d = (f.c - mid) / vh; if (d < -2 || d > 2) continue; f.el.style.translate = `${px(d * 60 + (syncOn ? 0 : vx * 26))}px ${px(d * 90)}px`; }
     }
     if (scrolled) drawField();
     if (moved) {                                                   // 방: 가장 먼 층이라 보는 쪽으로 따라옴(싱크 중엔 그대로 둠 — 화면 전체를 매번 다시 합성하지 않게)
@@ -180,7 +181,7 @@
 
   /* ── 오디오 싱크 스크롤과 잇기 ── */
   window.GFMRar = {
-    sync(on) { syncOn = !!on; html.classList.toggle('ar-sync', syncOn); stages.forEach(st => { st.hold = 0; st.left = 0; }); dirty = true; },
+    sync(on) { syncOn = !!on; if (syncOn) { vx = 0; vy = 0; } html.classList.toggle('ar-sync', syncOn); stages.forEach(st => { st.hold = 0; st.left = 0; }); dirty = true; },
     focus(el) { if (!el) stages.forEach(st => { if (st.hold && !st.left) st.left = performance.now(); }); },   // 떠날 때는 판을 그대로 둠
     hold(el) { stages.forEach(st => { if (st.sec !== el || !st.arrive) return; st.hold = performance.now(); st.left = 0; st.objs.forEach(o => { if (o.panel) put(o, 0, 0, 1, 0, 0); }); }); },   // 제자리 크기로 되돌린 뒤 다가오기 시작
     scene() {}, hideFor() {}
