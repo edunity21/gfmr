@@ -13,6 +13,8 @@
 .arc .ph img{width:100%;height:auto;display:block}
 .arc .ph.tall{width:clamp(150px,16vw,260px)}
 .arc .ph.wide{width:min(760px,62vw);border-radius:18px;border-color:rgba(224,169,59,.35)}
+/* 화면 가득 보는 그림(사전·사후 긍정률 그래프): 머리말과 아래 표시줄 사이에 꽉 차게. 글자를 읽어야 하는 그림이라 크게 */
+.arc .ph.wide.full{top:calc(50% - 14px);width:min(92vw,calc((100vh - 180px)*1.351));width:min(92vw,calc((100svh - 180px)*1.351))}   /* 위 머리말과 아래 장면 번호 표시 사이 한가운데 */
 .arc .ph::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none}
 
 /* 장면 제목 카드 */
@@ -84,6 +86,7 @@
   .arc .ph{width:46vw;border-radius:10px}
   .arc .ph.tall{width:30vw}
   .arc .ph.wide{width:80vw}
+  .arc .ph.wide.full{width:94vw;top:calc(50% + 20px)}
   .st-big.sm{font-size:40px}
   .arc .ph.nb{width:40vw;padding:13px}
   .ph.nb b{font-size:22px}
@@ -110,3 +113,4 @@
 .arc.flat .st-t,.arc.flat .ph{position:relative;left:auto;top:auto;visibility:visible;opacity:1;transform:none;width:auto}
 .arc.flat .st-t{grid-column:1/-1;width:auto;max-width:760px}
 .arc.flat .ph.wide{grid-column:1/-1;width:auto;max-width:900px}
+.arc.flat .ph.wide.full{top:auto;width:auto}

@@ -33,7 +33,7 @@
   const items = [];
   sts.forEach((st, i) => st.querySelectorAll('[data-z]').forEach((el, j) => {
     const x = parseFloat(el.style.getPropertyValue('--x')) || 0, y = parseFloat(el.style.getPropertyValue('--y')) || 0;
-    items.push({ el, i, im: el.querySelector('img[data-src]'), t: el.classList.contains('st-t'), wide: el.classList.contains('wide'), wz: -i * D + (+el.dataset.z || 0), x, y, ph: (i * 7 + j * 13) % 10, vis: false, key: '' });
+    items.push({ el, i, im: el.querySelector('img[data-src]'), t: el.classList.contains('st-t'), wide: el.classList.contains('wide'), full: el.classList.contains('full'), wz: -i * D + (+el.dataset.z || 0), x, y, ph: (i * 7 + j * 13) % 10, vis: false, key: '' });
   }));
 
   const hud = { no: sec.querySelector('.arc-no'), lab: sec.querySelector('.arc-lab'), bar: sec.querySelector('.arc-bar i') };
@@ -112,6 +112,7 @@
       if (it.im && rz > -6000) { load(it.im); it.im = null; }      // 카메라가 두세 장면 앞까지 오면 불러오기
       let o;
       if (it.t) o = Math.min(1, (rz + 1900) / 900) * Math.min(1, (560 - rz) / 380);
+      else if (it.full) o = Math.min(1, (rz + 800) / 260) * Math.min(1, (420 - rz) / 300);   // 화면 가득 보는 그림: 장면 제목이 물러난 뒤에 나타남(제목 판 뒤로 비치지 않게)
       else if (it.wide) o = Math.min(1, (rz + 2600) / 1100) * Math.min(1, (420 - rz) / 300);
       else o = Math.min(1, (rz + 2700) / 1100) * Math.min(1, (persp * 0.66 - rz) / 340);
       if (o <= 0.002) { if (it.vis) { it.el.style.visibility = 'hidden'; it.el.style.opacity = '0'; it.vis = false; } continue; }

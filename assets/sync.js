@@ -62,10 +62,11 @@
     [164.06, '#join .req li@3', '♪ 간주 · 요건 03'],
     [165.44, '#join .req li@4', '♪ 간주 · 요건 04'],
     [166.82, '#join .req li@5', '♪ 간주 · 요건 05'],
-    [168.6, '#arc .mk@21', '♪ 디프머에서 지프머로 · 숫자로 본 변화'],
-    [172.0, '#arc .mk@22', '♪ 디프머에서 지프머로 · 사전·사후 긍정률'],
-    [175.3, '#change', '♪ 어제의 노래가 내일의 길이 돼'],
-    [176.97, '#change .mk@4', '♪ 내일의 길이 돼 · 이름·연구의 축·회원'],
+    /* 사전·사후 긍정률 그래프는 글자를 읽어야 하므로 화면 가득, 4초 넘게 머문다(빨리 다가가서 오래 보여 줌).
+       다섯째 값: { fly: 날아가는 시간, glide: 미끄러져 가는 시간 } (ms) — 없으면 남은 시간에 맞춰 정함 */
+    [168.6, '#arc .mk@21', '♪ 디프머에서 지프머로 · 숫자로 본 변화', 0, { fly: 1500 }],
+    [171.42, '#arc .mk@22', '♪ 디프머에서 지프머로 · 사전·사후 긍정률', 0, { glide: 1200 }],
+    [176.97, '#change .mk@2', '♪ 어제의 노래가 내일의 길이 돼 · 2026 디프머 → 2027 지프머', 0, { fly: 1300 }],
     [179.74, '#join .req', '♪ 열 가지 요건', 5],
     [181.6, '#join .req li@6', '♪ 간주 · 요건 06'],
     [182.95, '#join .req li@7', '♪ 간주 · 요건 07'],
@@ -383,7 +384,7 @@
     });
   };
 
-  const fly = (el, done, budget) => {
+  const fly = (el, done, budget, ms) => {
     glbTok++;
     halt(); arFocus(null);
     const y0 = scrollY, y1 = targetY(el), dist = Math.abs(y1 - y0);
@@ -391,7 +392,7 @@
     // 다음 문장까지 남은 시간 안에: 날아가기(물러남·이동·다가감) + 남으면 제목 확대
     const room = Math.max(900, budget || 2600);
     const zoomMs = room >= 2300 ? Math.min(900, room * 0.3) : 0;
-    const total = Math.max(800, Math.min((el.id === 'top' && (audio.currentTime || 0) > 200) ? 3200 : 2400, room - zoomMs));
+    const total = ms || Math.max(800, Math.min((el.id === 'top' && (audio.currentTime || 0) > 200) ? 3200 : 2400, room - zoomMs));
     const finale = el.id === 'top' && (audio.currentTime || 0) > 200;
     const depth = finale ? 0.68 : (innerWidth <= 700 ? 0.28 : 0.38) * Math.min(1, total / 1900) * (dist < 4 ? 0.4 : 1);
     const S = 1 - depth;
@@ -451,7 +452,8 @@
     const A = window.GFMRarc; if (!A) return;
     if (el && el.dataset) { const st = document.querySelectorAll('#arc .st')[Math.round(+el.dataset.st)], t = st && st.querySelector('.st-t'); if (t) arFocus(t, '2026 아카이브', txt(t.querySelector('h3'))); }
     const t0 = performance.now(), c0 = A.creep;
-    run(now => { const t = now - t0; A.kick = 70 * beatEnv(); A.creep = lerp(c0, 170, ease(Math.min(1, t / 8000))); lens.style.opacity = thump().toFixed(3); });
+    const cr = +(el && el.dataset && el.dataset.creep) || 170, kk = +(el && el.dataset && el.dataset.kick) || 70;   // 읽어야 하는 그림 앞에서는 덜 다가가고 덜 튕김
+    run(now => { const t = now - t0; A.kick = kk * beatEnv(); A.creep = lerp(c0, cr, ease(Math.min(1, t / 8000))); lens.style.opacity = thump().toFixed(3); });
   };
   const holdGlobe = el => {
     const G = window.GFMRglobe; if (!G) return;
@@ -462,11 +464,11 @@
   const holdWalk = el => { const sc = el.closest('.wk'), Wk = sc && sc._wk; if (!Wk) return; run(() => { Wk.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); }); };   // 복도(무엇이 달라지나·회원 모집): 관문 앞에서 박자에 맞춰 살짝 다가섬
   /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
   let glbTok = 0;
-  const glide = (el, done, budget) => {
+  const glide = (el, done, budget, ms) => {
     halt(); arFocus(null);
     const A = window.GFMRarc, y0 = scrollY, y1 = targetY(el);
     const inGd = !!el.closest('.gd');                                         // 2027 장면은 짧게 넘어가고 제목 확대에 시간을
-    const T = Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
+    const T = ms || Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, c0 = A ? A.creep : 0, k0 = A ? A.kick : 0, zoomed = s0 !== 1 || ax0 || ay0;
     const gTok = ++glbTok;                                                     // 지구본: 날아가는 도중 카드가 떠오를 때 조준
     if (el.closest('.glb-track')) setTimeout(() => { if (on && gTok === glbTok) { const card = document.querySelectorAll('#globe .glb-card')[+el.dataset.st]; if (card) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); } }, T * 0.62);
@@ -559,10 +561,11 @@
     reqState(el, CUES[k][3]);
     const next = CUES[k + 1] ? CUES[k + 1][0] - LEAD : Infinity;
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
+    const opt = CUES[k][4] || {};
     const fin = () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; };
     if (M && el.matches('.req li') && nearView(el)) { step(el); fin(); }
-    else if (M && el._y && (Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget);
-    else fly(el, fin, budget);
+    else if (M && el._y && (Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget, opt.glide);
+    else fly(el, fin, budget, opt.fly);
     if (first) say('오디오 싱크 스크롤', 'ON', 1600);
   };
   let tickT = 0;
