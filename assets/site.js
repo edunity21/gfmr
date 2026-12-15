@@ -610,7 +610,10 @@
       b.innerHTML = b._orig;
       const sp = A.splitText(b, { chars: true });
       A.animate(sp.chars, { y: [0, -14, 0], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
-      A.animate(sp.chars, { color: ['#E8ECF4', '#E0A93B', '#E8ECF4'], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
+      // 물결이 지나갈 때 다른 글자는 흰색 → 금색, 첫 글자 G만 흰색 → 청록으로 바뀐다(박자는 같음)
+      const gch = sp.chars.find(c => c.closest('g-t')) || sp.chars[0];
+      A.animate(gch, { color: ['#E8ECF4', '#2FB3B3', '#E8ECF4'], duration: 1600, loop: true, loopDelay: 1200, ease: 'inOutSine' });
+      A.animate(sp.chars.filter(c => c !== gch), { color: ['#E8ECF4', '#E0A93B', '#E8ECF4'], duration: 1600, delay: A.stagger(60, { start: 60 }), loop: true, loopDelay: 1200, ease: 'inOutSine' });
     }, 1000);
   });
   once($$('.ft .logos'), el => A.animate($$('.chip', el), { scale: [0.6, 1], y: [30, 0], opacity: [0, 1], duration: 900, delay: A.stagger(140), ease: 'outElastic(1, .6)' }));
