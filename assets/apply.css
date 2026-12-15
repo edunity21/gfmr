@@ -239,8 +239,8 @@ html.m .ap-up .ic svg path:nth-child(2),html.m .ap-up .ic svg path:nth-child(3){
   .ap .ft .logos .chip:first-child{height:96px}.ap .ft .logos .sg{height:82px}
   .ap .ft .logos .chip.ce{height:66px;padding:0 22px}
 }
-/* 교육청 로고(국문 시그니처 좌우조합 2): 옆·위의 연구회 로고와 한글 글자 크기가 같아 보이도록(너비 = 연구회 로고 높이 × 2.42) */
-.ap-brand .ce .ed{width:213px;max-width:100%}
-@media(max-width:899px){.ap .ft .logos .chip.ce .ed{width:218px;max-width:100%}}
-@media(max-width:600px){.ap-brand .ce .ed,.ap .ft .logos .chip.ce .ed{width:198px}}
+/* 교육청 로고(국문 시그니처 좌우조합 2): 옆·위의 연구회 로고와 가로 폭을 같게(너비 = 연구회 로고 높이 × 2.894) */
+.ap-brand .ce .ed{width:255px;max-width:100%}
+@media(max-width:899px){.ap .ft .logos .chip.ce .ed{width:260px;max-width:100%}}
+@media(max-width:600px){.ap-brand .ce .ed,.ap .ft .logos .chip.ce .ed{width:237px}}
 .ap .ft .logos .sg{max-height:none}
