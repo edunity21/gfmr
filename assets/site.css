@@ -49,9 +49,11 @@ html.m .orbit{animation:spin 14s linear infinite}
 html.m .dial .ticks{animation:spin 90s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:56px}
-.stats div{background:var(--bg2);padding:18px 16px}
+.stats div{background:var(--bg2);padding:18px 10px;text-align:center}
 .stats b{display:block;font-family:Outfit,sans-serif;font-size:clamp(28px,3vw,40px);line-height:1;color:var(--ink)}
-.stats span{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+/* 숫자 아래 이름표: 가운데 정렬, 낱말 단위로만 줄을 바꿈(글자 하나만 다음 줄로 떨어지지 않게). 여섯 칸일 때는 낱말마다 줄을 바꿔 모두 두 줄로 가지런히 */
+.stats span{display:block;margin:8px auto 0;font-size:13px;line-height:1.35;color:var(--mute);word-break:keep-all;text-wrap:balance}
+@media(min-width:901px){.stats span{width:min-content}}
 @media(max-width:900px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero .dial{order:-1;max-width:min(82vw,420px)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* PART 띠 */
