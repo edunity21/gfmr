@@ -20,12 +20,13 @@
     [38.1, '#b2', 'LOCAL'],
     [40.3, '#b3', 'GLOBAL'],
     [42.7, '#b4', 'FRONTIER'],
-    [45.8, '#change', '지역에서 세계의 최전선으로'],
-    [47.7, '#change .mk@6', '2026에서 2027로 · 다섯 관문'],
-    [50.9, '#join', '열 가지 요건'],
-    [52.5, '#join .mk@6', '열 가지 요건 · 둘씩 다섯 관문'],
+    /* 두 복도는 차분하게 걷는다: 관문(카드 한 묶음)마다 1초 넘게. lin: 관문마다 같은 시간을 주고 관문 앞에서 느리게 머묾(가운데 관문이 휙 지나가지 않게).
+       그만큼 시간을 쓰려고 앞 장면(FRONTIER)에서 0.8초를 가져오고, 노래 전주에 아카이브 머리말로 가던 큐를 뺐다(첫 장면에 닿는 때는 그대로) */
+    [45.0, '#change', '지역에서 세계의 최전선으로', 0, { glide: 900, fly: 1000 }],
+    [46.15, '#change .mk@6', '2026에서 2027로 · 다섯 관문', 0, { glide: 5500, lin: 1 }],
+    [51.75, '#join', '열 가지 요건', 0, { glide: 850, fly: 1000 }],
+    [52.85, '#join .mk@6', '열 가지 요건 · 둘씩 다섯 관문', 0, { glide: 5600, lin: 1 }],
     /* 시그니처송 「지역에서 세계로」: 1절은 2026 아카이브를 걷고, 두 간주에서는 열 가지 요건을 하나씩 비춘다 */
-    [56.6, '#arc', '♪ 전주 · 2026 아카이브'],
     [58.6, '#arc .mk@1', '♪ 작은 교실 창가에 건반 하나 놓고'],
     [61.73, '#arc .mk@2', '♪ 작은 교실 창가에 건반 하나 놓고'],
     [64.8, '#arc .mk@3', '♪ 흥얼거린 멜로디가 악보로 피어나'],
@@ -464,18 +465,26 @@
   const holdWalk = el => { const sc = el.closest('.wk'), Wk = sc && sc._wk; if (!Wk) return; run(() => { Wk.kick = beatEnv(); lens.style.opacity = thump().toFixed(3); }); };   // 복도(무엇이 달라지나·회원 모집): 관문 앞에서 박자에 맞춰 살짝 다가섬
   /* 가까운 장면 사이는 물러나지 않고 스크롤로 미끄러진다: 아카이브에서는 카메라가 사진 사이를 걸어 들어간다 */
   let glbTok = 0;
-  const glide = (el, done, budget, ms) => {
+  const glide = (el, done, budget, ms, lin) => {
     halt(); arFocus(null);
     const A = window.GFMRarc, y0 = scrollY, y1 = targetY(el);
     const inGd = !!el.closest('.gd');                                         // 2027 장면은 짧게 넘어가고 제목 확대에 시간을
     const T = ms || Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, c0 = A ? A.creep : 0, k0 = A ? A.kick : 0, zoomed = s0 !== 1 || ax0 || ay0;
+    // lin(복도를 차분히 걷기): 지나는 관문마다 같은 시간을 주고, 관문 앞에서는 느리게 머물다가 사이에서만 조금 빨리 걷는다(멈추지는 않음)
+    let at = null;
+    if (lin && el.parentNode) {
+      const lo = Math.min(y0, y1) + 2, hi = Math.max(y0, y1) - 2;
+      const way = [...el.parentNode.querySelectorAll(':scope > .mk')].map(m => m._y ? m._y() : NaN).filter(y => y > lo && y < hi).sort((a, b) => (y1 > y0 ? a - b : b - a));
+      const P = [y0, ...way, y1], n = P.length - 1;
+      at = k => { const q = Math.min(n - 1e-6, k * n), i = Math.floor(q), f = q - i, es = f - 0.85 * Math.sin(2 * Math.PI * f) / (2 * Math.PI); return P[i] + (P[i + 1] - P[i]) * es; };
+    }
     const gTok = ++glbTok;                                                     // 지구본: 날아가는 도중 카드가 떠오를 때 조준
     if (el.closest('.glb-track')) setTimeout(() => { if (on && gTok === glbTok) { const card = document.querySelectorAll('#globe .glb-card')[+el.dataset.st]; if (card) arFocus(card, '글로컬 지구본', txt(card.querySelector('h3'))); } }, T * 0.62);
     const t0 = performance.now(); flying = true;
     run(now => {
       const t = now - t0, k = Math.min(1, t / T), e = 0.5 - 0.5 * Math.cos(Math.PI * k);
-      scrollTo({ top: Math.round(y0 + (y1 - y0) * e), behavior: 'instant' });
+      scrollTo({ top: Math.round(at ? at(k) : y0 + (y1 - y0) * e), behavior: 'instant' });
       const c = easeOut(Math.min(1, t / (T * 0.4)));
       if (zoomed) setCam(lerp(s0, 1, c), lerp(ax0, 0, c), lerp(ay0, 0, c));
       if (A) { A.creep = lerp(c0, 0, c); A.kick = lerp(k0, 0, c); }
@@ -564,7 +573,7 @@
     const opt = CUES[k][4] || {};
     const fin = () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; };
     if (M && el.matches('.req li') && nearView(el)) { step(el); fin(); }
-    else if (M && el._y && (Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget, opt.glide);
+    else if (M && el._y && (Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget, opt.glide, opt.lin);
     else fly(el, fin, budget, opt.fly);
     if (first) say('오디오 싱크 스크롤', 'ON', 1600);
   };
