@@ -21,7 +21,7 @@
      planes: [선택자, 깊이] — 음수는 앞(보는 쪽과 반대로 움직임), 양수는 뒤 */
   const HEAD = [['.w > .mono', 0.5], ['.w > h2', -1], ['.w > .ld', 0.3]];
   const CFG = [
-    { sec: '.hero', panels: '.stats > div', stagger: 1, enter: 0, planes: [['.hero-k', 0.5], ['.ht', -1], ['.w > div > .ld', 0.3], ['.cta', -0.5], ['.dial', -1.3]] },
+    { sec: '.hero', panels: '.stats > div', enter: 0, planes: [['.hero-k', 0.5], ['.ht', -1], ['.w > div > .ld', 0.3], ['.cta', -0.5], ['.dial', -1.3]] },
     { sec: '.part', planes: [['.w > .mono', 0.5], ['.w > h2', -1], ['.w > .d', 0.3]] },
     { sec: '.doc', room: 0.55, panels: '.card, .fig, .ba > div, .quote, .mstep', stagger: 1, planes: [['.doc-head > .mono', 0.5], ['.doc-head > h2', -1], ['.doc-head > .ld', 0.3], ['.art-h h3', -0.6]] },
     { sec: '#join', panels: '.req li, .join-cta', soft: 1, planes: HEAD },
