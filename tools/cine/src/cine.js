@@ -13,7 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const eOut = x => 1 - Math.pow(1 - clamp(x), 3);
 const DEG = Math.PI / 180;
 
-const T0 = 30.1, T1 = 46.2;
+const T0 = 0, T1 = 46.2;      // T1은 지금까지 만든 곳까지. 막을 더할 때마다 늘린다
 const C = { bg: 0x0B1322, ivory: 0xF7F4EC, teal: 0x2FB3B3, gold: 0xE0A93B, blue: 0x6FA8FF };
 const LAT0 = 34.95, LON0 = 127.45, R = 30;                    // 전남 동부가 지구본의 정면
 const CITY = [[34.950, 127.487, 9], [34.760, 127.662, 6], [34.940, 127.696, 4], [34.771, 127.080, 2], [35.282, 127.292, 1], [35.064, 126.986, 1]];
@@ -242,14 +242,15 @@ const sun = (() => {
 
 /* ── 떠 있는 구(애드벌룬처럼): 빛을 받아 둥글게 보이고, 줄에 매여 천천히 흔들린다 ── */
 const balGeo = new THREE.SphereGeometry(1, 56, 40), knotGeo = new THREE.ConeGeometry(0.13, 0.26, 16);
-const balMat = color => new THREE.ShaderMaterial({
-  transparent: true, uniforms: { uCol: { value: new THREE.Color(color) }, uA: { value: 1 }, uWarm: { value: 0 } },
+const balMat = (color, map = null, dec = 0) => new THREE.ShaderMaterial({
+  transparent: true, uniforms: { uCol: { value: new THREE.Color(color) }, uA: { value: 1 }, uWarm: { value: 0 }, uMap: { value: map }, uDec: { value: dec } },
   vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vD = length(mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform vec3 uCol; uniform float uA, uWarm; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
+  fragmentShader: `uniform vec3 uCol; uniform float uA, uWarm, uDec; uniform sampler2D uMap; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
     void main(){ vec3 N = normalize(vN), V = normalize(vV), Ld = normalize(vec3(-0.5, 0.78, 0.42));
       float dif = dot(N, Ld) * 0.5 + 0.5; dif *= dif; float rim = pow(1.0 - max(dot(N, V), 0.0), 2.4); float sp = pow(max(dot(N, normalize(Ld + V)), 0.0), 46.0);
       float seam = 1.0 - 0.10 * smoothstep(0.965, 1.0, abs(sin(atan(vP.z, vP.x) * 6.0))) * smoothstep(1.0, 0.75, abs(vP.y));
       vec3 col = uCol * (0.20 + 0.95 * dif) * seam + mix(vec3(0.40, 0.66, 0.95), vec3(1.0, 0.74, 0.36), uWarm) * rim * mix(0.34, 0.85, uWarm) + vec3(1.0) * sp * 0.5;
+      if (uDec > 0.0 && vP.z > 0.0) { vec2 uv = vP.xy / (2.0 * uDec) + 0.5; if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) { vec4 d = texture2D(uMap, uv); col = mix(col, d.rgb * (0.82 + 0.30 * dif) + vec3(1.0) * sp * 0.3, d.a); } }
       col = mix(col, vec3(0.043, 0.075, 0.133), 1.0 - exp(-pow(vD * 0.0030, 2.0))); gl_FragColor = vec4(col, uA); }`
 });
 const balloons = [], BCOL = [C.gold, C.teal, 0xEDE8DC, C.blue];
@@ -287,10 +288,129 @@ function placeBalloons() {
   finale.forEach((b, k) => { b.r = rr; b.grp.scale.setScalar(rr); b.fx = (k - 1) * Math.min(8, dx); b.fz = k === 1 ? -4 : 3; b.fh = [7.0, 11.2, 8.0][k]; b.mat.uniforms.uWarm.value = 1; });
 }
 
+
+/* ══ 1막(0~30초) · 2026의 디프머: 램프 위에 뜬 엠블럼 구 → 숫자로 본 한 해 → 네 가지 성과 ══
+   카메라는 줄곧 정면(−z)을 본 채 나아가므로 그림판과 글자가 기울지 않는다 */
+const A1 = new THREE.Group(); scene.add(A1);
+const texL = new THREE.TextureLoader(), pend = [];
+const tex = (url, raw) => { let done; pend.push(new Promise(r => { done = r; })); const t = texL.load(url, done, undefined, done); t.colorSpace = raw ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+function numTex(str, color) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let px = 158;
+  x.font = `800 ${px}px Outfit, sans-serif`; const w = x.measureText(str).width; if (w > 196) px *= 196 / w;
+  x.font = `800 ${px}px Outfit, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color; x.fillText(str, 128, 138);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t;
+}
+function mkLabel(text, hW, o = {}) {
+  const px = 60, font = `${o.w || 600} ${px}px ${o.f || "'IBM Plex Sans KR', sans-serif"}`, c = document.createElement('canvas'), x = c.getContext('2d');
+  x.font = font; c.width = Math.ceil(x.measureText(text).width) + 20; c.height = 86;
+  x.font = font; x.fillStyle = o.c || '#E8ECF4'; x.textBaseline = 'middle'; x.fillText(text, 10, 46);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(hW * c.width / c.height, hW), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: true })); m.renderOrder = 2; return m;
+}
+// 구 하나(매듭과 짧은 줄 포함) + 아래 이름표를 한 묶음으로
+function orbNode(color, r, o = {}) {
+  const node = new THREE.Group(), g = new THREE.Group(), mat = balMat(color, o.map || null, o.dec || 0);
+  const b = new THREE.Mesh(balGeo, mat), k = new THREE.Mesh(knotGeo, mat); k.position.y = -1.08; g.add(b, k);
+  if (o.string !== 0) { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([0, -1.2, 0, 0, -(o.string || 2.6), 0], 3)); g.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x8FA3C4, transparent: true, opacity: 0.5, fog: true }))); }
+  g.scale.setScalar(r); node.add(g);
+  let lab = null; if (o.label) { lab = mkLabel(o.label, o.lh || 2.5, o.lo); lab.position.set(0, -r - (o.ld || 2.4), 0.2); node.add(lab); }
+  return { node, mat, r, lab, ball: o.map ? b : null, ph: Math.random() * 6.28, bob: o.bob === undefined ? 0.35 : o.bob };
+}
+function panelNode(url, w, h, name, lh = 2.3) {
+  const node = new THREE.Group();
+  const fr = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.5, h + 0.5), new THREE.MeshBasicMaterial({ color: 0x2A3D66, fog: true })); fr.position.z = -0.06;
+  const im = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(url), fog: true })); node.add(fr, im);
+  let lab = null; if (name) { lab = mkLabel(name, lh); lab.position.set(0, -h / 2 - 1.7, 0.1); node.add(lab); }
+  return { node, lab, ph: Math.random() * 6.28, bob: 0.22 };
+}
+const ST = [];            // 정거장: { g(묶음), items, tin(나타나는 때), stag }
+let hero = null;
+function buildAct1() {
+  const INK = '#0B1322', IV = '#F7F4EC';
+  { // 0. 램프 위에 떠 있는 엠블럼 구
+    const g = new THREE.Group(); A1.add(g);
+    const emb = orbNode(0x17335F, 10, { map: tex('assets/img/emblem-hero.webp', true), dec: 0.9, string: 0, bob: 0 }); g.add(emb.node);
+    const dial = new THREE.Group(), spin = new THREE.Group(); dial.rotation.x = -0.42; dial.add(spin); g.add(dial);
+    [C.gold, C.teal, C.blue, 0x7BD389, 0xFF7A6B].forEach((c, i) => { const span = Math.PI * 2 / 5 - 0.26, m = new THREE.Mesh(new THREE.TorusGeometry(14.4, 0.24, 10, 56, span), new THREE.MeshBasicMaterial({ color: c, fog: true })); m.rotation.z = i * Math.PI * 2 / 5; spin.add(m); });
+    const lamp = new THREE.Group(); lamp.position.y = -24;
+    lamp.add(new THREE.Mesh(new THREE.CylinderGeometry(7.4, 8.6, 1.5, 56), new THREE.MeshBasicMaterial({ color: 0x1A2A4A, fog: true })));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.2, 8, 72), new THREE.MeshBasicMaterial({ color: 0xFFD98A, fog: false })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.8; lamp.add(rim);
+    const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d'), gr = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.5, 'rgba(240,180,80,.55)'); gr.addColorStop(1, 'rgba(224,150,59,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 128, 128);
+    const glowT = new THREE.CanvasTexture(gc);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(6.4, 48), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); top.rotation.x = -Math.PI / 2; top.position.y = 0.82; lamp.add(top);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 5.4, 16, 56, 1, true), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { uA: { value: 1 } },
+      vertexShader: `varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uA; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), 1.4); float a = (1.0 - vY) * (1.0 - vY) * 0.34 * f * uA; gl_FragColor = vec4(vec3(1.0, 0.80, 0.42) * a, a); }` }));
+    beam.position.y = 8.8; lamp.add(beam);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.set(34, 12, 1); halo.position.y = 0.5; lamp.add(halo);
+    g.add(lamp);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([0, -9, 0, 0, -23, 0], 3)); const str = new THREE.Line(sg, new THREE.LineBasicMaterial({ color: 0xC9D4E8, transparent: true, opacity: 0.55, fog: true })); g.add(str);
+    hero = { g, emb, spin, beam, str };
+  }
+  const add = (items, tin, stag) => { const g = new THREE.Group(); A1.add(g); items.forEach(it => g.add(it.node)); ST.push({ g, items, tin, stag }); };
+  // 1. 숫자로 본 2026
+  add([['27', '회원 교사', C.gold, INK], ['23', '회원 학교', C.teal, IV], ['4', '수업 플랫폼', C.blue, IV], ['8', '창작 단계', 0xEDE8DC, INK], ['2', '도단위 공개수업', C.gold, INK], ['140', '사례집 쪽수', C.teal, IV]]
+    .map(a => orbNode(a[2], 4.6, { map: numTex(a[0], a[3]), dec: 0.66, label: a[1], lh: 2.7 })), 9.7, 0.13);
+  // 2. 받아 쓰는 AI에서 고쳐 쓰는 AI로
+  add([orbNode(0xDAD6CC, 3.4, { label: '받아 쓰는 수업', lh: 2.4 }), panelNode('assets/img/book-front.webp', 11, 15.57), orbNode(C.teal, 5.4, { label: '고쳐 쓰는 수업', lh: 2.7, lo: { c: '#7FE0E0' } })], 15.0, 0.22);
+  // 3. 교사가 지은 수업 플랫폼
+  add([['musicalinus', '뮤지컬리너스'], ['musetech', '음악 산업 탐구'], ['azalea', '진달래꽃 감상'], ['step3', '실시간 악보']].map(a => panelNode(`assets/img/${a[0]}.webp`, 11, 8.03, a[1])), 20.1, 0.16);
+  // 4. 연주가 악보가 되기까지, 여덟 단계
+  add(['연결하기', '가사 쓰기', '선율 연주', '박 맞춤', '가사 붙이기', 'AI 편곡', '비교·수정', '악보 완성'].map((n, i) => orbNode([C.gold, C.teal, C.blue, 0xEDE8DC][i % 4], 2.7, { map: numTex('0' + (i + 1), i % 4 === 0 || i % 4 === 3 ? INK : IV), dec: 0.7, label: n, lh: 2.2, ld: 2.0, string: 2.0 })), 24.0, 0.11);
+  // 5. 교실에서 지은 노래, 교실 밖으로
+  add([['work1-1', '달빛이 품에 안은 노랫말'], ['work2-1', '판문열차'], ['work3-1', '맛있는 질서송'], ['work4-1', '나를 담은 노래']].map(a => panelNode(`assets/img/${a[0]}.webp`, 11, 8.03, a[1], 1.95)), 26.8, 0.14);
+}
+// 정거장마다 화면 비율에 맞춘 자리(세로 화면 / 가로 화면)
+const POS = {
+  p: [null,
+    [[-7.5, 15.5, 0], [7.5, 13, -2], [-7.5, 0, -1], [7.5, -2.5, -3], [-7.5, -15.5, -2], [7.5, -18, -4]],
+    [[-7.6, 15, -2], [3.2, 0.5, -5], [-5.4, -14.5, 0]],
+    [[-7.6, 7.5, 0], [7.6, 4.5, -4], [-7.6, -6, -2], [7.6, -9, -6]],
+    [[-6, 14, 0], [6, 11, -1], [-6, 4.6, -1], [6, 1.6, -2], [-6, -4.8, -2], [6, -7.8, -3], [-6, -14.2, -3], [6, -17.2, -4]],
+    [[-7.6, 7.5, 0], [7.6, 4.5, -4], [-7.6, -6, -2], [7.6, -9, -6]]],
+  l: [null,
+    [[-15, 8, 0], [0, 7, -2], [15, 8, -1], [-15, -7.5, -2], [0, -8.5, -4], [15, -7.5, -3]],
+    [[-14.5, 2.5, 0], [0, 0, -4], [14.5, -1, 0]],
+    [[-7.6, 6.2, 0], [7.6, 5, -4], [-7.6, -6.3, -2], [7.6, -7.5, -6]],
+    [[-15, 6.5, 0], [-5, 6.5, -1], [5, 6.5, -2], [15, 6.5, -3], [-15, -6.5, -1], [-5, -6.5, -2], [5, -6.5, -3], [15, -6.5, -4]],
+    [[-7.6, 6.2, 0], [7.6, 5, -4], [-7.6, -6.3, -2], [7.6, -7.5, -6]]]
+};
+const SIZE = { p: [[32, 46, -4], [26, 48, -3.5], [28, 44, -2.5], [27, 30, -1.5], [22, 40, -2.5], [27, 30, -1.5]], l: [[34, 46, -4], [42, 28, -1], [42, 24, 0], [28, 24, -1], [42, 24, -1], [28, 24, -1]] };
+const PASS = { p: [[17, 3], [0, 6], [-9.5, 2], [0, 0], [0, 0], [0, 0]], l: [[-19, 2], [-7.5, 0], [-8, 0], [0, 0], [-10, 0], [0, 0]] };
+let A1Z = [];
+function layoutAct1(port, hf, d0) {
+  const k = port ? 'p' : 'l', sz = SIZE[k], D = sz.map(s => port ? Math.max(s[0] / (0.86 * hf), s[1] / (0.58 * 0.9326)) : Math.max(s[0] / (0.5 * hf), s[1] / (0.72 * 0.9326)));
+  const z = []; z[5] = d0 + 16; for (let i = 4; i >= 0; i--) z[i] = z[i + 1] + D[i + 1] + (i ? 26 : 32);
+  A1Z = z;
+  const at = (i, f = 1) => port ? [0, sz[i][2] + 0.115 * 0.9326 * D[i], z[i] + D[i] * f] : [-0.22 * hf * D[i], sz[i][2] + 0.01 * D[i], z[i] + D[i] * f];
+  hero.g.position.set(0, 0, z[0]);
+  ST.forEach((st, i) => { st.g.position.set(0, 0, z[i + 1]); st.z = z[i + 1]; st.items.forEach((it, j) => { const q = POS[k][i + 1][j]; it.x = q[0]; it.y = q[1]; it.node.position.set(q[0], q[1], q[2]); }); });
+  const P = PASS[k], T = [[4.8, 8.7, 9.75], [10.8, 14.3, 15.3], [16.2, 19.5, 20.4], [21.2, 23.3, 24.15], [25.0, 26.2, 26.95], [27.8, 29.5, 30.2]];
+  const keys = [[0, 0, -19.5, z[0] + 27], [2.6, 0, -9, z[0] + D[0] * 0.62]];
+  for (let i = 0; i < 6; i++) keys.push([T[i][0], ...at(i)], [T[i][1], ...at(i, i ? 0.95 : 0.93)], [T[i][2], P[i][0], P[i][1], z[i]]);
+  return keys;
+}
+const popE = u => { u = clamp(u); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+function renderAct1(t) {
+  A1.visible = t < 30.9; if (!A1.visible) return;
+  const cz = cam.position.z;
+  hero.g.visible = cz > A1Z[0] - 14;
+  if (hero.g.visible) { const by = 2 + Math.sin(t * 0.8) * 0.4; hero.emb.node.position.y = by; hero.emb.node.updateMatrixWorld(); hero.emb.ball.lookAt(cam.position); hero.spin.rotation.z = t * 0.22; hero.spin.parent.position.y = by; const a = hero.str.geometry.attributes.position; a.setY(0, by - 10.8); a.needsUpdate = true; hero.beam.material.uniforms.uA.value = 0.9 + 0.1 * Math.sin(t * 2.3); }
+  ST.forEach(st => { st.g.visible = t > st.tin - 0.05 && cz > st.z - 8; if (!st.g.visible) return; const la = ss(24, 44, cz - st.z);
+    st.items.forEach((it, j) => { const u = (t - st.tin - j * st.stag) / 0.62; it.node.visible = u > 0; if (u <= 0) return; it.node.scale.setScalar(Math.max(0.001, popE(u))); it.node.position.y = it.y + Math.sin(t * 0.9 + it.ph) * it.bob; if (it.ball) { it.node.updateMatrixWorld(); it.ball.lookAt(cam.position); } if (it.lab) { it.lab.material.opacity = la; it.lab.visible = la > 0.01; } }); });
+}
+
 /* ── 화면 위 글자(늘 똑바로) ── */
 const ov = $('#ov');
 const mkEl = (cls, html) => { const e = document.createElement('div'); e.className = 'tx ' + cls; e.innerHTML = html; ov.appendChild(e); return e; };
 const EL = {
+  hero: mkEl('cap c-gold', '<p class="lb"><i></i>Glocal Frontier Music Research</p><h2>2026 디프머가<br><em>2027 지프머</em>로<br>거듭납니다</h2><p class="sb">지역에서 세계의 최전선으로</p>'),
+  stat: mkEl('cap c-gold', '<p class="lb"><i></i>2026 · 숫자로 본 한 해</p><h2>스물일곱 명의 교사,<br>스물세 개의 학교</h2><p class="sb">한 해 동안 함께 지은 것들</p>'),
+  s1: mkEl('cap c-teal', '<p class="lb"><i></i>01 · Cover story</p><h2>받아 쓰는 AI에서,<br><em>고쳐 쓰는 AI</em>로</h2><p class="sb">교사는 플랫폼을 짓고, 학생은 노래를 짓는다</p>'),
+  s2: mkEl('cap c-blue', '<p class="lb"><i></i>02 · Platforms</p><h2>교사가 지은<br>수업 플랫폼</h2><p class="sb">가입도 설치도 없이, 주소와 QR로</p>'),
+  s3: mkEl('cap c-gold', '<p class="lb"><i></i>03 · Live score</p><h2>연주가 악보가 되기까지,<br>여덟 단계</h2><p class="sb">건반을 누르면 그 음이 바로 악보에</p>'),
+  s5: mkEl('cap c-teal', '<p class="lb"><i></i>05 · Student works</p><h2>교실에서 지은 노래,<br>교실 밖으로</h2><p class="sb">영상이 되고, 복도의 QR이 되고, 무대가 되었습니다</p>'),
   a1: mkEl('mono a1', 'PART 2 · 2027'),
   a2: mkEl('ko a2', '2027, <em>지프머</em>로 거듭납니다'),
   b1: mkEl('ko b1', '디프머가 <em>지프머로</em>'),
@@ -325,7 +445,7 @@ function layout() {
   const PG = [gx + gd.x * dG, gy + gd.y * dG, zg + gd.z * dG], PG2 = [gx + gd2.x * dG * 0.98, gy + gd2.y * dG * 0.98, zg + gd2.z * dG * 0.98];
   const PF = [gx, gy + R + 5, zg + 50], PF2 = [gx, gy + R + 5.6, zg + 42];
   const gcx = gate.grp.position.x;
-  camPos = path3([[30.1, gcx, 0, d0], [31.9, gcx * 0.5, 0, d0 * 0.66], [32.75, 0, 0, 0], [33.55, 0, 0, z1], [36.95, 0, 0, z1], [37.6, gx, gy, zL], [38.6, ...PL], [40.15, ...PL], [41.4, ...PG], [42.5, ...PG2], [43.95, ...PF], [46.2, ...PF2]]);
+  camPos = path3([...layoutAct1(port, hf, d0), [31.9, gcx * 0.5, 0, d0 * 0.66], [32.75, 0, 0, 0], [33.55, 0, 0, z1], [36.95, 0, 0, z1], [37.6, gx, gy, zL], [38.6, ...PL], [40.15, ...PL], [41.4, ...PG], [42.5, ...PG2], [43.95, ...PF], [46.2, ...PF2]]);
   // 바라보는 곳: 글자 구간은 늘 정면(−z), 지구에 닿으면 전남 → 지구 한가운데 → 수평선 너머
   const JN = [gx, gy + vh(alt) * 0.16, zg + R], GC = [gx, gy + vh(dG) * 0.09, zg], HZ = [gx, gy + R + 1.5, zg - 120];
   lookPos = path3([[37.6, gx, gy, zg + R], [38.6, ...JN], [40.15, ...JN], [41.4, ...GC], [42.5, ...GC], [43.95, ...HZ], [46.2, HZ[0], HZ[1] + 1.5, HZ[2]]]);
@@ -356,6 +476,7 @@ function render(t) {
   lookPos(t, v3b); v3.set(cam.position.x, cam.position.y, cam.position.z - 200).lerp(v3b, w);
   cam.up.copy(up); cam.lookAt(v3); cam.updateMatrixWorld();
 
+  renderAct1(t);
   // 별과 격자
   const flow = flowF(t);
   stars.material.uniforms.uCam.value.copy(cam.position); stars.material.uniforms.uOff.value.set(0, 0, flow / BOX.z);
@@ -364,7 +485,8 @@ function render(t) {
   grid.material.opacity = 0.55 * (1 - ss(37.2, 38.0, t)); grid.visible = grid.material.opacity > 0.01;
 
   // 2027 관문
-  gate.grp.visible = cam.position.z > -3;
+  gate.grp.visible = cam.position.z > -3 && t > 29.5;
+  { const o = ss(29.6, 30.5, t); gate.letters.forEach(l => { l.material[0].opacity = l.material[1].opacity = o; }); }
   { const k = ss(L.d0 * 0.5, L.d0 * 0.1, cam.position.z); gate.letters.forEach(l => l.material[0].color.lerpColors(IVORY, SLATE, k)); }
   // DFMR → GFMR
   const m = ss(34.55, 36.0, t), sh = ss(34.9, 35.8, t) * SHIFT;
@@ -389,11 +511,11 @@ function render(t) {
   } else sun.material.opacity = 0;
 
   // 떠 있는 구
-  const voidA = 1 - ss(37.9, 38.5, t);
+  const voidA = ss(29.5, 30.6, t) * (1 - ss(37.9, 38.5, t));
   for (let i = 0; i < BSPEC.length; i++) { const b = balloons[i]; b.grp.visible = voidA > 0.01; if (!b.grp.visible) continue;
     b.grp.position.set(b.base.x + Math.sin(t * 0.55 + b.ph * 2.0) * 0.5, b.base.y + Math.sin(t * 0.8 + b.ph) * 0.7, b.base.z); b.grp.rotation.y = t * 0.12 + b.ph; b.mat.uniforms.uA.value = voidA; b.line.material.opacity = 0.5 * voidA; }
   finale.forEach((b, k) => { const u = eOut((t - 44.0 - k * 0.2) / 1.5); b.grp.visible = t > 44.0 + k * 0.2; if (!b.grp.visible) return;
-    const x = L.gx + b.fx, z = L.zg + 8 + b.fz, ys = L.gy + Math.sqrt(Math.max(0, R * R - b.fx * b.fx - (8 + b.fz) * (8 + b.fz)));
+    const x = L.gx + b.fx + (L.port ? 0 : 0.14 * L.hf * 36), z = L.zg + 8 + b.fz, ys = L.gy + Math.sqrt(Math.max(0, R * R - (x - L.gx) * (x - L.gx) - (8 + b.fz) * (8 + b.fz)));
     b.grp.position.set(x + Math.sin(t * 0.6 + k * 2.1) * 0.25, L.gy + R + lerp(-5, b.fh, u) + Math.sin(t * 0.9 + k * 1.7) * 0.22, z); b.grp.rotation.y = t * 0.15 + k;
     b.mat.uniforms.uA.value = ss(0, 0.25, u); b.line.material.opacity = 0.55 * ss(0.1, 0.5, u); b.line.material.fog = false; setTether(b, b.grp.position.y - ys); });
 
@@ -401,17 +523,18 @@ function render(t) {
 
   // 글자
   const dz = cam.position.z, gcx = gate.grp.position.x + 0;      // 관문 글자의 한가운데 x
-  const oa = ss(30.1, 30.7, t) * (1 - ss(L.d0 * 0.6, L.d0 * 0.42, dz) * 1) * (dz > L.d0 * 0.42 ? 1 : 0);
+  const oa = ss(30.5, 31.1, t) * (1 - ss(L.d0 * 0.6, L.d0 * 0.42, dz) * 1) * (dz > L.d0 * 0.42 ? 1 : 0);
   anchor(EL.a1, gcx, 10.6, 0, L.d0 * 0.66, oa); anchor(EL.a2, gcx, -11.2, 0, L.d0 * 0.66, oa);
   const ob = ss(32.9, 33.6, t) * (1 - ss(36.95, 37.2, t));
   anchor(EL.b1, 0, 10.4, L.zL, L.d1, ob, 1);
   anchor(EL.b2a, 0, -10.2, L.zL, L.d1, ob * (1 - ss(34.7, 35.3, t)), 1); anchor(EL.b2b, 0, -10.2, L.zL, L.d1, ob * ss(35.5, 36.1, t), 1);
+  caption(EL.hero, t, 3.9, 9.35); caption(EL.stat, t, 9.9, 14.75); caption(EL.s1, t, 15.2, 19.85); caption(EL.s2, t, 20.3, 23.75); caption(EL.s3, t, 24.15, 26.55); caption(EL.s5, t, 26.95, 30.0);
   caption(EL.local, t, 38.15, 40.25); caption(EL.global, t, 40.45, 42.6); caption(EL.front, t, 42.85, 45.75);
   finale.forEach((b, k) => { const el = EL['f' + k], o = b.grp.visible ? ss(44.7 + k * 0.2, 45.2 + k * 0.2, t) * (1 - ss(45.5, 45.8, t)) : 0;
     v3.copy(b.grp.position); v3.y -= b.r + 1.5; v3.project(cam); put(el, (v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H, 1, o); });
   low(EL.l1, t, 38.75, 40.2); low(EL.l2, t, 41.0, 42.55); low(EL.l3, t, 43.7, 45.75);
-  scrim.style.opacity = ss(38.0, 38.6, t).toFixed(3);
-  veil.style.opacity = (1 - ss(T0, T0 + 0.55, t) + ss(T1 - 0.75, T1 - 0.1, t)).toFixed(3);
+  scrim.style.opacity = Math.max(ss(3.6, 4.6, t) * (1 - ss(29.8, 30.5, t)), ss(38.0, 38.6, t)).toFixed(3);
+  veil.style.opacity = (1 - ss(T0, T0 + 0.9, t) + ss(T1 - 0.75, T1 - 0.1, t)).toFixed(3);
 }
 
 /* ── 시작 ── */
@@ -438,10 +561,15 @@ function begin() {
   } catch (e) { go(); }
 }
 addEventListener('resize', () => { layout(); if (!playing) render(window.__t || T0); });
-fetch('assets/geo/globe.json?v=3').then(r => r.json()).then(D => {
-  buildGlobe(D); layout();
+const waitFonts = () => Promise.race([Promise.all([
+  document.fonts.load("600 60px 'IBM Plex Sans KR'", '회원교사학교수업플랫폼창작단계도단위공개사례집쪽받아쓰는고쳐뮤지컬리너스음악산업탐구진달래꽃감상실시간악보연결하기가사쓰기선율주박맞춤붙이AI편곡비교·정완성달빛이품에안은노랫말판문열차맛있는질서송나를담래'),
+  document.fonts.load('800 60px Outfit', '0123456789')]), new Promise(r => setTimeout(r, 3500))]).catch(() => { });
+Promise.all([fetch('assets/geo/globe.json?v=3').then(r => r.json()), waitFonts()]).then(([D]) => {
+  buildGlobe(D); buildAct1(); layout();
   const q = new URLSearchParams(location.search).get('t');
-  window.cine = { render: t => { window.__t = t; layout(); render(t); }, T0, T1, ready: true, frame: t => { window.__t = t; render(t); }, state: () => ({ playing, t: audio ? audio.currentTime : -1, paused: audio ? audio.paused : null, veil: veil.style.opacity }), info: () => ({ cam: cam.position.toArray(), globe: globe.position.toArray(), dist: cam.position.distanceTo(globe.position), L }) };
-  if (q) { startEl.hidden = true; window.__t = +q; render(+q); } else { render(T0 + 0.9); veil.style.opacity = 0.55; }
+  const api = { render: t => { window.__t = t; layout(); render(t); }, T0, T1, ready: false, frame: t => { window.__t = t; render(t); }, state: () => ({ playing, t: audio ? audio.currentTime : -1, paused: audio ? audio.paused : null, veil: veil.style.opacity }), info: () => ({ cam: cam.position.toArray(), L, A1Z }) };
+  window.cine = api;
+  if (q) { startEl.hidden = true; window.__t = +q; render(+q); } else { render(6.5); veil.style.opacity = 0.5; }
+  Promise.race([Promise.all(pend), new Promise(r => setTimeout(r, 8000))]).then(() => { api.ready = true; if (!playing) render(window.__t || 6.5); if (!q && !playing) veil.style.opacity = 0.5; });
   btn.disabled = false; btn.addEventListener('click', begin); $('#again').addEventListener('click', begin);
 });
