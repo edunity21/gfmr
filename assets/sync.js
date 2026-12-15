@@ -55,23 +55,21 @@
     [148.3, '#arc .mk@17', '♪ 지역에서 세계의 최전선으로'],
     [151.16, '#arc .mk@19', '♪ 지역에서 세계의 최전선으로'],
     [153.92, '#arc .mk@20', '♪ 지, 에프, 엠, 알, 함께 노래해'],
-    [156.3, '#join .req', '♪ 지프머, 우리가 여는 내일 · 열 가지 요건'],
-    [161.31, '#join .req li@1', '♪ 간주 · 요건 01'],
-    [162.68, '#join .req li@2', '♪ 간주 · 요건 02'],
-    [164.06, '#join .req li@3', '♪ 간주 · 요건 03'],
-    [165.44, '#join .req li@4', '♪ 간주 · 요건 04'],
-    [166.82, '#join .req li@5', '♪ 간주 · 요건 05'],
+    /* 신청자 열 가지 요건: 첫 간주에서는 복도에서 둘씩 앞으로 나온다(관문마다 약 2.1초, 제목은 위에 남음).
+       둘째 간주에서는 아래 목록에서 같은 짝으로 한 번 더 비추고(짝마다 1.36초), 열 가지를 모두 밝힌 뒤 신청 단추로 간다 */
+    [156.3, '#join', '♪ 지프머, 우리가 여는 내일 · 열 가지 요건', 0, { fly: 1300 }],
+    [157.75, '#join .mk@6', '♪ 간주 · 요건이 둘씩 다섯 관문', 0, { glide: 10550, lin: 1 }],
     /* 사전·사후 긍정률 그래프는 글자를 읽어야 하므로 화면 가득, 4초 넘게 머문다(빨리 다가가서 오래 보여 줌).
        다섯째 값: { fly: 날아가는 시간, glide: 미끄러져 가는 시간 } (ms) — 없으면 남은 시간에 맞춰 정함 */
     [168.6, '#arc .mk@21', '♪ 디프머에서 지프머로 · 숫자로 본 변화', 0, { fly: 1500 }],
     [171.42, '#arc .mk@22', '♪ 디프머에서 지프머로 · 사전·사후 긍정률', 0, { glide: 1200 }],
     [176.5, '#change .mk@7', '♪ 어제의 노래가 내일의 길이 돼 · 무엇이 달라지나 한눈에', 0, { fly: 1200 }],   // 앞에서 천천히 걸어 본 다섯 가지를 한 장으로 다시 새김
-    [179.74, '#join .req', '♪ 열 가지 요건', 5],
-    [181.6, '#join .req li@6', '♪ 간주 · 요건 06'],
-    [182.95, '#join .req li@7', '♪ 간주 · 요건 07'],
-    [184.31, '#join .req li@8', '♪ 간주 · 요건 08'],
-    [185.68, '#join .req li@9', '♪ 간주 · 요건 09'],
-    [187.04, '#join .req li@10', '♪ 간주 · 요건 10'],
+    [179.74, '#join .req', '♪ 열 가지 요건 · 한눈에'],
+    [181.6, '#join .req li@1', '♪ 간주 · 요건 01–02', 'pair'],
+    [182.95, '#join .req li@3', '♪ 간주 · 요건 03–04', 'pair'],
+    [184.31, '#join .req li@5', '♪ 간주 · 요건 05–06', 'pair'],
+    [185.68, '#join .req li@7', '♪ 간주 · 요건 07–08', 'pair'],
+    [187.04, '#join .req li@9', '♪ 간주 · 요건 09–10', 'pair'],
     [188.4, '#join .req', '♪ 열 가지 요건 모두', 10],
     [189.8, '#join .join-cta', '♪ 디지털로 여는 미래 음악교육'],
     [192.06, '#join .join-cta', '♪ 참여 신청하기 · 신청서 작성 예시', 'demo'],
@@ -441,7 +439,7 @@
       if (el.closest && el.closest('.arc-track')) holdArc(el);
       else if (el.closest && el.closest('.glb-track')) holdGlobe(el);
       else if (el.matches('.wk') || (el.closest && el.closest('.wk-track'))) holdWalk(el);
-      else if (el.matches('.req li')) step(el);
+      else if (el.matches('.req li')) step(el, CUES[cur] && CUES[cur][3] === 'pair');
       else if (el.matches('.req')) overview(el);
       else if (el.matches('.stg-a')) stageView(el);
       else if (zoomMs) zoomTo(el, zoomMs);
@@ -519,11 +517,13 @@
     return { w: (R - L) / cam.s, h: (B - T) / cam.s, C: [((L + R) / 2 - cam.ax) / cam.s, ((T + B) / 2 + scrollY - cam.ay) / cam.s] };
   };
   /* 요건 하나를 화면 가운데 크게 */
-  const step = el => {
+  const step = (el, pair) => {
     halt();
-    const b = docBox([el]), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
+    const two = pair && el.nextElementSibling ? [el, el.nextElementSibling] : [el];   // 짝으로 비출 때는 두 요건을 한 화면에
+    const b = docBox(two), hh = hd ? hd.offsetHeight : 60, vw = innerWidth, vh = innerHeight - hh;
     const sz = Math.max(1, Math.min(vw <= 700 ? 1.5 : 2.3, (0.88 * vw) / b.w, (0.34 * vh) / b.h));
-    arFocus(el, '참여 요건 ' + String([...el.parentNode.children].indexOf(el) + 1).padStart(2, '0'), txt(el).replace(/^\d+\s*/, ''));
+    const no = [...el.parentNode.children].indexOf(el) + 1, p2 = n => String(n).padStart(2, '0');
+    arFocus(el, '참여 요건 ' + p2(no) + (two.length > 1 ? '–' + p2(no + 1) : ''), txt(el).replace(/^\d+\s*/, ''));
     camHold(b.C, sz, 520, 0.03);
   };
   /* 제목과 열 가지 요건을 한 화면에 */
@@ -544,7 +544,7 @@
     if (el.matches('.req li')) {
       const i = lis.indexOf(el);
       html.classList.add('sync-req'); l.classList.remove('all', 'ov');
-      lis.forEach((x, j) => { x.classList.remove('lit'); x.style.transitionDelay = ''; x.classList.toggle('sp', j === i); x.classList.toggle('done', j < i); });
+      lis.forEach((x, j) => { x.classList.remove('lit'); x.style.transitionDelay = ''; x.classList.toggle('sp', j === i || (mode === 'pair' && j === i + 1)); x.classList.toggle('done', j < i); });
     } else if (el.matches('.req') && mode) {
       html.classList.add('sync-req'); l.classList.add('ov'); l.classList.toggle('all', mode >= lis.length);
       lis.forEach((x, j) => { x.classList.remove('lit', 'sp'); x.classList.toggle('done', j < mode); x.style.transitionDelay = mode >= lis.length ? (j * 70) + 'ms' : ''; });
@@ -576,7 +576,7 @@
     const budget = (next - (audio.currentTime || 0)) * 1000 * 0.8;
     const opt = CUES[k][4] || {};
     const fin = () => { if (on && pending >= 0 && pending !== k) { const n = pending; pending = -1; go(n); } else pending = -1; };
-    if (M && el.matches('.req li') && nearView(el)) { step(el); fin(); }
+    if (M && el.matches('.req li') && nearView(el)) { step(el, CUES[k][3] === 'pair'); fin(); }
     else if (M && el._y && (opt.lin || Math.abs(targetY(el) - scrollY) < innerHeight * 3.2 || inWalk(el))) glide(el, fin, budget, opt.glide, opt.lin, opt.lead);
     else fly(el, fin, budget, opt.fly);
     if (first) say('오디오 싱크 스크롤', 'ON', 1600);

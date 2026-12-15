@@ -84,11 +84,16 @@
       if (cfg.after) cfg.after(objs, nar, P);
       // 제목: 제자리 높이(h0)와, 위에 붙었을 때 글이 차지하는 높이(hp)
       const T0 = objs[0], te = T0.e, ld = te.querySelector('.ld');
-      te.style.setProperty('--k', nar ? '0.29' : '0.4');
+      te.style.setProperty('--k', nar ? '0.16' : '0.22');         // 걷는 동안 제목이 줄어드는 정도(조금만)
       te.style.setProperty('--q', '0'); T0.h0 = te.offsetHeight;
       te.style.setProperty('--q', '1'); T0.hp = ld ? ld.offsetTop + ld.offsetHeight : te.offsetHeight;
+      const tw = el => { if (!el) return 0; const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+      T0.bw = Math.min(W, Math.max(tw(te.querySelector('h2')), tw(ld), tw(te.querySelector('.mono'))) + 60);   // 제목 글이 차지하는 너비(그 뒤로는 문틀을 그리지 않음)
       te.style.setProperty('--q', T0.qs || '0');
-      T0.top1 = nar ? 70 : 74;                                    // 위에 붙는 자리(머리말 바로 아래)
+      // 걷는 동안 제목이 서는 자리: 멀리 물리지 않고, 머리말과 카드 위 끝 사이(문틀 안) 한가운데. 처음 자리에서 너무 내려가지도 않게 함
+      let cardTop = H; objs.forEach(o => { if (o.kind !== 'title' && o.kind !== 'tag' && o.kind !== 'ar' && o.e.offsetHeight) cardTop = Math.min(cardTop, vpy + o.Y - o.e.offsetHeight / 2); });
+      const hdr = 73, top0 = vpy + T0.Y - T0.h0 / 2;
+      T0.top1 = Math.round(Math.max(hdr, Math.min(top0 + 60, (hdr + cardTop - 14) / 2 - T0.hp / 2)));
       ready = true; dirty = true;
     };
     addEventListener('resize', layout); addEventListener('load', layout);
@@ -96,7 +101,7 @@
 
     const fog = rz => cl(1.12 - rz / (2.7 * D));                  // 멀수록 흐리게
     const px = v => Math.round(v * dpr) / dpr;
-    let pinQ = 0, titleB = 0;
+    let pinQ = 0, titleB = 0, titleT = 0;
     const draw = (cam, cx, cy) => {
       // ① 판(글자): 원근에 맞춰 자리·크기만 바꿈(돌리지 않음)
       for (const o of objs) {
@@ -105,7 +110,7 @@
           if (qs !== o.qs) { o.qs = qs; o.e.style.setProperty('--q', qs); }
           pinQ = q;
           const top0 = vpy + (o.Y - cy) - o.h0 / 2, x = vpx + (o.X - cx) * (1 - q), y = top0 + (o.top1 - top0) * q;   // 위에 붙으면 흔들리지 않게 가운데 고정
-          titleB = y + o.h0 + (o.hp - o.h0) * q + 8;                // 제목 글의 아래 끝(지금)
+          titleT = y; titleB = y + o.h0 + (o.hp - o.h0) * q + 8;    // 제목 글의 위·아래 끝(지금)
           if (o.vis !== 1) { o.vis = 1; o.e.style.visibility = 'visible'; }
           o.e.style.transform = `translate(-50%,0) translate(${px(x)}px,${px(y)}px)`;
           o.e.style.opacity = '1'; o.e.style.zIndex = 150;
@@ -142,8 +147,9 @@
       fx.stroke();
       fx.textAlign = 'center'; fx.textBaseline = 'bottom';
       const tf = cl(cam / (0.45 * D));                             // 제목 자리에서는 문틀을 흐리게, 걷기 시작하면 또렷하게
-      const clipY = pinQ > 0.01 ? (objs[0].top1 + objs[0].hp + 10) * pinQ : 0;   // 위에 붙은 제목 뒤로는 문틀·이름표를 그리지 않음(글자와 겹치지 않게)
-      if (clipY) { fx.save(); fx.beginPath(); fx.rect(0, clipY, W, H - clipY); fx.clip(); }
+      // 제목 글 뒤(가운데 칸)로는 문틀·이름표를 그리지 않는다 — 문틀은 제목을 둘러싸고 그대로 보임
+      const bw = objs[0].bw || 0, bx = vpx - bw / 2, by = titleT - 8, bh = titleB - titleT + 10, clipY = bw > 0;
+      if (clipY) { fx.save(); fx.beginPath(); fx.rect(0, 0, W, H); fx.rect(bx, by, bw, bh); fx.clip('evenodd'); }
       for (let i = 1; i <= N + 1; i++) {                           // 관문: 지나갈 문틀(마지막 하나는 나가는 문)
         const rz = i * D - (0.42 + PRE) * D - cam, den = F + rz; if (den < F * 0.26 || rz > 3.3 * D) continue;
         const s = F / den, a = fog(rz) * (s > 1.5 ? cl(1 - (s - 1.5) / 1.6) : 1) * (0.35 + 0.65 * tf); if (a <= 0.01) continue;
@@ -151,7 +157,7 @@
         fx.lineWidth = cl(1.6 * s, 1, 5); fx.strokeStyle = gold ? `rgba(224,169,59,${(a * 0.78).toFixed(3)})` : `rgba(47,179,179,${(a * 0.78).toFixed(3)})`;
         const g = (r - l) * 0.3;                                   // 문틀 위쪽 가운데는 비워 둠(뒤의 글자를 가로지르지 않게)
         fx.beginPath(); fx.moveTo(l, b); fx.lineTo(l, t); fx.lineTo(l + g, t); fx.moveTo(r - g, t); fx.lineTo(r, t); fx.lineTo(r, b); fx.stroke();
-        if (s < 1.6 && tf > 0.05 && (pinQ < 0.01 || t - 23 * s > titleB)) { fx.fillStyle = gold ? `rgba(255,226,154,${(a * tf).toFixed(3)})` : `rgba(140,225,225,${(a * tf).toFixed(3)})`; fx.font = `600 ${Math.max(9, 15 * s).toFixed(1)}px 'IBM Plex Mono', monospace`; fx.fillText(gold ? cfg.stations[i - 1].gate : cfg.exit, (l + r) / 2, t - 5 * s); }
+        if (s < 1.6 && tf > 0.05 && (t - 23 * s > titleB || t + 4 < titleT - 8)) { fx.fillStyle = gold ? `rgba(255,226,154,${(a * tf).toFixed(3)})` : `rgba(140,225,225,${(a * tf).toFixed(3)})`; fx.font = `600 ${Math.max(9, 15 * s).toFixed(1)}px 'IBM Plex Mono', monospace`; fx.fillText(gold ? cfg.stations[i - 1].gate : cfg.exit, (l + r) / 2, t - 5 * s); }
       }
       if (clipY) fx.restore();
     };
