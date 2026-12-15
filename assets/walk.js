@@ -38,7 +38,8 @@
 
     /* 시간표: 제목 → (관문 앞 → ) 관문 … 머무는 시간과 걷는 시간 */
     const stops = [{ z: 0, hold: 0.3, st: 0 }];
-    for (let i = 1; i <= N; i++) { if (PRE) stops.push({ z: i - PRE, hold: cfg.holdA || 0.2 }); stops.push({ z: i, hold: cfg.holdB || 0.32, st: i }); }
+    const hasPre = i => PRE && i > 0 && !cfg.stations[i - 1].noPre;   // 관문 앞에서 한 번 더 서는 관문인가
+    for (let i = 1; i <= N; i++) { if (hasPre(i)) stops.push({ z: i - PRE, hold: cfg.holdA || 0.2 }); stops.push({ z: i, hold: cfg.holdB || 0.32, st: i }); }
     let tt = 0; stops.forEach((s, k) => { if (k) tt += (s.z - stops[k - 1].z) * TRAVEL; s.t0 = tt; tt += s.hold; s.t1 = tt; });
     const TT = tt, mids = stops.filter(s => s.st != null).map(s => (s.t0 + s.t1) / 2);   // 관문마다 머무는 한가운데(싱크가 서는 자리)
     track.style.height = (100 + TT * UNIT * 100).toFixed(0) + 'vh';
@@ -52,6 +53,17 @@
       return N;
     };
     const G = { kick: 0, n: N + 1, sec, yOf: st => Math.round(docTop(track) + (track.offsetHeight - innerHeight) * mids[cl(st, 0, N)] / TT) };
+    // 오디오 싱크 스크롤이 걸을 때 들를 자리(y0 → y1 사이, 끝 포함). 관문 앞(먼저 나오는 판이 혼자 서는 자리)과 관문을 따로 주어, 두 자리 모두에서 느리게 머문다.
+    // w: 그 자리까지 가는 데 쓰는 시간의 몫(관문 하나 = 1)
+    G.way = (y0, y1) => {
+      const lo = Math.min(y0, y1) + 2, hi = Math.max(y0, y1) + 2, pts = [];
+      for (let i = 0; i <= N; i++) {
+        const yg = G.yOf(i);
+        if (hasPre(i)) { const yp = Math.round(G.yOf(i - 1) + (yg - G.yOf(i - 1)) * (1 - PRE)); pts.push({ y: yp, w: 0.43 }); pts.push({ y: yg, w: 0.57 }); }
+        else pts.push({ y: yg, w: (i && cfg.stations[i - 1].w) || 1 });
+      }
+      const r = pts.filter(q => q.y > lo && q.y < hi); return y1 >= y0 ? r : r.reverse();
+    };
     sec._wk = G; sec._y = () => G.yOf(0); walks.push(G);          // 섹션으로 오면 제목 자리에 섬
     for (let i = 0; i <= N; i++) {
       const b = mk('button'); b.type = 'button'; b.tabIndex = -1; b.addEventListener('click', () => scrollTo({ top: G.yOf(i), behavior: 'smooth' })); dots.appendChild(b);
@@ -188,10 +200,17 @@
           { kind: 'now', cls: 'wk-now', tmin: 0.66, build: e => e.append(mk('span', 'yr', '2027'), mk('p', '', d.now)) },   // 2026이 서 있는 동안 2027은 글자 없는 판으로만, 한 걸음 더 가면 글자가 떠오름
           { kind: 'tag', cls: 'wk-tag', build: e => e.append(mk('b', '', p2(i + 1)), mk('span', '', ` / ${p2(N)} · ${d.k.toUpperCase()} · ${KO[d.k.toLowerCase()] || ''}`)) }
         ]
-      })),
+      })).concat([{
+        // 마지막: 다섯 가지 변화를 한 장에 모아 다시 보여 줌(걸어오며 본 것을 한눈에 새김)
+        gate: 'ALL · 한눈에', noPre: true, w: 0.7,                    // 싱크에서는 조금 빨리 다가가 그 앞에 머묾
+        objs: [{ kind: 'sum', cls: 'wk-sum', build: e => {
+          e.append(mk('p', 'wk-sum-h', '한눈에 보기 · 2026 → 2027'));
+          data.forEach((d, i) => { const r = mk('div', 'r'); r.append(mk('b', 'k', KO[d.k.toLowerCase()] || d.k), mk('span', 'a', d.was), mk('i', '', '→'), mk('strong', 'b', d.now)); e.append(r); });
+        } }]
+      }]),
       pos: (nar, W, H) => nar
-        ? { title: [0, -H * 0.085], was: [0, H * 0.2], ar: [0, H * 0.295, 0.1], now: [0, H * 0.39], tag: [0, H * 0.39] }
-        : { title: [0, -H * 0.13], was: [-W * 0.222, H * 0.26], ar: [0, H * 0.26, 0.1], now: [W * 0.222, H * 0.26], tag: [0, H * 0.26] },
+        ? { title: [0, -H * 0.085], was: [0, H * 0.2], ar: [0, H * 0.295, 0.1], now: [0, H * 0.39], tag: [0, H * 0.39], sum: [0, H * 0.31] }
+        : { title: [0, -H * 0.13], was: [-W * 0.222, H * 0.26], ar: [0, H * 0.26, 0.1], now: [W * 0.222, H * 0.26], tag: [0, H * 0.26], sum: [0, H * 0.27] },
       after: (objs, nar, P) => {
         // 2026·2027 글은 모두 한 줄·가운데: 관문마다 두 판 가운데 긴 글이 판 너비에 들어가는 크기로 글자 크기를 똑같이 맞춤
         const base = nar ? 20 : 25;

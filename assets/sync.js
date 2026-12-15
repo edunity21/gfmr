@@ -20,11 +20,11 @@
     [38.1, '#b2', 'LOCAL'],
     [40.3, '#b3', 'GLOBAL'],
     [42.7, '#b4', 'FRONTIER'],
-    /* 두 복도는 차분하게 걷는다: 관문(카드 한 묶음)마다 약 1.3초. 제목은 걷는 동안 위에 남으므로 제목 자리에 따로 서지 않고 곧장 걸어 들어간다.
-       lin: 관문마다 같은 시간을 주고 관문 앞에서 느리게 머묾 / lead: 복도 제목 자리까지 다가가는 시간(ms).
-       그만큼 시간을 쓰려고 앞 장면(FRONTIER)에서 1초를 가져오고, 노래 전주에 아카이브 머리말로 가던 큐를 뺐다(첫 장면에 닿는 때는 그대로) */
-    [44.8, '#change .mk@6', '무엇이 달라지나 · 2026에서 2027로 다섯 관문', 0, { glide: 7075, lin: 1, lead: 600 }],
-    [51.93, '#join .mk@6', '열 가지 요건 · 둘씩 다섯 관문', 0, { glide: 7175, lin: 1, lead: 700 }],
+    /* 「무엇이 달라지나」는 중요한 내용이라 천천히 새긴다: 관문마다 약 2.3초(2026이 먼저 혼자 서고 → 2027이 나옴), 끝에서 다섯 가지를 한 장에 모아 1초쯤 보여 줌.
+       lin: 관문 앞과 관문에서 느리게 머물며 걷기 / lead: 복도 제목 자리까지 다가가는 시간(ms).
+       나레이션 길이가 정해져 있어, 「열 가지 요건」 복도는 싱크 재생에서 빼고 이 시간을 모두 여기에 썼다(요건은 노래 뒤쪽에서 하나씩 비춤).
+       앞 장면(FRONTIER)에서 1초를 가져오고, 노래 전주에 아카이브 머리말로 가던 큐도 뺐다(첫 장면에 닿는 때는 그대로) */
+    [44.8, '#change .mk@7', '무엇이 달라지나 · 2026에서 2027로 다섯 관문', 0, { glide: 13500, lin: 1, lead: 600 }],
     [59.2, '#arc .mk@1', '♪ 작은 교실 창가에 건반 하나 놓고', 0, { fly: 1150 }],
     [61.73, '#arc .mk@2', '♪ 작은 교실 창가에 건반 하나 놓고'],
     [64.8, '#arc .mk@3', '♪ 흥얼거린 멜로디가 악보로 피어나'],
@@ -65,7 +65,7 @@
        다섯째 값: { fly: 날아가는 시간, glide: 미끄러져 가는 시간 } (ms) — 없으면 남은 시간에 맞춰 정함 */
     [168.6, '#arc .mk@21', '♪ 디프머에서 지프머로 · 숫자로 본 변화', 0, { fly: 1500 }],
     [171.42, '#arc .mk@22', '♪ 디프머에서 지프머로 · 사전·사후 긍정률', 0, { glide: 1200 }],
-    [176.97, '#change .mk@2', '♪ 어제의 노래가 내일의 길이 돼 · 2026 디프머 → 2027 지프머', 0, { fly: 1300 }],
+    [176.5, '#change .mk@7', '♪ 어제의 노래가 내일의 길이 돼 · 무엇이 달라지나 한눈에', 0, { fly: 1200 }],   // 앞에서 천천히 걸어 본 다섯 가지를 한 장으로 다시 새김
     [179.74, '#join .req', '♪ 열 가지 요건', 5],
     [181.6, '#join .req li@6', '♪ 간주 · 요건 06'],
     [182.95, '#join .req li@7', '♪ 간주 · 요건 07'],
@@ -469,15 +469,18 @@
     const inGd = !!el.closest('.gd');                                         // 2027 장면은 짧게 넘어가고 제목 확대에 시간을
     const T = ms || Math.max(900, Math.min(inGd ? 2200 : 3600, (budget || 2600) * (inGd ? 0.5 : 0.72)));
     const s0 = cam.s, ax0 = cam.ax, ay0 = cam.ay, c0 = A ? A.creep : 0, k0 = A ? A.kick : 0, zoomed = s0 !== 1 || ax0 || ay0;
-    // lin(복도를 차분히 걷기): 지나는 관문마다 같은 시간을 주고, 관문 앞에서는 느리게 머물다가 사이에서만 조금 빨리 걷는다(멈추지는 않음)
+    // lin(복도를 차분히 걷기): 들르는 자리마다 느리게 머물다가 사이에서만 조금 빨리 걷는다(멈추지는 않음).
+    // 복도가 들를 자리를 알려 주면(관문 앞·관문, 시간의 몫 w) 그대로 따르고, 아니면 큐 표시(.mk)마다 같은 시간을 준다
     let at = null;
     if (lin && el.parentNode) {
-      const lo = Math.min(y0, y1) + 2, hi = Math.max(y0, y1) - 2;
-      const way = [...el.parentNode.querySelectorAll(':scope > .mk')].map(m => m._y ? m._y() : NaN).filter(y => y > lo && y < hi).sort((a, b) => (y1 > y0 ? a - b : b - a));
-      const P = [y0, ...way, y1], n = P.length - 1;
-      // 구간마다 쓰는 시간: 첫 구간(복도 제목까지 다가가기)은 lead 만큼만, 나머지 관문은 똑같이 나눔
-      const ld = lead && n > 1 ? Math.min(0.4, lead / T) : 0, each = (1 - ld) / (ld ? n - 1 : n), cut = [0];
-      for (let i = 0; i < n; i++) cut.push(cut[i] + (ld && i === 0 ? ld : each));
+      const wkS = el.closest && el.closest('.wk'), WG = wkS && wkS._wk;
+      let pts;
+      if (WG && WG.way) pts = WG.way(y0, y1);
+      else { const lo = Math.min(y0, y1) + 2, hi = Math.max(y0, y1) + 2; pts = [...el.parentNode.querySelectorAll(':scope > .mk')].map(m => m._y ? m._y() : NaN).filter(y => y > lo && y < hi).sort((a, b) => (y1 > y0 ? a - b : b - a)).map(y => ({ y, w: 1 })); }
+      if (!pts.length || Math.abs(pts[pts.length - 1].y - y1) > 2) pts.push({ y: y1, w: 1 });
+      const P = [y0, ...pts.map(q => q.y)], n = P.length - 1, ld = lead && n > 1 ? Math.min(0.4, lead / T) : 0;
+      const ws = pts.map((q, i) => (ld && i === 0 ? 0 : q.w)), sum = ws.reduce((a, b) => a + b, 0) || 1, cut = [0];
+      for (let i = 0; i < n; i++) cut.push(cut[i] + (ld && i === 0 ? ld : (1 - ld) * ws[i] / sum));
       at = k => { let i = 0; while (i < n - 1 && k >= cut[i + 1]) i++; const f = Math.min(1, (k - cut[i]) / (cut[i + 1] - cut[i])), es = f - 0.85 * Math.sin(2 * Math.PI * f) / (2 * Math.PI); return P[i] + (P[i + 1] - P[i]) * es; };
     }
     const gTok = ++glbTok;                                                     // 지구본: 날아가는 도중 카드가 떠오를 때 조준
