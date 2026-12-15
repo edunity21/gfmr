@@ -612,7 +612,8 @@
       A.animate(sp.chars, { y: [0, -14, 0], duration: 1600, delay: A.stagger(60), loop: true, loopDelay: 1200, ease: 'inOutSine' });
       // 물결이 지나갈 때 다른 글자는 흰색 → 금색, 첫 글자 G만 흰색 → 청록으로 바뀐다(박자는 같음)
       const gch = sp.chars.find(c => c.closest('g-t')) || sp.chars[0];
-      A.animate(gch, { color: ['#E8ECF4', '#2FB3B3', '#E8ECF4'], duration: 1600, loop: true, loopDelay: 1200, ease: 'inOutSine' });
+      // G는 금빛 물결이 낱말을 다 지나갈 때까지 청록에 머문다: 물들기 0.45초 → 머물기 1.35초 → 돌아오기 0.6초 → 쉬기 0.4초(한 바퀴 2.8초로 다른 글자와 같음)
+      A.animate(gch, { color: [{ to: '#2FB3B3', duration: 450, ease: 'outSine' }, { to: '#2FB3B3', duration: 1350 }, { to: '#E8ECF4', duration: 600, ease: 'inOutSine' }], loop: true, loopDelay: 400 });
       A.animate(sp.chars.filter(c => c !== gch), { color: ['#E8ECF4', '#E0A93B', '#E8ECF4'], duration: 1600, delay: A.stagger(60, { start: 60 }), loop: true, loopDelay: 1200, ease: 'inOutSine' });
     }, 1000);
   });
