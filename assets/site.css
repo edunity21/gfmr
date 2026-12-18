@@ -52,6 +52,12 @@ html.m .ft .big g-t{color:inherit} /* 움직임 켬: 쉬는 동안은 흰색, �
 .hero .emb{position:absolute;inset:16%;border-radius:50%;display:grid;place-items:center}
 .hero .emb img{width:100%;height:100%;object-fit:contain}
 .orbit{position:absolute;inset:0;pointer-events:none}
+/* 첫 화면 엠블럼 행성(hero3d.js): 3D가 되면 그림 대신 입체 행성. 띠가 잘리지 않게 다이얼보다 조금 넓게. 스크립트가 끝내 안 오면 3.5초 뒤 그림이 나온다 */
+.hero .dial .emb3d{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;z-index:1}
+html.h3d:not(.h3d-ok) .hero .emb img{animation:h3dfb .5s 3.5s both}
+@keyframes h3dfb{from{opacity:0}to{opacity:1}}
+html.h3d-ok .hero .emb img{visibility:hidden;animation:none}
+html.h3d-ok .hero .dial .orbit{display:none}
 .orbit i{position:absolute;left:50%;top:3%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
 html.m .orbit{animation:spin 14s linear infinite}
 html.m .dial .ticks{animation:spin 90s linear infinite}

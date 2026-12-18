@@ -109,7 +109,7 @@
   /* ── 보는 자리: 마우스 · 휴대폰 기울기 ── */
   let tpx = 0, tpy = 0, gyro = false, gx = 0, gy = 0, syncOn = false;
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tpx = (e.clientX / innerWidth - 0.5) * 2; tpy = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
-  addEventListener('deviceorientation', e => { if (e.gamma == null) return; gyro = true; gx = cl(e.gamma / 20); gy = cl(((e.beta || 0) - 45) / 26); }, { passive: true });
+  // 휴대폰 기울기는 따라가지 않는다(글자 떨림) — 기울기 센서도 듣지 않는다
   const coarse = matchMedia('(hover: none)').matches;
 
   /* ── 판·층 하나를 옮기기(바뀐 값만 씀) ── */
@@ -128,10 +128,11 @@
   let lastY = -1, lvx = 9, lvy = 9, lastTr = '';
   const frame = now => {
     const y = scrollY, vh = innerHeight, vw = innerWidth, mid = y + vh / 2, tt = now / 1000;
-    // 보는 자리: PC는 마우스, 휴대폰은 기울기. 센서 없는 휴대폰은 천천히 떠다님(제목·앞뒤판만)
-    // 오디오 싱크 스크롤 중에는 보는 자리를 가운데에 고정한다 — 카메라가 글을 크게 비추는 동안 제목이 따로 조금씩 움직이면 미세한 떨림으로 보인다
-    const auto = !syncOn && coarse && !gyro;
-    const wx = syncOn ? 0 : auto ? Math.sin(tt * 0.62) * 0.6 : gyro ? gx : tpx, wy = syncOn ? 0 : auto ? Math.cos(tt * 0.47) * 0.35 : gyro ? gy : tpy;
+    // 보는 자리: PC는 마우스를 따라간다. 휴대폰(터치)은 가운데에 고정 — 기울기·손떨림이나 저절로 떠다니는 움직임을 따라가면
+    // 글자가 화면 점 단위로 한 점씩 넘어가며 떨려 보인다(입체감은 스크롤 시차와 첫 화면 행성이 맡는다).
+    // 오디오 싱크 스크롤 중에도 가운데에 고정한다 — 카메라가 글을 크게 비추는 동안 제목이 따로 조금씩 움직이면 미세한 떨림으로 보인다
+    const auto = false;
+    const wx = syncOn || coarse ? 0 : tpx, wy = syncOn || coarse ? 0 : tpy;
     vx += (wx - vx) * 0.07; vy += (wy - vy) * 0.07;
     const moved = Math.abs(vx - lvx) + Math.abs(vy - lvy) > 0.002, scrolled = y !== lastY || dirty;
     let ra = 0, busy = false;
